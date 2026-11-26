@@ -1,0 +1,101 @@
+# Contexte du projet de Deep Reinforcement Learning
+
+**Albert School · MSA-DAT07-07 · 26 novembre 2026 · Version 1.0**  
+**Sujet de l’enseignant** — *Deep Reinforcement Learning in Trading Environment*  
+**Binôme** — Charles Scannavino et un second membre dont le nom reste à renseigner.  
+**Repères** — [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning) · [Suivi des travaux](./AVANCEMENT.md)
+
+## 1. Objectif et source des consignes
+
+À chaque heure, l’agent observe le marché BTC/USDT et l’état de sa position, puis choisit quelle fraction du portefeuille exposer au bitcoin dans un simulateur. Le binôme doit implémenter un ou deux algorithmes de DRL étudiés en cours, entraîner une première version de l’agent, analyser son comportement et mesurer l’effet de modifications motivées par ces observations.
+
+Le fichier de référence pour ce travail est `Project_Instruction_New_Class.ipynb`. Le syllabus général `MSA-DAT07-07-syllabus (1).md` décrit un autre format, individuel, avec un enchaînement Q-learning → DQN → PPO sur CartPole ou LunarLander, une partie écrite sur le RLHF et un oral de 15 minutes. Le présent cadrage suit l’énoncé spécifique transmis pour le binôme.
+
+**Question de travail proposée.** Sur une période tenue à l’écart de l’entraînement, une modification de l’agent améliore-t-elle le rendement du portefeuille après coûts par rapport à sa première version ? Quels changements de comportement expliquent le résultat ?
+
+## 2. Exigences, livrables et notation
+
+| Élément | Attente de l’enseignant |
+|---|---|
+| Équipe | Exactement deux étudiants, sauf dérogation individuelle déjà accordée. Une remise et une présentation communes. |
+| Implémentation · 25 % | Choisir et justifier un ou deux algorithmes de DRL du cours. Implémenter un agent fonctionnel, l’entraîner et établir la performance initiale de référence (*baseline*). |
+| Optimisation · 50 % | Analyser les premiers résultats, identifier une limite, proposer des modifications justifiées, conduire des expériences systématiques et comparer avec la baseline. Expliquer les réussites comme les essais infructueux. |
+| Présentation · 25 % | Expliquer le choix algorithmique, les résultats initiaux, le raisonnement, les expériences et les conclusions. **10 minutes maximum par binôme**, suivies de questions. |
+| Remise | Déposer les notebooks Jupyter ou scripts Python couvrant implémentation, entraînement, optimisation et évaluation, ainsi que **`evaluation_results.csv`** produit par la fonction fournie pour l’agent final. |
+| Calendrier | Remettre le code et le CSV **avant le passage du binôme**, lors de la **dernière séance**. Date calendaire, durée des questions et plateforme de remise à confirmer. Aucun rapport écrit demandé. |
+| Bonus | Les trois premières équipes selon la performance de l’agent sur l’évaluation remise reçoivent chacune un bonus de **10 % sur la note du projet**. L’énoncé ne précise pas la formule exacte du classement. |
+
+## 3. Données et séparation temporelle
+
+Le notebook télécharge les bougies horaires de **BTC/USDT sur Binance** via l’API publique, sans clé. Chaque bougie contient l’ouverture, le plus haut, le plus bas, la clôture et le volume (OHLCV). Toutes les bornes ci-dessous sont en UTC, à 00 h 00. La borne de gauche est incluse et celle de droite exclue.
+
+| Usage | Début inclus | Fin exclue | Volume attendu | Statut |
+|---|---|---|---:|---|
+| Historique initial pour les indicateurs | 10 août 2025 | 17 août 2025 | 168 heures | Sept jours supplémentaires dans le notebook |
+| Historique d’entraînement | 17 août 2025 | 17 août 2026 | 8 760 bougies | Un an par défaut, plage modifiable en restant avant le test |
+| **Évaluation officielle** | **17 août 2026** | **17 septembre 2026** | **744 bougies** | **Fenêtre commune imposée** |
+
+La dernière bougie incluse dans le test ouvre le **16 septembre 2026 à 23 h 00 UTC**. Les 744 bougies représentent la grille horaire attendue. Le CSV enregistre séparément le nombre d’actions effectivement jouées dans chaque épisode. Les volumes du tableau proviennent du calendrier, le téléchargement du binôme reste à vérifier.
+
+**Contrôles prévus dans le notebook.** `validate_hourly` compare l’index à la grille horaire attendue et vérifie l’ordre des dates, les doublons, les valeurs finies, les prix strictement positifs, la cohérence des plus hauts et plus bas et les volumes positifs ou nuls. La séparation impose `df_train.index.max() < df_eval.index.min()`. Les indicateurs utilisent seulement les bougies disponibles à l’instant de la décision.
+
+**Proposition pour choisir les variantes.** Dans l’année fournie, entraîner les modèles du 17 août 2025 au 17 juillet 2026 exclu, puis utiliser du 17 juillet au 17 août 2026 exclu comme validation interne. Ajuster toute normalisation uniquement sur les données d’entraînement. Conserver le mois de test officiel pour la comparaison finale des modèles figés. Cette validation interne est un choix méthodologique à convenir en binôme.
+
+## 4. Ce que l’agent observe, décide et reçoit
+
+| Élément | Configuration de départ dans `TradingEnv` |
+|---|---|
+| Observation de marché | Cinq variables. `feature_close` mesure la variation relative de clôture depuis l’heure précédente. `feature_open`, `feature_high` et `feature_low` sont divisées par la clôture de la bougie. `feature_volume` divise le volume par son maximum glissant sur 168 heures. |
+| Observation du portefeuille | Deux variables dynamiques supplémentaires donnent la dernière position choisie et la position réelle courante. Avec les cinq variables de marché, l’observation de départ comporte sept valeurs. |
+| Action | L’agent renvoie **l’indice** d’une position cible dans `POSITIONS = [-1, 0, 0.5, 1, 2]`. L’indice `0` sélectionne une position courte de −100 %, `1` une exposition nulle, `2` une exposition longue de 50 %, `3` de 100 % et `4` de 200 %. |
+| Coûts simulés | Frais de transaction de 0,01 % et intérêt d’emprunt de 0,0003 % par pas horaire. Conserver les mêmes conditions pour comparer les agents. |
+| Récompense de départ | $r_t=\ln(V_t/V_{t-1})$, où $V_t$ est la valeur du portefeuille après prise en compte des coûts. Un changement de récompense d’entraînement doit rester évaluable avec les mêmes métriques de portefeuille. |
+| Fin d’épisode | La fin de l’historique tronque l’épisode. Une faillite peut le terminer plus tôt. Arrêter la boucle Gymnasium dès que `terminated` ou `truncated` vaut vrai et enregistrer le nombre de pas. |
+
+L’énoncé autorise des expériences sur les variables d’entrée, la récompense, l’architecture, les hyperparamètres, l’entraînement et la liste des positions. Pour la baseline, conserver la configuration fournie permet de savoir ce que chaque modification apporte.
+
+## 5. Apports des six séances et des sept TD
+
+| Séance et supports | Notions et exercices | Application au projet |
+|---|---|---|
+| 1 · `Session 1(1).pdf` · `TD1_Answer.ipynb` et `TD2_Answer.ipynb` | Processus de décision markovien, rendement actualisé, Bellman, exploration ε-greedy. TD1 discrétise les observations de CartPole pour le Q-learning tabulaire. TD2 compare Q-learning et SARSA sur CliffWalking et passe à un réseau Q sur CartPole. | Définir observation, position et récompense. Réutiliser la boucle d’interaction et la distinction entre exploration en entraînement et sélection d’action en évaluation. |
+| 2 · `Session 2.pdf` · `TD3_Answer.ipynb` | DQN stabilise l’apprentissage avec une mémoire de transitions et un réseau cible. Double DQN dissocie le choix et l’évaluation de la prochaine action. Le cours traite aussi du rejeu priorisé. Le TD implémente DQN et Double DQN sur CartPole. | Point de départ pour une baseline à cinq actions. Le TD compare aussi plusieurs exécutions et illustre l’importance des graines aléatoires. |
+| 3 · `Session 3.pdf` · `TD4_Answer.ipynb` | REINFORCE apprend directement une politique stochastique. Le TD Blackjack pondère le gradient des log-probabilités d’action par le retour futur observé en fin d’épisode. | Autre agent admissible. Avec des épisodes de trading longs, examiner la variabilité des retours et des mises à jour. |
+| 4 · `Session 4.pdf` · `TD5_Answer.ipynb` | A2C associe un acteur qui choisit l’action et un critique qui estime la valeur de l’état. Avantage, retours à plusieurs pas, GAE et entropie. Le TD LunarLander entraîne l’agent sur des segments de trajectoire. | Une politique peut produire cinq probabilités de position. Le critique permet d’estimer si un choix fait mieux que ce que l’agent attendait de cet état. |
+| 5 · `Session 5.pdf` · `TD6_Question.ipynb` | PPO réutilise un lot de trajectoires et borne, dans son objectif, le rapport entre les probabilités des politiques nouvelle et ancienne. Le TD reprend LunarLander et prolonge A2C. | Piste pour étudier les mises à jour trop brusques d’une politique. Le calcul de l’objectif PPO est à compléter dans le notebook fourni. |
+| 6 · `Session 6.pdf` · `TD7_Question.ipynb` | RL hors ligne, actions peu couvertes, imitation, IQL par régression expectile et CQL. Le TD exploite des trajectoires FourRooms avec Minari, compare l’imitation et CQL en bonus, et examine la couverture des actions. | Pour tester IQL ou CQL, il faudrait d’abord constituer un jeu figé de transitions avec actions et récompenses. Les bougies historiques du projet permettent déjà à DQN ou PPO de générer leurs propres trajectoires dans le simulateur. Le TD IQL contient des parties à compléter. |
+
+Les TD1 à TD5 sont fournis en version corrigée. Les résultats de CartPole, Blackjack, LunarLander et FourRooms appartiennent aux exercices du cours. Les rendements du binôme seront mesurés sur l’environnement de trading.
+
+## 6. Baseline et expériences proposées au binôme
+
+**Point de départ proposé — DQN du TD3.** Le réseau estime une valeur $Q(s,a)$ pour chaque position disponible. Une architecture à cinq sorties s’accorde directement avec les actions discrètes du notebook. La mémoire de rejeu et le réseau cible figurent déjà dans le corrigé. Adapter les dimensions à partir de l’environnement, la boucle d’entraînement et la méthode `choose_action_eval(state)`. Pour un DQN évalué sans exploration, celle-ci renvoie l’indice de la plus grande valeur Q.
+
+| Si la baseline montre… | Expérience candidate | Comparaison à conserver |
+|---|---|---|
+| Des valeurs Q élevées alors que les retours de validation stagnent | Essayer Double DQN pour tester l’hypothèse d’une surestimation. Le réseau courant choisit l’action suivante et le réseau cible l’évalue. | Même largeur de réseau, mêmes entrées, mêmes graines et même budget. Le TD3 utilise 128 unités pour DQN et 64 pour Double DQN dans ses exemples. |
+| Des mises à jour instables selon la graine | Modifier uniquement la fréquence de synchronisation du réseau cible ou uniquement le taux d’apprentissage. | Tracer les pertes et les rendements de validation, puis comparer leur dispersion. |
+| De nombreux changements de position et une dégradation après coûts | Tester une pénalité de changement de position à l’entraînement. | Conserver les coûts du simulateur et comparer rendements nets, fréquence des changements et replis du portefeuille. |
+
+Choisir les expériences après diagnostic. Pour chaque essai, conserver l’hypothèse, la seule modification testée, le budget en interactions, les graines, les résultats sur la même validation et la décision argumentée. Ajouter une position longue constante ou une politique aléatoire comme repère descriptif reste facultatif. La comparaison demandée porte sur le premier **agent DRL entraîné** et sa version optimisée.
+
+## 7. Évaluation finale et reproductibilité
+
+Le notebook fournit `evaluate_agent` et illustre son usage avec `RandomAgent`. Passer **l’agent final entraîné** et `env_eval` à cette fonction. `choose_action_eval(state)` doit renvoyer un indice valide sans mettre à jour les poids. L’exemple utilise **10 épisodes**, avec `max_steps=None` pour parcourir la période disponible. Ces épisodes rejouent la même fenêtre de prix. Plusieurs graines d’entraînement renseignent sur une autre source de variabilité.
+
+| Colonne du CSV, dans l’ordre fourni | Lecture |
+|---|---|
+| `episode` | Numéro de l’épisode, à partir de 1 |
+| `portfolio_return` | Rendement du portefeuille, sous forme décimale |
+| `market_return` | Rendement du marché sur la trajectoire évaluée, sous forme décimale |
+| `excess_return` | `portfolio_return - market_return`. Une valeur de 0,025 correspond à un écart de 2,5 points de pourcentage. |
+| `steps` | Nombre de pas effectivement joués, à examiner en cas de fin anticipée |
+| `total_reward` | Somme des récompenses de l’épisode |
+
+**Emplacement du CSV.** L’exemple écrit dans `eval_folder / "evaluation_results.csv"`. Pour détecter un sous-dossier `Project/`, sa cellule de préparation recherche spécifiquement `Project/Project_Instruction.ipynb`. Avec le seul fichier fourni nommé `Project_Instruction_New_Class.ipynb`, les dossiers `data/` et `eval/` sont donc créés dans le répertoire de travail du noyau. Vérifier le chemin affiché lors de l’export.
+
+Le notebook utilise **Python 3.12**. Il fixe `gym-trading-env==0.3.5`, `gymnasium==1.2.1`, `numpy==2.2.6`, `pandas==2.3.3`, `matplotlib==3.10.7`, `certifi==2025.10.5` et `pyecharts==2.0.9`. Les corrigés neuronaux utilisent PyTorch. Relever sa version effective dans l’environnement d’entraînement choisi. Le rendu visuel est facultatif.
+
+Pour reprendre une expérience, conserver les dates des découpages, les paramètres, les graines, les poids du modèle évalué et la commande utilisée. Comme dans les modèles de suivi, les futurs scripts longs peuvent afficher les phases de téléchargement, d’entraînement et d’évaluation avec `print(..., flush=True)`. Le journal d’expérience et l’état des livrables se trouvent dans [AVANCEMENT.md](./AVANCEMENT.md).
+
+**Références techniques du notebook** — [Gym Trading Env](https://gym-trading-env.readthedocs.io/en/latest/) · [Bougies de l’API Binance](https://developers.binance.com/docs/binance-spot-api-docs/rest-api/market-data-endpoints#klinecandlestick-data)
