@@ -1,17 +1,17 @@
 # Avancement du projet de Deep Reinforcement Learning
 
-**26 novembre 2026 · Version 1.0 · Phase de cadrage**  
-**Équipe** — Charles Scannavino et un second membre à renseigner.  
+**26 novembre 2026 · Version 1.1 · Phase de cadrage**  
+**Équipe** — Binôme constitué. Charles Scannavino a ajouté son binôme au dépôt privé. Le nom du second membre reste à renseigner pour la remise.  
 **Échéance** — Code et `evaluation_results.csv` à remettre avant le passage du binôme, à la dernière séance. Date et heure à confirmer.  
 **Repères** — [Consignes et protocole](./CONTEXT.md) · [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning)
 
 ## 1. État vérifié au 26 novembre
 
 - [x] Lu `Project_Instruction_New_Class.ipynb`, les six supports de cours et les sept TD. Identifié cinq corrigés et deux notebooks d’exercices à compléter (TD6 et TD7).
-- [x] Relevé le barème, les livrables, la fenêtre de test et le format exact de sortie de `evaluate_agent`.
+- [x] Retenu `Project_Instruction_New_Class.ipynb` comme référence pour toutes les exigences du projet. Relevé le barème, les livrables, la fenêtre de test et le format exact de sortie de `evaluate_agent`.
 - [x] Préparé `CONTEXT.md` et ce journal à partir des modèles fournis, puis ajouté les deux documents à la racine du dépôt privé.
 - [x] Vérifié l’accès au dépôt depuis l’installation GitHub autorisée. Il était vide avant l’ajout de ces deux documents.
-- [ ] Renseigner le second membre et répartir les tâches. Le choix de l’agent reste ouvert. **DQN puis, selon le diagnostic, Double DQN** est une proposition.
+- [ ] Consigner le nom du second membre pour la remise et répartir les tâches. Le choix de l’agent reste ouvert. **DQN puis, selon le diagnostic, Double DQN** est une proposition.
 - [ ] Exécuter le téléchargement et les contrôles, entraîner le premier agent, produire les résultats et réaliser la remise.
 
 **Prochain jalon.** Obtenir une baseline DRL reproductible avec une courbe de rendement sur une validation antérieure au 17 août 2026. Cette mesure permettra de formuler la première hypothèse d’amélioration.
@@ -20,7 +20,7 @@
 
 | Attente officielle | État | Preuve à joindre ou à référencer |
 |---|---|---|
-| Travail en binôme, une remise commune | À compléter | Deux noms et une version de remise identifiée |
+| Travail en binôme, une remise commune | Binôme constitué. Remise à préparer. | Deux noms et une version de remise identifiée |
 | Un ou deux algorithmes de DRL du cours, implémentés et justifiés | À faire | Notebook ou scripts, choix expliqué et agent initial entraîné |
 | Analyser la première version, optimiser sur preuves, comparer les essais | À faire | Configuration initiale, observation, hypothèse, résultats comparables et interprétation des échecs comme des réussites |
 | Entraînement strictement antérieur au test fixe BTC/USDT horaire | À vérifier à l’exécution | Bornes UTC, journal de `validate_hourly`, 744 bougies attendues sur `[2026-08-17, 2026-09-17[`, absence de recouvrement |
@@ -34,7 +34,7 @@ Une case cochée signale une réalisation vérifiée. Pour les expériences, ajo
 
 | Ordre | Travail à réaliser | Critère de clôture |
 |---|---|---|
-| 1 · Cadrer | Renseigner les deux membres, choisir l’algorithme initial, convenir de la validation et préciser le lieu et le créneau de remise. | Choix consignés ici, hypothèses et paramètres de départ identifiés. |
+| 1 · Cadrer | Compléter les noms pour la remise, choisir l’algorithme initial, convenir de la validation et préciser le lieu et le créneau de remise. | Choix consignés ici, hypothèses et paramètres de départ identifiés. |
 | 2 · Préparer les données | Installer l’environnement de départ, télécharger les données Binance 1 h et exécuter les contrôles. Enregistrer bornes, nombres de bougies et éventuels manques. | Historique validé, variables causales, séparation chronologique vérifiée et première interaction avec `TradingEnv`. |
 | 3 · Établir la baseline | Adapter l’agent à l’observation et aux indices des positions, séparer exploration et évaluation, sauvegarder la configuration et les poids. | Entraînement reproductible, courbe d’apprentissage, performance de validation et au moins un comportement observé à expliquer. |
 | 4 · Expérimenter | À partir d’une observation, modifier un facteur à la fois. Comparer sur les mêmes dates avec les mêmes coûts, graines et budgets. | Tableau d’essais rempli, hypothèses confrontées aux résultats, justification du modèle retenu. |
@@ -70,4 +70,4 @@ Dans chaque entrée, ajouter le fichier de configuration, les dates exactes, la 
 
 | Date | Fait vérifié | Suite |
 |---|---|---|
-| 26 novembre 2026 | Consignes et supports analysés. Modalités du notebook spécifique retenues. Mise en place du cadrage et du suivi dans `CONTEXT.md` et `AVANCEMENT.md` à la racine du dépôt privé. | Convenir du premier algorithme, préparer les données et mesurer B0. |
+| 26 novembre 2026 | Consignes et supports analysés. Cadrage et suivi publiés à la racine du dépôt privé. Charles confirme la constitution du binôme et le choix du notebook de la classe comme énoncé de référence. | Convenir du premier algorithme, préparer les données et mesurer B0. |

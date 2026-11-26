@@ -1,15 +1,15 @@
 # Contexte du projet de Deep Reinforcement Learning
 
-**Albert School · MSA-DAT07-07 · 26 novembre 2026 · Version 1.0**  
+**Albert School · MSA-DAT07-07 · 26 novembre 2026 · Version 1.1**  
 **Sujet de l’enseignant** — *Deep Reinforcement Learning in Trading Environment*  
-**Binôme** — Charles Scannavino et un second membre dont le nom reste à renseigner.  
+**Binôme** — Le binôme de Charles Scannavino est constitué. Le nom du second membre reste à renseigner pour la remise.  
 **Repères** — [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning) · [Suivi des travaux](./AVANCEMENT.md)
 
 ## 1. Objectif et source des consignes
 
 À chaque heure, l’agent observe le marché BTC/USDT et l’état de sa position, puis choisit quelle fraction du portefeuille exposer au bitcoin dans un simulateur. Le binôme doit implémenter un ou deux algorithmes de DRL étudiés en cours, entraîner une première version de l’agent, analyser son comportement et mesurer l’effet de modifications motivées par ces observations.
 
-Le fichier de référence pour ce travail est `Project_Instruction_New_Class.ipynb`. Le syllabus général `MSA-DAT07-07-syllabus (1).md` décrit un autre format, individuel, avec un enchaînement Q-learning → DQN → PPO sur CartPole ou LunarLander, une partie écrite sur le RLHF et un oral de 15 minutes. Le présent cadrage suit l’énoncé spécifique transmis pour le binôme.
+Les exigences du projet sont celles de `Project_Instruction_New_Class.ipynb`. Les six séances et les sept TD servent d’appui pour choisir, implémenter et diagnostiquer l’agent. Les propositions d’algorithme, de validation interne et d’expériences ci-dessous restent à décider en binôme.
 
 **Question de travail proposée.** Sur une période tenue à l’écart de l’entraînement, une modification de l’agent améliore-t-elle le rendement du portefeuille après coûts par rapport à sa première version ? Quels changements de comportement expliquent le résultat ?
 
