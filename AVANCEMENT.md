@@ -1,20 +1,26 @@
 # Avancement du projet de Deep Reinforcement Learning
 
-**26 novembre 2026 · Version 1.1 · Phase de cadrage**  
+**27 novembre 2026 · Version 1.2 · Préparation des données validée localement**  
 **Équipe** — Binôme constitué. Charles Scannavino a ajouté son binôme au dépôt privé. Le nom du second membre reste à renseigner pour la remise.  
 **Échéance** — Code et `evaluation_results.csv` à remettre avant le passage du binôme, à la dernière séance. Date et heure à confirmer.  
 **Repères** — [Consignes et protocole](./CONTEXT.md) · [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning)
 
-## 1. État vérifié au 26 novembre
+## 1. État vérifié au 27 novembre
 
 - [x] Lu `Project_Instruction_New_Class.ipynb`, les six supports de cours et les sept TD. Identifié cinq corrigés et deux notebooks d’exercices à compléter (TD6 et TD7).
 - [x] Retenu `Project_Instruction_New_Class.ipynb` comme référence pour toutes les exigences du projet. Relevé le barème, les livrables, la fenêtre de test et le format exact de sortie de `evaluate_agent`.
 - [x] Préparé `CONTEXT.md` et ce journal à partir des modèles fournis, puis ajouté les deux documents à la racine du dépôt privé.
 - [x] Vérifié l’accès au dépôt depuis l’installation GitHub autorisée. Il était vide avant l’ajout de ces deux documents.
 - [ ] Consigner le nom du second membre pour la remise et répartir les tâches. Le choix de l’agent reste ouvert. **DQN puis, selon le diagnostic, Double DQN** est une proposition.
-- [ ] Exécuter le téléchargement et les contrôles, entraîner le premier agent, produire les résultats et réaliser la remise.
+- [x] Environnement Python 3.12 et dépendances verrouillées installés ; importations PyTorch et TradingEnv validées. Configuration publiée au commit `78eac03` sur la branche de développement.
+- [x] Notebook officiel : 22 cellules relues, copie locale vérifiée par SHA256.
+- [x] Téléchargement Binance et contrôles exécutés : 9 672 bougies brutes, 8 760 pour l’historique d’entraînement, 744 pour le test officiel ; aucune heure manquante ni doublon, OHLCV cohérents.
+- [x] Découpage interne créé : 8 016 bougies d’entraînement et 744 de validation, sans recouvrement.
+- [x] Pytest : 10 tests réussis (0,37 s), dont quatre contrôles d’intégrité, un contrôle de séparation et cinq interactions avec TradingEnv.
+- [ ] Corriger les deux alertes Ruff dans `tests/test_trading_env.py` (`I001`, `RUF059`), relancer Ruff et Pytest, puis publier les scripts et tests.
+- [ ] Implémenter et entraîner la baseline, optimiser, produire les résultats et réaliser la remise.
 
-**Prochain jalon.** Obtenir une baseline DRL reproductible avec une courbe de rendement sur une validation antérieure au 17 août 2026. Cette mesure permettra de formuler la première hypothèse d’amélioration.
+**Prochain jalon.** Après clôture du lint et publication du pipeline, obtenir une baseline DRL reproductible avec une courbe de rendement sur une validation antérieure au 17 août 2026. Cette mesure permettra de formuler la première hypothèse d’amélioration.
 
 ## 2. Conformité et preuves attendues
 
@@ -23,7 +29,7 @@
 | Travail en binôme, une remise commune | Binôme constitué. Remise à préparer. | Deux noms et une version de remise identifiée |
 | Un ou deux algorithmes de DRL du cours, implémentés et justifiés | À faire | Notebook ou scripts, choix expliqué et agent initial entraîné |
 | Analyser la première version, optimiser sur preuves, comparer les essais | À faire | Configuration initiale, observation, hypothèse, résultats comparables et interprétation des échecs comme des réussites |
-| Entraînement strictement antérieur au test fixe BTC/USDT horaire | À vérifier à l’exécution | Bornes UTC, journal de `validate_hourly`, 744 bougies attendues sur `[2026-08-17, 2026-09-17[`, absence de recouvrement |
+| Entraînement strictement antérieur au test fixe BTC/USDT horaire | Séparation des données vérifiée ; respect à contrôler dans le futur entraînement | Bornes UTC, journal de `validate_hourly`, 744 bougies attendues sur `[2026-08-17, 2026-09-17[`, absence de recouvrement |
 | Exporter `evaluation_results.csv` pour l’agent final avec la fonction fournie | À faire | CSV final, six colonnes attendues et lien vers les poids ou la configuration évaluée |
 | Remettre le code et le CSV avant le passage | À faire | Version transmise et preuve de dépôt une fois disponibles |
 | Présenter au plus 10 minutes puis répondre aux questions | À faire | Support du binôme, comparaison baseline/final et répétition chronométrée |
@@ -45,7 +51,7 @@ Une case cochée signale une réalisation vérifiée. Pour les expériences, ajo
 
 ## 4. Journal expérimental à remplir
 
-La validation proposée va du 17 juillet 2026 inclus au 17 août 2026 exclu, après un entraînement limité à la période antérieure. Figer le protocole avant la première comparaison. La colonne « Écart » mesure la différence de rendement du portefeuille avec la baseline sur la même validation, en points de pourcentage.
+La validation interne préparée va du 17 juillet 2026 inclus au 17 août 2026 exclu (744 bougies), après un entraînement limité à la période antérieure (8 016 bougies). Figer le protocole avant la première comparaison. La colonne « Écart » mesure la différence de rendement du portefeuille avec la baseline sur la même validation, en points de pourcentage.
 
 | Essai | Hypothèse et changement isolé | Graines et budget | Rendement agent / marché | Écart avec la baseline | Interprétation et preuve |
 |---|---|---|---|---|---|
@@ -71,3 +77,4 @@ Dans chaque entrée, ajouter le fichier de configuration, les dates exactes, la 
 | Date | Fait vérifié | Suite |
 |---|---|---|
 | 26 novembre 2026 | Consignes et supports analysés. Cadrage et suivi publiés à la racine du dépôt privé. Charles confirme la constitution du binôme et le choix du notebook de la classe comme énoncé de référence. | Convenir du premier algorithme, préparer les données et mesurer B0. |
+| 27 novembre 2026 | Configuration publiée (`78eac03`). Pipeline de données et séparation exécutés localement ; 10/10 tests Pytest réussis. Ruff : deux alertes de style dans le test TradingEnv ; scripts de préparation déjà conformes. | Corriger le lint, relancer les tests, publier les scripts et tests sur la branche de développement. Puis choisir les paramètres B0 en binôme. |
