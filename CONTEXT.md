@@ -1,6 +1,6 @@
 # Contexte du projet de Deep Reinforcement Learning
 
-**Albert School · MSA-DAT07-07 · 26 novembre 2026 · Version 1.1**  
+**Albert School · MSA-DAT07-07 · 27 novembre 2026 · Version 1.2**  
 **Sujet de l’enseignant** — *Deep Reinforcement Learning in Trading Environment*  
 **Binôme** — Le binôme de Charles Scannavino est constitué. Le nom du second membre reste à renseigner pour la remise.  
 **Repères** — [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning) · [Suivi des travaux](./AVANCEMENT.md)
@@ -35,11 +35,27 @@ Le notebook télécharge les bougies horaires de **BTC/USDT sur Binance** via l�
 | Historique d’entraînement | 17 août 2025 | 17 août 2026 | 8 760 bougies | Un an par défaut, plage modifiable en restant avant le test |
 | **Évaluation officielle** | **17 août 2026** | **17 septembre 2026** | **744 bougies** | **Fenêtre commune imposée** |
 
-La dernière bougie incluse dans le test ouvre le **16 septembre 2026 à 23 h 00 UTC**. Les 744 bougies représentent la grille horaire attendue. Le CSV enregistre séparément le nombre d’actions effectivement jouées dans chaque épisode. Les volumes du tableau proviennent du calendrier, le téléchargement du binôme reste à vérifier.
+La dernière bougie incluse dans le test ouvre le **16 septembre 2026 à 23 h 00 UTC**. Les 744 bougies représentent la grille horaire attendue. Le CSV enregistre séparément le nombre d’actions effectivement jouées dans chaque épisode. Les volumes du tableau ont été confirmés par le téléchargement et les contrôles exécutés le 27 novembre 2026 : 9 672 bougies brutes, 8 760 bougies d’entraînement et 744 d’évaluation, sans heure manquante ni doublon.
 
 **Contrôles prévus dans le notebook.** `validate_hourly` compare l’index à la grille horaire attendue et vérifie l’ordre des dates, les doublons, les valeurs finies, les prix strictement positifs, la cohérence des plus hauts et plus bas et les volumes positifs ou nuls. La séparation impose `df_train.index.max() < df_eval.index.min()`. Les indicateurs utilisent seulement les bougies disponibles à l’instant de la décision.
 
-**Proposition pour choisir les variantes.** Dans l’année fournie, entraîner les modèles du 17 août 2025 au 17 juillet 2026 exclu, puis utiliser du 17 juillet au 17 août 2026 exclu comme validation interne. Ajuster toute normalisation uniquement sur les données d’entraînement. Conserver le mois de test officiel pour la comparaison finale des modèles figés. Cette validation interne est un choix méthodologique à convenir en binôme.
+**Découpage expérimental préparé le 27 novembre.** Dans l’année fournie, `train_inner.pkl` contient 8 016 bougies du 17 août 2025 au 17 juillet 2026 exclu ; `validation.pkl` contient 744 bougies du 17 juillet au 17 août 2026 exclu. Les deux ensembles reconstituent exactement `train.pkl`. Le choix de validation interne est méthodologique et non imposé par l’enseignant ; à confirmer en binôme avant les expériences. Ajuster toute normalisation uniquement sur l’entraînement interne. Réserver le test officiel aux modèles figés, sans sélection de modèle ni ajustement sur cette période.
+
+### 3.1. Préparation reproductible
+
+L’environnement est défini par `pyproject.toml`, `uv.lock`, `.python-version` et `.gitignore`, publiés au commit `78eac03`. Python 3.12 et les versions de référence du notebook sont opérationnels ; PyTorch 2.9.1 est ajouté pour les agents.
+
+Les scripts et tests suivants ont été exécutés localement le 27 novembre ; leur publication reste à effectuer après correction du lint des tests :
+
+| Commande | Rôle |
+|---|---|
+| `uv sync --locked` | Installer les dépendances verrouillées |
+| `uv run python src/prepare_data.py` | Télécharger ou relire le cache daté, valider les bougies, calculer les cinq variables causales et exporter `data/processed/train.pkl` et `evaluation.pkl` |
+| `uv run python src/split_data.py` | Produire `train_inner.pkl` et `validation.pkl` |
+| `uv run pytest -v` | Contrôler les quatre ensembles, l’absence de recouvrement et les cinq actions de TradingEnv |
+| `uv run ruff check src tests` | Vérifier le style et les erreurs statiques |
+
+Les données générées, modèles et environnement virtuel sont exclus de Git ; le CSV de remise devra rester disponible. Les quatre jeux de données ont 11 colonnes (OHLCV, date de clôture et cinq variables de marché). Les tests de séparation temporelle ne prouvent pas à eux seuls l’absence de toute fuite lors des futurs entraînements. Les notebooks locaux de référence ne sont pas publiés.
 
 ## 4. Ce que l’agent observe, décide et reçoit
 
