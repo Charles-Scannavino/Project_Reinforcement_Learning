@@ -1,6 +1,6 @@
 # Avancement du projet de Deep Reinforcement Learning
 
-**27 novembre 2026 · Version 1.5 · Baseline B0 entraînée**  
+**27 novembre 2026 · Version 1.6 · Baseline B0 publiée**  
 **Équipe** — Binôme constitué. Charles Scannavino a ajouté son binôme au dépôt privé. Le nom du second membre reste à renseigner pour la remise.  
 **Échéance** — Code et `evaluation_results.csv` à remettre avant le passage du binôme, à la dernière séance. Date et heure à confirmer.  
 **Repères** — [Consignes et protocole](./CONTEXT.md) · [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning)
@@ -21,7 +21,7 @@
 - [x] Publié les quatre scripts et tests validés au commit `3dda73b` sur `main` et la branche de développement ; présence des quatre fichiers vérifiée sur GitHub.
 - [x] Implémenté DQN, replay buffer, agents de référence, environnement, validation et entraînement ; 15 tests réussis en 2,05 s, Ruff sans erreur. Smoke test : 1 200 interactions, 51 mises à jour, +2,73 % en validation. Code et trois fichiers smoke test publiés au commit `c4cbd5e`.
 - [x] Trois entraînements B0 (42, 43, 44) terminés localement, 240 000 interactions au total ; validation interne seulement.
-- [ ] Publier les neuf fichiers de résultats B0 locaux (configurations, historiques et validations).
+- [x] Neuf fichiers de résultats B0 publiés au commit `422284b` sur `main` ; paramètres et résultats vérifiés sur GitHub.
 - [ ] Optimiser, figer le modèle final, évaluer et réaliser la remise.
 
 **Prochain jalon.** Tester E1 Double DQN avec le même protocole que B0, analyser l'écart de rendement et la dispersion des politiques, puis décider des expériences suivantes.
@@ -59,7 +59,7 @@ La validation interne préparée va du 17 juillet 2026 inclus au 17 août 2026 e
 
 | Essai | Hypothèse et changement isolé | Graines et budget | Rendement agent / marché | Écart avec la baseline | Interprétation et preuve |
 |---|---|---|---|---|---|
-| B0 · Baseline exécutée | DQN, rejeu uniforme, réseau cible, positions et récompense de l’énoncé | 42, 43, 44 ; 80 000 pas chacun | -1,6533 % / -1,54 % | Référence | Écart-type 3,2362 pts ; politiques très sensibles aux graines. CSV locaux à publier. |
+| B0 · Baseline exécutée | DQN, rejeu uniforme, réseau cible, positions et récompense de l’énoncé | 42, 43, 44 ; 80 000 pas chacun | -1,6533 % / -1,54 % | Référence | Écart-type 3,2362 pts ; politiques très sensibles aux graines. CSV publiés (`422284b`). |
 | E1 · Variante candidate | Si les valeurs Q paraissent surestimées, tester Double DQN à largeur et budget identiques | Reprendre B0 | À mesurer | À calculer | À lancer si le diagnostic le justifie |
 | E2 · À définir après B0 | Consigner l’observation avant de choisir le facteur à modifier | Reprendre B0 | À mesurer | À calculer | À renseigner |
 
@@ -75,7 +75,7 @@ Dans chaque entrée, ajouter le fichier de configuration, les dates exactes, la 
 
 Moyenne DQN : -1,6533 %, écart-type échantillonnal (n-1) : 3,2362 points ; excès moyen : -0,1133 point. Marché : -1,54 % ; Buy & Hold : -1,55 % ; Cash : 0 % ; Random moyen : -13,4133 %. Chaque validation rejoue les mêmes 743 transitions (744 bougies) ; aucune fin anticipée. Les graines ne constituent pas des périodes de marché indépendantes. B0 est meilleur que Random mais ne dépasse ni Cash ni le marché en moyenne. Les graines 43 et 44 donnent des politiques constantes opposées ; la graine 42 change souvent d'action. La faible MSE n'établit pas la qualité de la stratégie. Une surestimation de Q ou un effet des coûts reste une hypothèse, pas une cause démontrée.
 
-Les trois exécutions locales du 27 novembre ont terminé 80 000 interactions chacune, 19 751 mises à jour et 79 synchronisations du réseau cible. Neuf épisodes complets de 8 015 pas et un épisode partiel de 7 865 pas par graine. Les CSV complets B0 et leurs configurations sont encore à publier depuis la copie locale ; les chiffres ci-dessus proviennent du journal d'exécution communiqué. Le smoke test est déjà versionné au commit `c4cbd5e`. Aucune mesure de performance sur le test officiel.
+Les trois exécutions locales du 27 novembre ont terminé 80 000 interactions chacune, 19 751 mises à jour et 79 synchronisations du réseau cible. Neuf épisodes complets de 8 015 pas et un épisode partiel de 7 865 pas par graine. Les neuf fichiers de résultats B0 (configurations, historiques et validations des trois graines) ont été publiés sur main au commit `422284b`. Leur contenu a été vérifié sur GitHub : paramètres identiques hors graine, 80 000 interactions et 19 751 mises à jour par exécution, rendements et comptages d'actions conformes aux résultats ci-dessus. Les poids restent locaux et peuvent être régénérés avec les commandes d'entraînement. Le smoke test est déjà versionné au commit `c4cbd5e`. Aucune mesure de performance sur le test officiel.
 
 ## 5. Vérifications avant remise
 
@@ -97,3 +97,4 @@ Les trois exécutions locales du 27 novembre ont terminé 80 000 interactions ch
 | 27 novembre 2026 | Corrections Ruff terminées ; `uv run ruff check src tests` : aucune erreur ; `uv run pytest -v` : 10/10 en 0,35 s. | Publier les quatre fichiers locaux validés (`src/prepare_data.py`, `src/split_data.py`, `tests/test_data.py`, `tests/test_trading_env.py`) puis vérifier `main`. Aucun entraînement DRL exécuté. |
 | 27 novembre 2026 | Phase 2 clôturée : commit `3dda73b` publié sur `main` et `phase-2-data-preparation`. Présence des quatre scripts et tests vérifiée. Dernière exécution locale : 10/10 tests réussis et Ruff sans erreur. | Choisir et implémenter la baseline DRL B0 ; comparer les performances sur la validation interne. Aucun entraînement ni test de performance officiel encore effectué. |
 | 27 novembre 2026 | Phase 3 : commit `c4cbd5e` publié sur la branche de développement. 15/15 tests, Ruff conforme ; smoke test validé. Phase 4 : trois entraînements B0 achevés, validation interne moyenne -1,6533 %. | Publier les CSV B0 et tester Double DQN en maintenant les autres facteurs constants. |
+| 27 novembre 2026 | Phase 4 clôturée : neuf fichiers B0 publiés au commit `422284b` sur `main` et `phase-3-dqn-baseline`. Configurations et résultats vérifiés. | Implémenter, tester et comparer Double DQN E1 au protocole B0. |
