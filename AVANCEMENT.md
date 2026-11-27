@@ -1,6 +1,6 @@
 # Avancement du projet de Deep Reinforcement Learning
 
-**27 novembre 2026 · Version 1.6 · Baseline B0 publiée**  
+**27 novembre 2026 · Version 1.7 · E1 Double DQN validée**  
 **Équipe** — Binôme constitué. Charles Scannavino a ajouté son binôme au dépôt privé. Le nom du second membre reste à renseigner pour la remise.  
 **Échéance** — Code et `evaluation_results.csv` à remettre avant le passage du binôme, à la dernière séance. Date et heure à confirmer.  
 **Repères** — [Consignes et protocole](./CONTEXT.md) · [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning)
@@ -11,7 +11,7 @@
 - [x] Retenu `Project_Instruction_New_Class.ipynb` comme référence pour toutes les exigences du projet. Relevé le barème, les livrables, la fenêtre de test et le format exact de sortie de `evaluate_agent`.
 - [x] Préparé `CONTEXT.md` et ce journal à partir des modèles fournis, puis ajouté les deux documents à la racine du dépôt privé.
 - [x] Vérifié l’accès au dépôt depuis l’installation GitHub autorisée. Il était vide avant l’ajout de ces deux documents.
-- [ ] Consigner le nom du second membre pour la remise et répartir les tâches. Le DQN B0 est implémenté et entraîné ; Double DQN est la prochaine variante proposée.
+- [ ] Consigner le nom du second membre pour la remise et répartir les tâches. Le DQN B0 est implémenté et entraîné ; Double DQN E1 est implémentée, entraînée et publiée.
 - [x] Environnement Python 3.12 et dépendances verrouillées installés ; importations PyTorch et TradingEnv validées. Configuration publiée au commit `78eac03` sur la branche de développement.
 - [x] Notebook officiel : 22 cellules relues, copie locale vérifiée par SHA256.
 - [x] Téléchargement Binance et contrôles exécutés : 9 672 bougies brutes, 8 760 pour l’historique d’entraînement, 744 pour le test officiel ; aucune heure manquante ni doublon, OHLCV cohérents.
@@ -24,7 +24,9 @@
 - [x] Neuf fichiers de résultats B0 publiés au commit `422284b` sur `main` ; paramètres et résultats vérifiés sur GitHub.
 - [ ] Optimiser, figer le modèle final, évaluer et réaliser la remise.
 
-**Prochain jalon.** Tester E1 Double DQN avec le même protocole que B0, analyser l'écart de rendement et la dispersion des politiques, puis décider des expériences suivantes.
+- [x] E1 Double DQN : 16/16 tests, Ruff conforme, smoke test et trois entraînements terminés ; commit `1c2e7ce` et résultats vérifiés.
+
+**Prochain jalon.** E2 : tester trois variables de momentum causales (6, 24, 168 heures) et comparer à E1 et B0 ; ajouter un repère Short constant.
 
 ## 2. Conformité et preuves attendues
 
@@ -60,7 +62,7 @@ La validation interne préparée va du 17 juillet 2026 inclus au 17 août 2026 e
 | Essai | Hypothèse et changement isolé | Graines et budget | Rendement agent / marché | Écart avec la baseline | Interprétation et preuve |
 |---|---|---|---|---|---|
 | B0 · Baseline exécutée | DQN, rejeu uniforme, réseau cible, positions et récompense de l’énoncé | 42, 43, 44 ; 80 000 pas chacun | -1,6533 % / -1,54 % | Référence | Écart-type 3,2362 pts ; politiques très sensibles aux graines. CSV publiés (`422284b`). |
-| E1 · Variante candidate | Si les valeurs Q paraissent surestimées, tester Double DQN à largeur et budget identiques | Reprendre B0 | À mesurer | À calculer | À lancer si le diagnostic le justifie |
+| E1 · Double DQN | Dissocier sélection et évaluation de l'action suivante | 42, 43, 44 ; 80 000 pas chacun | +1,9333 % / -1,54 % | +3,5867 pts | Retenue comme référence intermédiaire proposée ; dispersion accrue. |
 | E2 · À définir après B0 | Consigner l’observation avant de choisir le facteur à modifier | Reprendre B0 | À mesurer | À calculer | À renseigner |
 
 Dans chaque entrée, ajouter le fichier de configuration, les dates exactes, la courbe ou le CSV et la décision de retenir ou d’écarter la variante. Les dix épisodes de l’évaluateur utilisent le même mois de marché.
@@ -76,6 +78,21 @@ Dans chaque entrée, ajouter le fichier de configuration, les dates exactes, la 
 Moyenne DQN : -1,6533 %, écart-type échantillonnal (n-1) : 3,2362 points ; excès moyen : -0,1133 point. Marché : -1,54 % ; Buy & Hold : -1,55 % ; Cash : 0 % ; Random moyen : -13,4133 %. Chaque validation rejoue les mêmes 743 transitions (744 bougies) ; aucune fin anticipée. Les graines ne constituent pas des périodes de marché indépendantes. B0 est meilleur que Random mais ne dépasse ni Cash ni le marché en moyenne. Les graines 43 et 44 donnent des politiques constantes opposées ; la graine 42 change souvent d'action. La faible MSE n'établit pas la qualité de la stratégie. Une surestimation de Q ou un effet des coûts reste une hypothèse, pas une cause démontrée.
 
 Les trois exécutions locales du 27 novembre ont terminé 80 000 interactions chacune, 19 751 mises à jour et 79 synchronisations du réseau cible. Neuf épisodes complets de 8 015 pas et un épisode partiel de 7 865 pas par graine. Les neuf fichiers de résultats B0 (configurations, historiques et validations des trois graines) ont été publiés sur main au commit `422284b`. Leur contenu a été vérifié sur GitHub : paramètres identiques hors graine, 80 000 interactions et 19 751 mises à jour par exécution, rendements et comptages d'actions conformes aux résultats ci-dessus. Les poids restent locaux et peuvent être régénérés avec les commandes d'entraînement. Le smoke test est déjà versionné au commit `c4cbd5e`. Aucune mesure de performance sur le test officiel.
+
+### 4.2. Résultats E1 et diagnostic
+
+| Graine | B0 DQN | E1 Double DQN | Gain (points) | Changements B0 → E1 | Comptages E1 (indices 0 à 4) |
+|---|---:|---:|---:|---:|---|
+| 42 | -4,94 % | -3,71 % | +1,23 | 405 → 43 | 12, 712, 9, 0, 10 |
+| 43 | +1,53 % | +1,53 % | 0,00 | 1 → 1 | 743, 0, 0, 0, 0 |
+| 44 | -1,55 % | +7,98 % | +9,53 | 1 → 31 | 688, 2, 1, 11, 41 |
+| Moyenne | -1,6533 % | +1,9333 % | +3,5867 | 135,67 → 25 | — |
+
+Écart-type échantillonnal des rendements : 3,2362 → 5,8554 points. Excès moyen sur le marché : -0,1133 → +3,4733 points. Changements d'action moyens : -81,57 %. E1 améliore deux graines et égale la troisième, mais ne réduit pas la dispersion des rendements. Les politiques restent concentrées (Cash pour 42, Short pour 43 et 44). Les résultats ne démontrent ni une réduction effective de la surestimation Q, ni une robustesse sur d'autres régimes de marché. Le nombre de changements d'action ne mesure pas directement les coûts effectifs.
+
+Le code et les 15 fichiers de résultats E1 (12 fichiers des quatre exécutions, trois CSV comparatifs) sont versionnés au commit `1c2e7ce`. Les configurations des trois exécutions complètes correspondent exactement à B0 hors champ `algorithm` ajouté. Chaque graine a réalisé 80 000 interactions, 19 751 mises à jour et 743 transitions de validation sans liquidation. Derniers contrôles locaux : 16/16 tests en 1,97 s, Ruff conforme. Le smoke test E1 (1 200 interactions, 51 mises à jour) donne +1,53 % avec une position short constante. Les résultats et le code publiés ont été contrôlés sur GitHub, sans réexécution indépendante.
+
+**Décision expérimentale proposée :** prendre E1 comme référence intermédiaire, garder B0 comme baseline obligatoire. E2 testera un enrichissement causal par rendements passés à 6, 24 et 168 heures, avec historique de préchauffage et dates inchangées, à paramètres et graines identiques. Ajouter un repère Short constant pour distinguer une politique apprise d'une exposition directionnelle. Ni E1 ni E2 ne sont sélectionnés sur le test officiel.
 
 ## 5. Vérifications avant remise
 
@@ -98,3 +115,4 @@ Les trois exécutions locales du 27 novembre ont terminé 80 000 interactions ch
 | 27 novembre 2026 | Phase 2 clôturée : commit `3dda73b` publié sur `main` et `phase-2-data-preparation`. Présence des quatre scripts et tests vérifiée. Dernière exécution locale : 10/10 tests réussis et Ruff sans erreur. | Choisir et implémenter la baseline DRL B0 ; comparer les performances sur la validation interne. Aucun entraînement ni test de performance officiel encore effectué. |
 | 27 novembre 2026 | Phase 3 : commit `c4cbd5e` publié sur la branche de développement. 15/15 tests, Ruff conforme ; smoke test validé. Phase 4 : trois entraînements B0 achevés, validation interne moyenne -1,6533 %. | Publier les CSV B0 et tester Double DQN en maintenant les autres facteurs constants. |
 | 27 novembre 2026 | Phase 4 clôturée : neuf fichiers B0 publiés au commit `422284b` sur `main` et `phase-3-dqn-baseline`. Configurations et résultats vérifiés. | Implémenter, tester et comparer Double DQN E1 au protocole B0. |
+| 27 novembre 2026 | E1 implémentée, 16 tests réussis, Ruff conforme. Trois entraînements comparables à B0, rendement moyen +1,9333 %, gain +3,5867 points. Code et CSV publiés au commit `1c2e7ce`. | E2 momentum causal et repère Short constant. |
