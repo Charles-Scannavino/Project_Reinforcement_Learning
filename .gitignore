@@ -1,0 +1,23 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Development
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Operating systems
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Secrets
+.env
+
+# Generated data and models
+data/raw/
+data/processed/
+data/*.pkl
+models/
