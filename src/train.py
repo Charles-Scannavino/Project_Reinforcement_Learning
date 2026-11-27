@@ -15,7 +15,7 @@ from src.agents.baselines import (
     CashAgent,
     RandomAgent,
 )
-from src.agents.dqn import DQNAgent
+from src.agents.dqn import DoubleDQNAgent, DQNAgent
 from src.trading_env import make_env
 from src.validation import evaluate_validation
 
@@ -51,6 +51,11 @@ def epsilon_at(step):
 def main():
     parser = argparse.ArgumentParser()
 
+    parser.add_argument(
+        "--algorithm",
+        choices=["dqn", "ddqn"],
+        default="dqn",
+    )
     parser.add_argument("--steps", type=int, default=80000)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
@@ -88,6 +93,7 @@ def main():
 
     config = {
         **CONFIG,
+        "algorithm": args.algorithm,
         "seed": args.seed,
         "steps": args.steps,
         "device": args.device,
@@ -108,7 +114,9 @@ def main():
 
     env = make_env("train")
 
-    agent = DQNAgent(
+    agent_class = DoubleDQNAgent if args.algorithm == "ddqn" else DQNAgent
+
+    agent = agent_class(
         state_size=env.observation_space.shape[0],
         n_actions=env.action_space.n,
         seed=args.seed,
@@ -124,7 +132,7 @@ def main():
 
     start = time.perf_counter()
 
-    print("===== DQN TRAINING =====", flush=True)
+    print(f"===== {args.algorithm.upper()} TRAINING =====", flush=True)
     print("Run:", args.run_id, flush=True)
     print("Device:", args.device, flush=True)
     print("Seed:", args.seed, flush=True)
@@ -225,7 +233,7 @@ def main():
     )
 
     agents = {
-        "DQN": agent,
+        ("DDQN" if args.algorithm == "ddqn" else "DQN"): agent,
         "Random": RandomAgent(seed=args.seed),
         "BuyAndHold": BuyAndHoldAgent(),
         "Cash": CashAgent(),

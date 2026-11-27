@@ -1,0 +1,5 @@
+,portfolio_return,portfolio_return,portfolio_return,portfolio_return,excess_return,excess_return,excess_return,excess_return,action_changes,action_changes,action_changes,action_changes
+,mean,std,min,max,mean,std,min,max,mean,std,min,max
+experiment,,,,,,,,,,,,
+B0,-0.016533333333333334,0.032362375273353054,-0.0494,0.0153,-0.0011333333333333334,0.03236237527335306,-0.034,0.0307,135.66666666666666,233.24950875260882,1,405
+E1,0.01933333333333333,0.05855427681504856,-0.0371,0.0798,0.03473333333333334,0.05855427681504856,-0.0217,0.0952,25.0,21.633307652783937,1,43

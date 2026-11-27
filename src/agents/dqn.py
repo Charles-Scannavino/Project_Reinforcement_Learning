@@ -118,6 +118,9 @@ class DQNAgent:
 
         return int(values.argmax(dim=1).item())
 
+    def next_q_values(self, next_states):
+        return self.target_network(next_states).max(dim=1).values
+
     def train_step(self):
         if len(self.buffer) < self.batch_size:
             return None
@@ -135,7 +138,7 @@ class DQNAgent:
         current_q = self.q_network(states).gather(1, actions.unsqueeze(1)).squeeze(1)
 
         with torch.no_grad():
-            next_q = self.target_network(next_states).max(dim=1).values
+            next_q = self.next_q_values(next_states)
 
             targets = rewards + self.gamma * (1.0 - dones) * next_q
 
@@ -154,3 +157,10 @@ class DQNAgent:
             self.target_network.load_state_dict(self.q_network.state_dict())
 
         return float(loss.item())
+
+
+class DoubleDQNAgent(DQNAgent):
+    def next_q_values(self, next_states):
+        next_actions = self.q_network(next_states).argmax(dim=1, keepdim=True)
+
+        return self.target_network(next_states).gather(1, next_actions).squeeze(1)
