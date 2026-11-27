@@ -1,6 +1,6 @@
 # Contexte du projet de Deep Reinforcement Learning
 
-**Albert School · MSA-DAT07-07 · 27 novembre 2026 · Version 1.4**  
+**Albert School · MSA-DAT07-07 · 27 novembre 2026 · Version 1.5**  
 **Sujet de l’enseignant** — *Deep Reinforcement Learning in Trading Environment*  
 **Binôme** — Le binôme de Charles Scannavino est constitué. Le nom du second membre reste à renseigner pour la remise.  
 **Repères** — [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning) · [Suivi des travaux](./AVANCEMENT.md)
@@ -85,7 +85,7 @@ Les TD1 à TD5 sont fournis en version corrigée. Les résultats de CartPole, Bl
 
 ## 6. Baseline et expériences proposées au binôme
 
-**Point de départ proposé — DQN du TD3.** Le réseau estime une valeur $Q(s,a)$ pour chaque position disponible. Une architecture à cinq sorties s’accorde directement avec les actions discrètes du notebook. La mémoire de rejeu et le réseau cible figurent déjà dans le corrigé. Adapter les dimensions à partir de l’environnement, la boucle d’entraînement et la méthode `choose_action_eval(state)`. Pour un DQN évalué sans exploration, celle-ci renvoie l’indice de la plus grande valeur Q.
+**Point de départ implémenté — DQN du TD3.** Le réseau estime une valeur $Q(s,a)$ pour chaque position disponible. Une architecture à cinq sorties s’accorde directement avec les actions discrètes du notebook. La mémoire de rejeu et le réseau cible figurent déjà dans le corrigé. Adapter les dimensions à partir de l’environnement, la boucle d’entraînement et la méthode `choose_action_eval(state)`. Pour un DQN évalué sans exploration, celle-ci renvoie l’indice de la plus grande valeur Q.
 
 | Si la baseline montre… | Expérience candidate | Comparaison à conserver |
 |---|---|---|
@@ -94,6 +94,22 @@ Les TD1 à TD5 sont fournis en version corrigée. Les résultats de CartPole, Bl
 | De nombreux changements de position et une dégradation après coûts | Tester une pénalité de changement de position à l’entraînement. | Conserver les coûts du simulateur et comparer rendements nets, fréquence des changements et replis du portefeuille. |
 
 Choisir les expériences après diagnostic. Pour chaque essai, conserver l’hypothèse, la seule modification testée, le budget en interactions, les graines, les résultats sur la même validation et la décision argumentée. Ajouter une position longue constante ou une politique aléatoire comme repère descriptif reste facultatif. La comparaison demandée porte sur le premier **agent DRL entraîné** et sa version optimisée.
+
+### 6.1. Implémentation et diagnostic B0 (27 novembre 2026)
+
+DQN avec réseau 7 → 128 → 128 → 5, ReLU, Adam (lr 0,0001), MSE, gamma 0,99, mémoire circulaire 50 000, batch 64, synchronisation cible toutes les 250 mises à jour, apprentissage toutes les 4 interactions dès le pas 1 000. Epsilon décroît de 1 à 0,05 sur 40 000 pas après le préremplissage. Position initiale nulle en validation interne et entraînement ; fin de fenêtre traitée comme terminale. Les agents Random, Buy & Hold et Cash servent de repères. Les scripts de B0 ne chargent pas le split officiel. Code et smoke test versionnés au commit `c4cbd5e`. Derniers contrôles locaux : 15 tests réussis, Ruff sans erreur.
+
+| Graine | Rendement DQN | Excès vs marché | Changements d'action | Comptages (indices 0, 1, 2, 3, 4) |
+|---|---:|---:|---:|---|
+| 42 | -4,94 % | -3,40 pts | 405 | 0, 527, 213, 3, 0 |
+| 43 | +1,53 % | +3,07 pts | 1 | 743, 0, 0, 0, 0 |
+| 44 | -1,55 % | -0,01 pt | 1 | 0, 0, 0, 743, 0 |
+
+Moyenne DQN : -1,6533 %, écart-type échantillonnal (n-1) : 3,2362 points ; excès moyen : -0,1133 point. Marché : -1,54 % ; Buy & Hold : -1,55 % ; Cash : 0 % ; Random moyen : -13,4133 %. Chaque validation rejoue les mêmes 743 transitions (744 bougies) ; aucune fin anticipée. Les graines ne constituent pas des périodes de marché indépendantes. B0 est meilleur que Random mais ne dépasse ni Cash ni le marché en moyenne. Les graines 43 et 44 donnent des politiques constantes opposées ; la graine 42 change souvent d'action. La faible MSE n'établit pas la qualité de la stratégie. Une surestimation de Q ou un effet des coûts reste une hypothèse, pas une cause démontrée.
+
+Les trois exécutions locales du 27 novembre ont terminé 80 000 interactions chacune, 19 751 mises à jour et 79 synchronisations du réseau cible. Neuf épisodes complets de 8 015 pas et un épisode partiel de 7 865 pas par graine. Les CSV complets B0 et leurs configurations sont encore à publier depuis la copie locale ; les chiffres ci-dessus proviennent du journal d'exécution communiqué. Le smoke test est déjà versionné au commit `c4cbd5e`. Aucune mesure de performance sur le test officiel.
+
+Première variante proposée : E1 Double DQN du TD3, même architecture, mêmes paramètres, mêmes données et graines. Cette comparaison teste l'intérêt de dissocier la sélection et l'évaluation de l'action suivante ; la surestimation n'est pas encore mesurée. Ne retenir aucune variante sur le test officiel.
 
 ## 7. Évaluation finale et reproductibilité
 
