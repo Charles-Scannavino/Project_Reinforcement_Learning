@@ -2,7 +2,7 @@
 
 Projet académique en binôme — Albert School · MSA-DAT07-07.
 
-**État au 27 novembre 2026 :** pipeline de données et DQN implémentés et testés (15/15 tests). Baseline B0 entraînée avec trois graines ; optimisation à commencer. Aucun résultat d'évaluation officielle.
+**État au 27 novembre 2026 :** B0 DQN et E1 Double DQN implémentées, entraînées et publiées ; 16/16 tests validés sur E1. E2 en cours localement : données momentum préparées, intégration et tests à terminer. Aucun résultat d'évaluation officielle.
 
 - [Contexte, consignes et protocole](CONTEXT.md)
 - [Avancement et journal expérimental](AVANCEMENT.md)
@@ -176,6 +176,19 @@ Le code et les 15 fichiers de résultats E1 (12 fichiers des quatre exécutions,
 
 Fichiers comparatifs : [résultats individuels](results/B0_E1_comparison.csv), [statistiques](results/B0_E1_summary.csv), [écarts appariés](results/B0_E1_paired.csv).
 
+### E2 — Momentum causal (en cours, modifications locales)
+
+Le 27 novembre 2026, la branche locale `phase-5-momentum` a été créée à partir de la version E1 validée. Les 16 tests de régression ont réussi avant les changements E2. Le script local `src/prepare_momentum.py` a généré les deux jeux enrichis avec succès (journal d'exécution communiqué) :
+
+| Dataset local | Bougies | Colonnes | Période UTC (fin exclue) |
+|---|---:|---:|---|
+| train_inner_momentum.pkl | 8 016 | 14 | 17/08/2025 – 17/07/2026 |
+| validation_momentum.pkl | 744 | 14 | 17/07/2026 – 17/08/2026 |
+
+Trois variables supplémentaires : rendement passé du close à 6, 24 et 168 heures, calculé par P(t)/P(t-h)-1 à partir des bougies disponibles à la décision. Le préchauffage de sept jours permet de conserver les fenêtres initiales ; le script exclut la période officielle avant le calcul. Les fichiers de base restent inchangés. La sélection locale du jeu de variables dans `trading_env.py` et `validation.py` a été ajoutée, ainsi que `ShortAgent` dans `src/agents/baselines.py`.
+
+À faire : adapter `src/train.py` (argument `--feature-set`, transmission à l'environnement et à la validation, repère Short), ajouter les tests de causalité, de conservation des datasets et de dimensions, vérifier Ruff et les 20 tests attendus, exécuter le smoke test puis trois entraînements DDQN de 80 000 pas (42, 43, 44). Entrée prévue : 10 au lieu de 7 ; couches cachées et autres paramètres inchangés. L'enrichissement augmente également la taille du premier réseau (384 poids supplémentaires) : E2 mesure l'effet global de cet enrichissement. Aucun résultat E2 ni nouveau test E2 n'est encore disponible. Les modifications de code E2 ne sont pas publiées sur GitHub.
+
 ## 7. Phase 6 — Évaluation officielle (prévue)
 
 Figer le modèle et ses paramètres avant d'utiliser le test officiel du 17 août au 17 septembre 2026 (fin exclue). Appeler la fonction `evaluate_agent` du notebook avec l'agent final et l'environnement officiel. L'exemple prévoit 10 épisodes et aucun plafond de pas ; ces épisodes rejouent la même fenêtre de marché. Ne pas sélectionner les hyperparamètres à partir du test.
@@ -244,7 +257,7 @@ Les dossiers de données et de modèles sont générés localement. Les notebook
 | 2. Environnement et données | Terminée, tests validés |
 | 3. Implémentation DQN | Validée, smoke test publié |
 | 4. Entraînement | Terminée, résultats B0 publiés et vérifiés |
-| 5. Optimisation | E1 réalisée et publiée ; E2 à tester |
+| 5. Optimisation | E1 publiée ; données E2 générées localement, intégration et tests à terminer |
 | 6. Évaluation officielle | À faire |
 | 7. Soutenance et remise | À faire |
 
