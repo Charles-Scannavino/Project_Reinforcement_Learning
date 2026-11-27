@@ -62,6 +62,7 @@ def main():
         choices=["base", "momentum"],
         default="base",
     )
+    parser.add_argument("--lr", type=float, default=CONFIG["lr"])
     parser.add_argument("--steps", type=int, default=80000)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
@@ -72,6 +73,11 @@ def main():
     parser.add_argument("--run-id", required=True)
 
     args = parser.parse_args()
+
+    if not np.isfinite(args.lr) or args.lr <= 0:
+        raise ValueError("Invalid learning rate")
+
+    agent_config = {**CONFIG, "lr": args.lr}
 
     if args.steps <= LEARNING_STARTS:
         raise ValueError("Training budget is too small")
@@ -98,7 +104,7 @@ def main():
     model_dir.mkdir(parents=True)
 
     config = {
-        **CONFIG,
+        **agent_config,
         "algorithm": args.algorithm,
         "feature_set": args.feature_set,
         "seed": args.seed,
@@ -128,7 +134,7 @@ def main():
         n_actions=env.action_space.n,
         seed=args.seed,
         device=args.device,
-        **CONFIG,
+        **agent_config,
     )
 
     history = []
