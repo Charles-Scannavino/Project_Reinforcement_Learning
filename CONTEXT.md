@@ -1,6 +1,6 @@
 # Contexte du projet de Deep Reinforcement Learning
 
-**Albert School · MSA-DAT07-07 · 27 novembre 2026 · Version 1.9**  
+**Albert School · MSA-DAT07-07 · 27 novembre 2026 · Version 2.0**  
 **Sujet de l’enseignant** — *Deep Reinforcement Learning in Trading Environment*  
 **Binôme** — Le binôme de Charles Scannavino est constitué. Le nom du second membre reste à renseigner pour la remise.  
 **Repères** — [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning) · [Suivi des travaux](./AVANCEMENT.md)
@@ -148,7 +148,21 @@ L'intégration E2 est terminée : argument `--feature-set {base,momentum}`, sél
 
 E2 : gain de +1,5900 point vs B0, excès moyen +1,4767 point vs marché, écart-type échantillonnal 5,0857 points (E1 : 5,8554). E2 sous-performe E1 pour les trois graines ; la dispersion diminue légèrement mais les politiques restent concentrées. La stratégie Short constante atteint +1,53 % pour les trois graines ; E1 ne la dépasse que de +0,4033 point en moyenne. E2 n'améliore donc pas la référence E1 sur cette validation. Conserver cette expérience négative et ses résultats pour la soutenance. Les trois graines partagent la même fenêtre de marché et ne prouvent pas une généralisation. Les résultats et le code distants ont été inspectés, les tests locaux n'ont pas été réexécutés indépendamment.
 
-**Prochaine expérience proposée E3 — learning rate :** repartir de DDQN avec `base` (E1), tester 1e-5, 5e-5, 5e-4 et 1e-3 contre 1e-4, mêmes graines, mêmes budgets et autres paramètres inchangés. Conserver les résultats E2 et le repère Short. Le test officiel reste réservé au modèle final.
+### 6.4. E3 — Learning rate (réalisée)
+
+E3 a testé quatre learning rates en gardant les sept observations de base, Double DQN, les graines 42, 43, 44, 80 000 interactions et les autres paramètres d'E1. Le script `src/train.py` expose `--lr` (défaut 1e-4, valeur positive et finie), transmet la configuration effective à l'agent et l'enregistre dans config.json. Quatre smoke tests de 1 200 pas et douze entraînements complets ont réussi. Ruff conforme et 20 tests réussis en 2,01 s selon le dernier journal local. Le script comparatif local a contrôlé les douze configurations et les budgets (19 751 mises à jour par exécution). Les 53 fichiers du commit `127ebee`, le code, les CSV de synthèse et les quatre configurations de la graine 42 ont été contrôlés sur GitHub ; pas de réexécution indépendante.
+
+| Variante | LR | Graine 42 | Graine 43 | Graine 44 | Moyenne | Écart-type (points) | Changements moyens |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| E3a | 1e-5 | -8,91 % | -5,51 % | -7,28 % | -7,2333 % | 1,7005 | 351 |
+| E3b | 5e-5 | -3,11 % | -1,55 % | -7,71 % | -4,1233 % | 3,2026 | 247,33 |
+| E1 | 1e-4 | -3,71 % | +1,53 % | +7,98 % | +1,9333 % | 5,8554 | 25 |
+| E3c | 5e-4 | -0,78 % | +2,07 % | +1,53 % | +0,9400 % | 1,5138 | 8 |
+| E3d | 1e-3 | -1,55 % | +1,53 % | +1,53 % | +0,5033 % | 1,7782 | 1 |
+
+Aucune variante E3 ne dépasse E1 en moyenne. E3c réduit la dispersion entre graines et les changements d'action (mais n'établit pas une réduction du risque financier). E3d adopte une action constante pour chaque graine ; E3a et E3b changent fréquemment d'action. E3c reste sous le repère Short constant (+1,53 %), tandis qu'E1 ne le dépasse que de 0,4033 point. Retenir E1 comme référence principale et E3c comme candidate secondaire. Au total : 21 entraînements complets, 1 680 000 interactions, hors smoke tests. Toutes les expériences partagent la même fenêtre de validation ; éviter de conclure à une généralisation et prévoir des fenêtres internes supplémentaires avant de figer le modèle.
+
+**Prochaine expérience proposée E4 — largeur du réseau :** comparer deux couches cachées de 32, 64 et 256 neurones à E1 (128), avec Double DQN base, LR 1e-4, mêmes graines et budget. Le test officiel demeure réservé à l'évaluation finale.
 
 ## 7. Évaluation finale et reproductibilité
 
