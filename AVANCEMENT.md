@@ -1,6 +1,6 @@
 # Avancement du projet de Deep Reinforcement Learning
 
-**27 novembre 2026 · Version 1.7 · E1 Double DQN validée**  
+**27 novembre 2026 · Version 1.8 · E2 en cours localement**  
 **Équipe** — Binôme constitué. Charles Scannavino a ajouté son binôme au dépôt privé. Le nom du second membre reste à renseigner pour la remise.  
 **Échéance** — Code et `evaluation_results.csv` à remettre avant le passage du binôme, à la dernière séance. Date et heure à confirmer.  
 **Repères** — [Consignes et protocole](./CONTEXT.md) · [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning)
@@ -26,7 +26,10 @@
 
 - [x] E1 Double DQN : 16/16 tests, Ruff conforme, smoke test et trois entraînements terminés ; commit `1c2e7ce` et résultats vérifiés.
 
-**Prochain jalon.** E2 : tester trois variables de momentum causales (6, 24, 168 heures) et comparer à E1 et B0 ; ajouter un repère Short constant.
+- [x] E2 : branche locale créée ; données enrichies générées (8 016 et 744 bougies, 14 colonnes) ; environnement, validation et repère Short adaptés localement.
+- [ ] E2 : terminer le script d'entraînement, les tests et les expériences comparatives ; publier uniquement après validation.
+
+**Prochain jalon.** Finaliser l'intégration E2, confirmer les dimensions et la causalité, puis comparer E2 à E1 et B0.
 
 ## 2. Conformité et preuves attendues
 
@@ -63,7 +66,7 @@ La validation interne préparée va du 17 juillet 2026 inclus au 17 août 2026 e
 |---|---|---|---|---|---|
 | B0 · Baseline exécutée | DQN, rejeu uniforme, réseau cible, positions et récompense de l’énoncé | 42, 43, 44 ; 80 000 pas chacun | -1,6533 % / -1,54 % | Référence | Écart-type 3,2362 pts ; politiques très sensibles aux graines. CSV publiés (`422284b`). |
 | E1 · Double DQN | Dissocier sélection et évaluation de l'action suivante | 42, 43, 44 ; 80 000 pas chacun | +1,9333 % / -1,54 % | +3,5867 pts | Retenue comme référence intermédiaire proposée ; dispersion accrue. |
-| E2 · À définir après B0 | Consigner l’observation avant de choisir le facteur à modifier | Reprendre B0 | À mesurer | À calculer | À renseigner |
+| E2 · DDQN Momentum | Trois rendements historiques causaux ; repère Short ajouté pour la comparaison | 42, 43, 44 ; 80 000 pas prévus chacun | À mesurer | À calculer | Préparation locale réalisée, intégration et tests à terminer |
 
 Dans chaque entrée, ajouter le fichier de configuration, les dates exactes, la courbe ou le CSV et la décision de retenir ou d’écarter la variante. Les dix épisodes de l’évaluateur utilisent le même mois de marché.
 
@@ -94,6 +97,19 @@ Le code et les 15 fichiers de résultats E1 (12 fichiers des quatre exécutions,
 
 **Décision expérimentale proposée :** prendre E1 comme référence intermédiaire, garder B0 comme baseline obligatoire. E2 testera un enrichissement causal par rendements passés à 6, 24 et 168 heures, avec historique de préchauffage et dates inchangées, à paramètres et graines identiques. Ajouter un repère Short constant pour distinguer une politique apprise d'une exposition directionnelle. Ni E1 ni E2 ne sont sélectionnés sur le test officiel.
 
+### 4.3. E2 — Momentum causal (en cours, modifications locales)
+
+Le 27 novembre 2026, la branche locale `phase-5-momentum` a été créée à partir de la version E1 validée. Les 16 tests de régression ont réussi avant les changements E2. Le script local `src/prepare_momentum.py` a généré les deux jeux enrichis avec succès (journal d'exécution communiqué) :
+
+| Dataset local | Bougies | Colonnes | Période UTC (fin exclue) |
+|---|---:|---:|---|
+| train_inner_momentum.pkl | 8 016 | 14 | 17/08/2025 – 17/07/2026 |
+| validation_momentum.pkl | 744 | 14 | 17/07/2026 – 17/08/2026 |
+
+Trois variables supplémentaires : rendement passé du close à 6, 24 et 168 heures, calculé par P(t)/P(t-h)-1 à partir des bougies disponibles à la décision. Le préchauffage de sept jours permet de conserver les fenêtres initiales ; le script exclut la période officielle avant le calcul. Les fichiers de base restent inchangés. La sélection locale du jeu de variables dans `trading_env.py` et `validation.py` a été ajoutée, ainsi que `ShortAgent` dans `src/agents/baselines.py`.
+
+À faire : adapter `src/train.py` (argument `--feature-set`, transmission à l'environnement et à la validation, repère Short), ajouter les tests de causalité, de conservation des datasets et de dimensions, vérifier Ruff et les 20 tests attendus, exécuter le smoke test puis trois entraînements DDQN de 80 000 pas (42, 43, 44). Entrée prévue : 10 au lieu de 7 ; couches cachées et autres paramètres inchangés. L'enrichissement augmente également la taille du premier réseau (384 poids supplémentaires) : E2 mesure l'effet global de cet enrichissement. Aucun résultat E2 ni nouveau test E2 n'est encore disponible. Les modifications de code E2 ne sont pas publiées sur GitHub.
+
 ## 5. Vérifications avant remise
 
 - [ ] Vérifier qu’aucun ajustement de paramètres, de normalisation ou de sélection de modèle n’utilise la fenêtre officielle.
@@ -116,3 +132,4 @@ Le code et les 15 fichiers de résultats E1 (12 fichiers des quatre exécutions,
 | 27 novembre 2026 | Phase 3 : commit `c4cbd5e` publié sur la branche de développement. 15/15 tests, Ruff conforme ; smoke test validé. Phase 4 : trois entraînements B0 achevés, validation interne moyenne -1,6533 %. | Publier les CSV B0 et tester Double DQN en maintenant les autres facteurs constants. |
 | 27 novembre 2026 | Phase 4 clôturée : neuf fichiers B0 publiés au commit `422284b` sur `main` et `phase-3-dqn-baseline`. Configurations et résultats vérifiés. | Implémenter, tester et comparer Double DQN E1 au protocole B0. |
 | 27 novembre 2026 | E1 implémentée, 16 tests réussis, Ruff conforme. Trois entraînements comparables à B0, rendement moyen +1,9333 %, gain +3,5867 points. Code et CSV publiés au commit `1c2e7ce`. | E2 momentum causal et repère Short constant. |
+| 27 novembre 2026 | E2 : données enrichies générées avec succès ; 16 tests de régression réussis avant modifications ; sélection des variables et ShortAgent ajoutés localement. | Adapter train.py, ajouter les tests E2, entraîner et comparer. |
