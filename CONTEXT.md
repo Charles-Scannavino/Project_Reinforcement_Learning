@@ -1,6 +1,6 @@
 # Contexte du projet de Deep Reinforcement Learning
 
-**Albert School · MSA-DAT07-07 · 27 novembre 2026 · Version 1.7**  
+**Albert School · MSA-DAT07-07 · 27 novembre 2026 · Version 1.8**  
 **Sujet de l’enseignant** — *Deep Reinforcement Learning in Trading Environment*  
 **Binôme** — Le binôme de Charles Scannavino est constitué. Le nom du second membre reste à renseigner pour la remise.  
 **Repères** — [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning) · [Suivi des travaux](./AVANCEMENT.md)
@@ -125,6 +125,19 @@ La cible Double DQN est calculée en sélectionnant l'action suivante avec le r�
 Le code et les 15 fichiers de résultats E1 (12 fichiers des quatre exécutions, trois CSV comparatifs) sont versionnés au commit `1c2e7ce`. Les configurations des trois exécutions complètes correspondent exactement à B0 hors champ `algorithm` ajouté. Chaque graine a réalisé 80 000 interactions, 19 751 mises à jour et 743 transitions de validation sans liquidation. Derniers contrôles locaux : 16/16 tests en 1,97 s, Ruff conforme. Le smoke test E1 (1 200 interactions, 51 mises à jour) donne +1,53 % avec une position short constante. Les résultats et le code publiés ont été contrôlés sur GitHub, sans réexécution indépendante.
 
 **Décision expérimentale proposée :** prendre E1 comme référence intermédiaire, garder B0 comme baseline obligatoire. E2 testera un enrichissement causal par rendements passés à 6, 24 et 168 heures, avec historique de préchauffage et dates inchangées, à paramètres et graines identiques. Ajouter un repère Short constant pour distinguer une politique apprise d'une exposition directionnelle. Ni E1 ni E2 ne sont sélectionnés sur le test officiel.
+
+### 6.3. E2 — Momentum causal (en cours, modifications locales)
+
+Le 27 novembre 2026, la branche locale `phase-5-momentum` a été créée à partir de la version E1 validée. Les 16 tests de régression ont réussi avant les changements E2. Le script local `src/prepare_momentum.py` a généré les deux jeux enrichis avec succès (journal d'exécution communiqué) :
+
+| Dataset local | Bougies | Colonnes | Période UTC (fin exclue) |
+|---|---:|---:|---|
+| train_inner_momentum.pkl | 8 016 | 14 | 17/08/2025 – 17/07/2026 |
+| validation_momentum.pkl | 744 | 14 | 17/07/2026 – 17/08/2026 |
+
+Trois variables supplémentaires : rendement passé du close à 6, 24 et 168 heures, calculé par P(t)/P(t-h)-1 à partir des bougies disponibles à la décision. Le préchauffage de sept jours permet de conserver les fenêtres initiales ; le script exclut la période officielle avant le calcul. Les fichiers de base restent inchangés. La sélection locale du jeu de variables dans `trading_env.py` et `validation.py` a été ajoutée, ainsi que `ShortAgent` dans `src/agents/baselines.py`.
+
+À faire : adapter `src/train.py` (argument `--feature-set`, transmission à l'environnement et à la validation, repère Short), ajouter les tests de causalité, de conservation des datasets et de dimensions, vérifier Ruff et les 20 tests attendus, exécuter le smoke test puis trois entraînements DDQN de 80 000 pas (42, 43, 44). Entrée prévue : 10 au lieu de 7 ; couches cachées et autres paramètres inchangés. L'enrichissement augmente également la taille du premier réseau (384 poids supplémentaires) : E2 mesure l'effet global de cet enrichissement. Aucun résultat E2 ni nouveau test E2 n'est encore disponible. Les modifications de code E2 ne sont pas publiées sur GitHub.
 
 ## 7. Évaluation finale et reproductibilité
 
