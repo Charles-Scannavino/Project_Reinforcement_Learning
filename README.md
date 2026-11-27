@@ -2,7 +2,7 @@
 
 Projet académique en binôme — Albert School · MSA-DAT07-07.
 
-**État au 27 novembre 2026 :** B0 DQN et E1 Double DQN implémentées, entraînées et publiées ; 16/16 tests validés sur E1. E2 en cours localement : données momentum préparées, intégration et tests à terminer. Aucun résultat d'évaluation officielle.
+**État au 27 novembre 2026 :** B0, E1 et E2 implémentées, entraînées et publiées ; 20/20 tests validés localement. E1 reste la meilleure référence moyenne ; E3 learning rate à tester. Aucun résultat d'évaluation officielle.
 
 - [Contexte, consignes et protocole](CONTEXT.md)
 - [Avancement et journal expérimental](AVANCEMENT.md)
@@ -44,6 +44,7 @@ uv run python --version
 ```bash
 uv run python src/prepare_data.py
 uv run python src/split_data.py
+uv run python -m src.prepare_momentum
 ```
 
 Le premier script reprend le pipeline du notebook officiel : téléchargement des bougies OHLCV horaires via l'API publique Binance (sans clé), pagination, validation de l'historique, cache daté, calcul des variables explicatives et séparation entraînement/test. Il contrôle la continuité des dates, les doublons, les valeurs finies et la cohérence des prix et volumes.
@@ -176,7 +177,7 @@ Le code et les 15 fichiers de résultats E1 (12 fichiers des quatre exécutions,
 
 Fichiers comparatifs : [résultats individuels](results/B0_E1_comparison.csv), [statistiques](results/B0_E1_summary.csv), [écarts appariés](results/B0_E1_paired.csv).
 
-### E2 — Momentum causal (en cours, modifications locales)
+### E2 — Momentum causal (réalisée)
 
 Le 27 novembre 2026, la branche locale `phase-5-momentum` a été créée à partir de la version E1 validée. Les 16 tests de régression ont réussi avant les changements E2. Le script local `src/prepare_momentum.py` a généré les deux jeux enrichis avec succès (journal d'exécution communiqué) :
 
@@ -187,7 +188,30 @@ Le 27 novembre 2026, la branche locale `phase-5-momentum` a été créée à par
 
 Trois variables supplémentaires : rendement passé du close à 6, 24 et 168 heures, calculé par P(t)/P(t-h)-1 à partir des bougies disponibles à la décision. Le préchauffage de sept jours permet de conserver les fenêtres initiales ; le script exclut la période officielle avant le calcul. Les fichiers de base restent inchangés. La sélection locale du jeu de variables dans `trading_env.py` et `validation.py` a été ajoutée, ainsi que `ShortAgent` dans `src/agents/baselines.py`.
 
-À faire : adapter `src/train.py` (argument `--feature-set`, transmission à l'environnement et à la validation, repère Short), ajouter les tests de causalité, de conservation des datasets et de dimensions, vérifier Ruff et les 20 tests attendus, exécuter le smoke test puis trois entraînements DDQN de 80 000 pas (42, 43, 44). Entrée prévue : 10 au lieu de 7 ; couches cachées et autres paramètres inchangés. L'enrichissement augmente également la taille du premier réseau (384 poids supplémentaires) : E2 mesure l'effet global de cet enrichissement. Aucun résultat E2 ni nouveau test E2 n'est encore disponible. Les modifications de code E2 ne sont pas publiées sur GitHub.
+L'intégration E2 est terminée : argument `--feature-set {base,momentum}`, sélection cohérente en entraînement et validation, ShortAgent et quatre tests supplémentaires. 20 tests réussis en 2,00 s et Ruff conforme d'après le dernier journal local. Code et résultats versionnés au commit `36af89c`. Les trois configurations complètes correspondent à E1 hors champ `feature_set` ajouté ; 80 000 interactions, 19 751 mises à jour et 743 transitions de validation pour chaque graine. Le smoke test E2 (1 200 interactions, 51 mises à jour) donne -0,47 %. L'entrée passe de 7 à 10 ; 384 poids supplémentaires dans la première couche. Les données enrichies restent locales et reproductibles.
+
+| Graine | B0 DQN | E1 DDQN | E2 Momentum | E2 vs E1 (points) | E2 changements | Comptages E2 (indices 0 à 4) |
+|---|---:|---:|---:|---:|---:|---|
+| 42 | -4,94 % | -3,71 % | -4,24 % | -0,53 | 80 | 0, 0, 0, 703, 40 |
+| 43 | +1,53 % | +1,53 % | -1,55 % | -3,08 | 1 | 0, 0, 0, 743, 0 |
+| 44 | -1,55 % | +7,98 % | +5,60 % | -2,38 | 4 | 656, 0, 86, 1, 0 |
+| Moyenne | -1,6533 % | +1,9333 % | -0,0633 % | -1,9967 | 28,33 | — |
+
+E2 : gain de +1,5900 point vs B0, excès moyen +1,4767 point vs marché, écart-type échantillonnal 5,0857 points (E1 : 5,8554). E2 sous-performe E1 pour les trois graines ; la dispersion diminue légèrement mais les politiques restent concentrées. La stratégie Short constante atteint +1,53 % pour les trois graines ; E1 ne la dépasse que de +0,4033 point en moyenne. E2 n'améliore donc pas la référence E1 sur cette validation. Conserver cette expérience négative et ses résultats pour la soutenance. Les trois graines partagent la même fenêtre de marché et ne prouvent pas une généralisation. Les résultats et le code distants ont été inspectés, les tests locaux n'ont pas été réexécutés indépendamment.
+
+**Prochaine expérience proposée E3 — learning rate :** repartir de DDQN avec `base` (E1), tester 1e-5, 5e-5, 5e-4 et 1e-3 contre 1e-4, mêmes graines, mêmes budgets et autres paramètres inchangés. Conserver les résultats E2 et le repère Short. Le test officiel reste réservé au modèle final.
+
+Reproduction E2 (identifiants de runs inédits localement) :
+
+```bash
+uv run python -m src.prepare_momentum
+uv run python -m src.train --algorithm ddqn --feature-set momentum --steps 1200 --seed 42 --device cpu --run-id E2_smoke_seed42
+uv run python -m src.train --algorithm ddqn --feature-set momentum --steps 80000 --seed 42 --device cpu --run-id E2_momentum_seed42
+uv run python -m src.train --algorithm ddqn --feature-set momentum --steps 80000 --seed 43 --device cpu --run-id E2_momentum_seed43
+uv run python -m src.train --algorithm ddqn --feature-set momentum --steps 80000 --seed 44 --device cpu --run-id E2_momentum_seed44
+```
+
+Comparaison : [résultats individuels](results/B0_E1_E2_comparison.csv), [statistiques](results/B0_E1_E2_summary.csv), [écarts appariés](results/B0_E1_E2_paired.csv).
 
 ## 7. Phase 6 — Évaluation officielle (prévue)
 
@@ -218,6 +242,7 @@ Présenter la problématique, les données, le choix de DQN, les premiers résul
 ├── uv.lock
 ├── src/
 │   ├── prepare_data.py
+│   ├── prepare_momentum.py
 │   ├── split_data.py
 │   ├── trading_env.py
 │   ├── train.py
@@ -229,6 +254,13 @@ Présenter la problématique, les données, le choix de DQN, les premiers résul
 │   ├── B0_cpu_seed42/
 │   ├── B0_cpu_seed43/
 │   ├── B0_cpu_seed44/
+│   ├── E2_momentum_seed42/
+│   ├── E2_momentum_seed43/
+│   ├── E2_momentum_seed44/
+│   ├── E2_smoke_seed42/
+│   ├── B0_E1_E2_comparison.csv
+│   ├── B0_E1_E2_summary.csv
+│   ├── B0_E1_E2_paired.csv
 │   ├── E1_ddqn_seed42/
 │   ├── E1_ddqn_seed43/
 │   ├── E1_ddqn_seed44/
@@ -244,6 +276,7 @@ Présenter la problématique, les données, le choix de DQN, les premiers résul
     ├── test_data.py
     ├── test_dqn.py
     ├── test_double_dqn.py
+    ├── test_momentum.py
     └── test_trading_env.py
 ```
 
@@ -257,7 +290,7 @@ Les dossiers de données et de modèles sont générés localement. Les notebook
 | 2. Environnement et données | Terminée, tests validés |
 | 3. Implémentation DQN | Validée, smoke test publié |
 | 4. Entraînement | Terminée, résultats B0 publiés et vérifiés |
-| 5. Optimisation | E1 publiée ; données E2 générées localement, intégration et tests à terminer |
+| 5. Optimisation | E1 et E2 publiées ; E3 learning rate proposée |
 | 6. Évaluation officielle | À faire |
 | 7. Soutenance et remise | À faire |
 
