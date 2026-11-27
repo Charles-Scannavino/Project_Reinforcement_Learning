@@ -1,6 +1,6 @@
 # Contexte du projet de Deep Reinforcement Learning
 
-**Albert School · MSA-DAT07-07 · 27 novembre 2026 · Version 1.3**  
+**Albert School · MSA-DAT07-07 · 27 novembre 2026 · Version 1.4**  
 **Sujet de l’enseignant** — *Deep Reinforcement Learning in Trading Environment*  
 **Binôme** — Le binôme de Charles Scannavino est constitué. Le nom du second membre reste à renseigner pour la remise.  
 **Repères** — [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning) · [Suivi des travaux](./AVANCEMENT.md)
@@ -45,7 +45,7 @@ La dernière bougie incluse dans le test ouvre le **16 septembre 2026 à 23 h 00
 
 L’environnement est défini par `pyproject.toml`, `uv.lock`, `.python-version` et `.gitignore`, publiés au commit `78eac03`. Python 3.12 et les versions de référence du notebook sont opérationnels ; PyTorch 2.9.1 est ajouté pour les agents.
 
-Les scripts et tests suivants ont été exécutés localement le 27 novembre. Après correction des imports et de la variable inutilisée dans le test TradingEnv, `uv run ruff check src tests` ne signale plus aucune erreur et `uv run pytest -v` retourne 10 tests réussis en 0,35 s. Les scripts et tests restent à publier depuis la copie locale validée :
+Les scripts et tests suivants ont été exécutés localement le 27 novembre. Après correction des imports et de la variable inutilisée dans le test TradingEnv, `uv run ruff check src tests` ne signale plus aucune erreur et `uv run pytest -v` retourne 10 tests réussis en 0,35 s. Les scripts et tests validés ont été publiés sur `main` au commit `3dda73b`, puis leur présence a été vérifiée sur GitHub :
 
 | Commande | Rôle |
 |---|---|
