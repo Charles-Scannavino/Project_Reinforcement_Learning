@@ -1,6 +1,6 @@
 # Contexte du projet de Deep Reinforcement Learning
 
-**Albert School · MSA-DAT07-07 · 27 novembre 2026 · Version 1.6**  
+**Albert School · MSA-DAT07-07 · 27 novembre 2026 · Version 1.7**  
 **Sujet de l’enseignant** — *Deep Reinforcement Learning in Trading Environment*  
 **Binôme** — Le binôme de Charles Scannavino est constitué. Le nom du second membre reste à renseigner pour la remise.  
 **Repères** — [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning) · [Suivi des travaux](./AVANCEMENT.md)
@@ -109,7 +109,22 @@ Moyenne DQN : -1,6533 %, écart-type échantillonnal (n-1) : 3,2362 points ; exc
 
 Les trois exécutions locales du 27 novembre ont terminé 80 000 interactions chacune, 19 751 mises à jour et 79 synchronisations du réseau cible. Neuf épisodes complets de 8 015 pas et un épisode partiel de 7 865 pas par graine. Les neuf fichiers de résultats B0 (configurations, historiques et validations des trois graines) ont été publiés sur main au commit `422284b`. Leur contenu a été vérifié sur GitHub : paramètres identiques hors graine, 80 000 interactions et 19 751 mises à jour par exécution, rendements et comptages d'actions conformes aux résultats ci-dessus. Les poids restent locaux et peuvent être régénérés avec les commandes d'entraînement. Le smoke test est déjà versionné au commit `c4cbd5e`. Aucune mesure de performance sur le test officiel.
 
-Première variante proposée : E1 Double DQN du TD3, même architecture, mêmes paramètres, mêmes données et graines. Cette comparaison teste l'intérêt de dissocier la sélection et l'évaluation de l'action suivante ; la surestimation n'est pas encore mesurée. Ne retenir aucune variante sur le test officiel.
+### 6.2. Expérience E1 — Double DQN (27 novembre 2026)
+
+La cible Double DQN est calculée en sélectionnant l'action suivante avec le réseau principal, puis en évaluant cette action avec le réseau cible. La seule modification algorithmique est ce calcul ; le reste du protocole B0 est conservé.
+
+| Graine | B0 DQN | E1 Double DQN | Gain (points) | Changements B0 → E1 | Comptages E1 (indices 0 à 4) |
+|---|---:|---:|---:|---:|---|
+| 42 | -4,94 % | -3,71 % | +1,23 | 405 → 43 | 12, 712, 9, 0, 10 |
+| 43 | +1,53 % | +1,53 % | 0,00 | 1 → 1 | 743, 0, 0, 0, 0 |
+| 44 | -1,55 % | +7,98 % | +9,53 | 1 → 31 | 688, 2, 1, 11, 41 |
+| Moyenne | -1,6533 % | +1,9333 % | +3,5867 | 135,67 → 25 | — |
+
+Écart-type échantillonnal des rendements : 3,2362 → 5,8554 points. Excès moyen sur le marché : -0,1133 → +3,4733 points. Changements d'action moyens : -81,57 %. E1 améliore deux graines et égale la troisième, mais ne réduit pas la dispersion des rendements. Les politiques restent concentrées (Cash pour 42, Short pour 43 et 44). Les résultats ne démontrent ni une réduction effective de la surestimation Q, ni une robustesse sur d'autres régimes de marché. Le nombre de changements d'action ne mesure pas directement les coûts effectifs.
+
+Le code et les 15 fichiers de résultats E1 (12 fichiers des quatre exécutions, trois CSV comparatifs) sont versionnés au commit `1c2e7ce`. Les configurations des trois exécutions complètes correspondent exactement à B0 hors champ `algorithm` ajouté. Chaque graine a réalisé 80 000 interactions, 19 751 mises à jour et 743 transitions de validation sans liquidation. Derniers contrôles locaux : 16/16 tests en 1,97 s, Ruff conforme. Le smoke test E1 (1 200 interactions, 51 mises à jour) donne +1,53 % avec une position short constante. Les résultats et le code publiés ont été contrôlés sur GitHub, sans réexécution indépendante.
+
+**Décision expérimentale proposée :** prendre E1 comme référence intermédiaire, garder B0 comme baseline obligatoire. E2 testera un enrichissement causal par rendements passés à 6, 24 et 168 heures, avec historique de préchauffage et dates inchangées, à paramètres et graines identiques. Ajouter un repère Short constant pour distinguer une politique apprise d'une exposition directionnelle. Ni E1 ni E2 ne sont sélectionnés sur le test officiel.
 
 ## 7. Évaluation finale et reproductibilité
 
