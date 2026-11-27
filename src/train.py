@@ -14,6 +14,7 @@ from src.agents.baselines import (
     BuyAndHoldAgent,
     CashAgent,
     RandomAgent,
+    ShortAgent,
 )
 from src.agents.dqn import DoubleDQNAgent, DQNAgent
 from src.trading_env import make_env
@@ -56,6 +57,11 @@ def main():
         choices=["dqn", "ddqn"],
         default="dqn",
     )
+    parser.add_argument(
+        "--feature-set",
+        choices=["base", "momentum"],
+        default="base",
+    )
     parser.add_argument("--steps", type=int, default=80000)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
@@ -94,6 +100,7 @@ def main():
     config = {
         **CONFIG,
         "algorithm": args.algorithm,
+        "feature_set": args.feature_set,
         "seed": args.seed,
         "steps": args.steps,
         "device": args.device,
@@ -112,7 +119,7 @@ def main():
         encoding="utf-8",
     )
 
-    env = make_env("train")
+    env = make_env("train", feature_set=args.feature_set)
 
     agent_class = DoubleDQNAgent if args.algorithm == "ddqn" else DQNAgent
 
@@ -237,6 +244,7 @@ def main():
         "Random": RandomAgent(seed=args.seed),
         "BuyAndHold": BuyAndHoldAgent(),
         "Cash": CashAgent(),
+        "Short": ShortAgent(),
     }
 
     comparisons = []
@@ -244,7 +252,11 @@ def main():
     print("===== INTERNAL VALIDATION =====", flush=True)
 
     for name, policy in agents.items():
-        result = evaluate_validation(policy, seed=args.seed)
+        result = evaluate_validation(
+            policy,
+            seed=args.seed,
+            feature_set=args.feature_set,
+        )
 
         comparisons.append({"agent": name, "seed": args.seed, **result})
 

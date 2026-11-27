@@ -32,11 +32,19 @@ def prepare_env_data(frame):
     return frame
 
 
-def make_env(split):
+def make_env(split, feature_set="base"):
     if split not in DATASETS:
         raise ValueError(f"Unsupported dataset: {split}")
 
-    path = DATA / DATASETS[split]
+    if feature_set not in ("base", "momentum"):
+        raise ValueError(f"Unsupported feature set: {feature_set}")
+
+    filename = DATASETS[split]
+
+    if feature_set == "momentum":
+        filename = filename.replace(".pkl", "_momentum.pkl")
+
+    path = DATA / filename
 
     if not path.is_file():
         raise FileNotFoundError(path)

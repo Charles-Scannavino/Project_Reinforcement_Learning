@@ -20,3 +20,8 @@ class BuyAndHoldAgent:
 class CashAgent:
     def choose_action_eval(self, state):
         return 1
+
+
+class ShortAgent:
+    def choose_action_eval(self, state):
+        return 0
