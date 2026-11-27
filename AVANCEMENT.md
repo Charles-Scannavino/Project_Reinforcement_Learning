@@ -1,6 +1,6 @@
 # Avancement du projet de Deep Reinforcement Learning
 
-**27 novembre 2026 · Version 1.3 · Phase 2 validée techniquement en local**  
+**27 novembre 2026 · Version 1.4 · Phase 2 terminée**  
 **Équipe** — Binôme constitué. Charles Scannavino a ajouté son binôme au dépôt privé. Le nom du second membre reste à renseigner pour la remise.  
 **Échéance** — Code et `evaluation_results.csv` à remettre avant le passage du binôme, à la dernière séance. Date et heure à confirmer.  
 **Repères** — [Consignes et protocole](./CONTEXT.md) · [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning)
@@ -18,10 +18,10 @@
 - [x] Découpage interne créé : 8 016 bougies d’entraînement et 744 de validation, sans recouvrement.
 - [x] Pytest : 10 tests réussis (0,37 s), dont quatre contrôles d’intégrité, un contrôle de séparation et cinq interactions avec TradingEnv.
 - [x] Corrigé les alertes Ruff `I001` et `RUF059` dans `tests/test_trading_env.py`. Vérification finale : `All checks passed!` et 10 tests Pytest réussis en 0,35 s.
-- [ ] Publier les quatre scripts et tests locaux validés sur GitHub ; contrôler leur présence sur `main`. Les fichiers de configuration sont déjà versionnés.
+- [x] Publié les quatre scripts et tests validés au commit `3dda73b` sur `main` et la branche de développement ; présence des quatre fichiers vérifiée sur GitHub.
 - [ ] Implémenter et entraîner la baseline, optimiser, produire les résultats et réaliser la remise.
 
-**Prochain jalon.** Après publication du pipeline validé, obtenir une baseline DRL reproductible avec une courbe de rendement sur une validation antérieure au 17 août 2026. Cette mesure permettra de formuler la première hypothèse d’amélioration.
+**Prochain jalon.** Obtenir une baseline DRL reproductible avec une courbe de rendement sur une validation antérieure au 17 août 2026. Cette mesure permettra de formuler la première hypothèse d’amélioration.
 
 ## 2. Conformité et preuves attendues
 
@@ -80,3 +80,4 @@ Dans chaque entrée, ajouter le fichier de configuration, les dates exactes, la 
 | 26 novembre 2026 | Consignes et supports analysés. Cadrage et suivi publiés à la racine du dépôt privé. Charles confirme la constitution du binôme et le choix du notebook de la classe comme énoncé de référence. | Convenir du premier algorithme, préparer les données et mesurer B0. |
 | 27 novembre 2026 | Configuration publiée (`78eac03`). Pipeline de données et séparation exécutés localement ; 10/10 tests Pytest réussis. Ruff : deux alertes de style dans le test TradingEnv ; scripts de préparation déjà conformes. | Corriger le lint, relancer les tests, publier les scripts et tests sur la branche de développement. Puis choisir les paramètres B0 en binôme. |
 | 27 novembre 2026 | Corrections Ruff terminées ; `uv run ruff check src tests` : aucune erreur ; `uv run pytest -v` : 10/10 en 0,35 s. | Publier les quatre fichiers locaux validés (`src/prepare_data.py`, `src/split_data.py`, `tests/test_data.py`, `tests/test_trading_env.py`) puis vérifier `main`. Aucun entraînement DRL exécuté. |
+| 27 novembre 2026 | Phase 2 clôturée : commit `3dda73b` publié sur `main` et `phase-2-data-preparation`. Présence des quatre scripts et tests vérifiée. Dernière exécution locale : 10/10 tests réussis et Ruff sans erreur. | Choisir et implémenter la baseline DRL B0 ; comparer les performances sur la validation interne. Aucun entraînement ni test de performance officiel encore effectué. |
