@@ -1,0 +1,257 @@
+"""Train and validate the initial DQN baseline."""
+
+import argparse
+import json
+import random
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import torch
+
+from src.agents.baselines import (
+    BuyAndHoldAgent,
+    CashAgent,
+    RandomAgent,
+)
+from src.agents.dqn import DQNAgent
+from src.trading_env import make_env
+from src.validation import evaluate_validation
+
+ROOT = Path(__file__).resolve().parents[1]
+
+CONFIG = {
+    "hidden_size": 128,
+    "lr": 0.0001,
+    "gamma": 0.99,
+    "batch_size": 64,
+    "buffer_size": 50000,
+    "target_update_freq": 250,
+}
+
+LEARNING_STARTS = 1000
+TRAIN_FREQ = 4
+EPSILON_DECAY_STEPS = 40000
+EPSILON_MIN = 0.05
+
+
+def epsilon_at(step):
+    if step <= LEARNING_STARTS:
+        return 1.0
+
+    progress = min(
+        (step - LEARNING_STARTS) / EPSILON_DECAY_STEPS,
+        1.0,
+    )
+
+    return 1.0 - (1.0 - EPSILON_MIN) * progress
+
+
+def main():
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument("--steps", type=int, default=80000)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--device",
+        choices=["cpu", "cuda"],
+        default="cpu",
+    )
+    parser.add_argument("--run-id", required=True)
+
+    args = parser.parse_args()
+
+    if args.steps <= LEARNING_STARTS:
+        raise ValueError("Training budget is too small")
+
+    if args.device == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("CUDA unavailable")
+
+    random.seed(args.seed)
+    np.random.seed(args.seed)
+    torch.manual_seed(args.seed)
+
+    if args.device == "cuda":
+        torch.cuda.manual_seed_all(args.seed)
+
+    torch.set_num_threads(1)
+
+    output = ROOT / "results" / args.run_id
+    model_dir = ROOT / "models" / args.run_id
+
+    if output.exists() or model_dir.exists():
+        raise FileExistsError("Run ID already exists")
+
+    output.mkdir(parents=True)
+    model_dir.mkdir(parents=True)
+
+    config = {
+        **CONFIG,
+        "seed": args.seed,
+        "steps": args.steps,
+        "device": args.device,
+        "learning_starts": LEARNING_STARTS,
+        "train_freq": TRAIN_FREQ,
+        "epsilon_decay_steps": EPSILON_DECAY_STEPS,
+        "epsilon_min": EPSILON_MIN,
+        "train_start": "2025-08-17",
+        "train_end_exclusive": "2026-07-17",
+        "validation_start": "2026-07-17",
+        "validation_end_exclusive": "2026-08-17",
+    }
+
+    (output / "config.json").write_text(
+        json.dumps(config, indent=2),
+        encoding="utf-8",
+    )
+
+    env = make_env("train")
+
+    agent = DQNAgent(
+        state_size=env.observation_space.shape[0],
+        n_actions=env.action_space.n,
+        seed=args.seed,
+        device=args.device,
+        **CONFIG,
+    )
+
+    history = []
+    episode = 1
+    episode_reward = 0.0
+    episode_steps = 0
+    episode_losses = []
+
+    start = time.perf_counter()
+
+    print("===== DQN TRAINING =====", flush=True)
+    print("Run:", args.run_id, flush=True)
+    print("Device:", args.device, flush=True)
+    print("Seed:", args.seed, flush=True)
+    print("Budget:", args.steps, flush=True)
+
+    try:
+        state, _ = env.reset(seed=args.seed)
+        env.action_space.seed(args.seed)
+
+        for step in range(1, args.steps + 1):
+            epsilon = epsilon_at(step)
+
+            action = agent.choose_action(state, epsilon)
+
+            next_state, reward, terminated, truncated, _ = env.step(action)
+
+            if not np.isfinite(reward):
+                raise RuntimeError("Non-finite training reward")
+
+            if not np.isfinite(next_state).all():
+                raise RuntimeError("Non-finite observation")
+
+            done = terminated or truncated
+
+            agent.buffer.add(
+                state,
+                action,
+                reward,
+                next_state,
+                done,
+            )
+
+            if step >= LEARNING_STARTS and step % TRAIN_FREQ == 0:
+                loss = agent.train_step()
+
+                if loss is not None:
+                    episode_losses.append(loss)
+
+            state = next_state
+            episode_reward += reward
+            episode_steps += 1
+
+            if done or step == args.steps:
+                row = {
+                    "episode": episode,
+                    "global_step": step,
+                    "episode_steps": episode_steps,
+                    "total_reward": float(episode_reward),
+                    "mean_loss": (
+                        float(np.mean(episode_losses)) if episode_losses else None
+                    ),
+                    "epsilon": epsilon,
+                    "updates": agent.updates,
+                    "completed": done,
+                    "terminated": terminated,
+                    "truncated": truncated,
+                }
+
+                history.append(row)
+
+                pd.DataFrame(history).to_csv(
+                    output / "training.csv",
+                    index=False,
+                )
+
+                print(
+                    f"Episode {episode} | "
+                    f"Step {step}/{args.steps} | "
+                    f"Reward {episode_reward:.6f} | "
+                    f"Epsilon {epsilon:.3f}",
+                    flush=True,
+                )
+
+                if step < args.steps:
+                    episode += 1
+                    episode_reward = 0.0
+                    episode_steps = 0
+                    episode_losses = []
+
+                    state, _ = env.reset(seed=args.seed + episode - 1)
+
+            elif step % 1000 == 0:
+                print(
+                    f"Step {step}/{args.steps} | "
+                    f"Epsilon {epsilon:.3f} | "
+                    f"Updates {agent.updates}",
+                    flush=True,
+                )
+
+    finally:
+        env.close()
+
+    elapsed = time.perf_counter() - start
+
+    torch.save(
+        agent.q_network.state_dict(),
+        model_dir / "dqn.pt",
+    )
+
+    agents = {
+        "DQN": agent,
+        "Random": RandomAgent(seed=args.seed),
+        "BuyAndHold": BuyAndHoldAgent(),
+        "Cash": CashAgent(),
+    }
+
+    comparisons = []
+
+    print("===== INTERNAL VALIDATION =====", flush=True)
+
+    for name, policy in agents.items():
+        result = evaluate_validation(policy, seed=args.seed)
+
+        comparisons.append({"agent": name, "seed": args.seed, **result})
+
+    results = pd.DataFrame(comparisons)
+
+    results.to_csv(
+        output / "validation.csv",
+        index=False,
+    )
+
+    print(results.to_string(index=False))
+    print("Training seconds:", round(elapsed, 2))
+    print("Optimizer updates:", agent.updates)
+    print("TRAINING AND VALIDATION OK")
+
+
+if __name__ == "__main__":
+    main()
