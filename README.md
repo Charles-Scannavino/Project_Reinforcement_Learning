@@ -146,9 +146,35 @@ Les trois exécutions locales du 27 novembre ont terminé 80 000 interactions ch
 
 Les trois répertoires B0 complets contiennent chacun `config.json`, `training.csv` et `validation.csv` : [graine 42](results/B0_cpu_seed42/validation.csv), [graine 43](results/B0_cpu_seed43/validation.csv), [graine 44](results/B0_cpu_seed44/validation.csv).
 
-## 6. Phase 5 — Optimisation expérimentale (prochaine étape)
+## 6. Phase 5 — Optimisation expérimentale (en cours)
 
-Partir d'une observation mesurable de B0 ; isoler un facteur modifié et comparer les résultats avec les mêmes dates, graines, coûts et budgets. Pistes : Double DQN pour la surestimation de Q, réglage du taux d'apprentissage ou du réseau cible, normalisation, variables causales supplémentaires, pénalité de changement de position si les coûts pénalisent les résultats. Les choix seront justifiés par les résultats, y compris les essais infructueux. Première expérience proposée E1 : Double DQN, à paramètres, graines et budget identiques à B0 ; comparer les rendements et la stabilité des politiques. Ne pas sélectionner une variante sur le test officiel.
+Partir d'une observation mesurable de B0 ; isoler un facteur modifié et comparer les résultats avec les mêmes dates, graines, coûts et budgets. Pistes : Double DQN pour la surestimation de Q, réglage du taux d'apprentissage ou du réseau cible, normalisation, variables causales supplémentaires, pénalité de changement de position si les coûts pénalisent les résultats. Les choix seront justifiés par les résultats, y compris les essais infructueux. Première expérience E1 réalisée : Double DQN, à paramètres, graines et budget identiques à B0. Ne pas sélectionner une variante sur le test officiel.
+
+### E1 — Double DQN
+
+Le DQN sélectionne et évalue la prochaine action avec le réseau cible. Double DQN sélectionne avec le réseau principal et évalue avec le réseau cible. La classe `DoubleDQNAgent` spécialise `next_q_values` ; le DQN reste disponible par défaut.
+
+```bash
+uv run python -m src.train --algorithm ddqn --steps 1200 --seed 42 --device cpu --run-id E1_smoke_seed42
+uv run python -m src.train --algorithm ddqn --steps 80000 --seed 42 --device cpu --run-id E1_ddqn_seed42
+uv run python -m src.train --algorithm ddqn --steps 80000 --seed 43 --device cpu --run-id E1_ddqn_seed43
+uv run python -m src.train --algorithm ddqn --steps 80000 --seed 44 --device cpu --run-id E1_ddqn_seed44
+```
+
+| Graine | B0 DQN | E1 Double DQN | Gain (points) | Changements B0 → E1 | Comptages E1 (indices 0 à 4) |
+|---|---:|---:|---:|---:|---|
+| 42 | -4,94 % | -3,71 % | +1,23 | 405 → 43 | 12, 712, 9, 0, 10 |
+| 43 | +1,53 % | +1,53 % | 0,00 | 1 → 1 | 743, 0, 0, 0, 0 |
+| 44 | -1,55 % | +7,98 % | +9,53 | 1 → 31 | 688, 2, 1, 11, 41 |
+| Moyenne | -1,6533 % | +1,9333 % | +3,5867 | 135,67 → 25 | — |
+
+Écart-type échantillonnal des rendements : 3,2362 → 5,8554 points. Excès moyen sur le marché : -0,1133 → +3,4733 points. Changements d'action moyens : -81,57 %. E1 améliore deux graines et égale la troisième, mais ne réduit pas la dispersion des rendements. Les politiques restent concentrées (Cash pour 42, Short pour 43 et 44). Les résultats ne démontrent ni une réduction effective de la surestimation Q, ni une robustesse sur d'autres régimes de marché. Le nombre de changements d'action ne mesure pas directement les coûts effectifs.
+
+Le code et les 15 fichiers de résultats E1 (12 fichiers des quatre exécutions, trois CSV comparatifs) sont versionnés au commit `1c2e7ce`. Les configurations des trois exécutions complètes correspondent exactement à B0 hors champ `algorithm` ajouté. Chaque graine a réalisé 80 000 interactions, 19 751 mises à jour et 743 transitions de validation sans liquidation. Derniers contrôles locaux : 16/16 tests en 1,97 s, Ruff conforme. Le smoke test E1 (1 200 interactions, 51 mises à jour) donne +1,53 % avec une position short constante. Les résultats et le code publiés ont été contrôlés sur GitHub, sans réexécution indépendante.
+
+**Décision expérimentale proposée :** prendre E1 comme référence intermédiaire, garder B0 comme baseline obligatoire. E2 testera un enrichissement causal par rendements passés à 6, 24 et 168 heures, avec historique de préchauffage et dates inchangées, à paramètres et graines identiques. Ajouter un repère Short constant pour distinguer une politique apprise d'une exposition directionnelle. Ni E1 ni E2 ne sont sélectionnés sur le test officiel.
+
+Fichiers comparatifs : [résultats individuels](results/B0_E1_comparison.csv), [statistiques](results/B0_E1_summary.csv), [écarts appariés](results/B0_E1_paired.csv).
 
 ## 7. Phase 6 — Évaluation officielle (prévue)
 
@@ -190,6 +216,13 @@ Présenter la problématique, les données, le choix de DQN, les premiers résul
 │   ├── B0_cpu_seed42/
 │   ├── B0_cpu_seed43/
 │   ├── B0_cpu_seed44/
+│   ├── E1_ddqn_seed42/
+│   ├── E1_ddqn_seed43/
+│   ├── E1_ddqn_seed44/
+│   ├── E1_smoke_seed42/
+│   ├── B0_E1_comparison.csv
+│   ├── B0_E1_summary.csv
+│   ├── B0_E1_paired.csv
 │   └── B0_smoke_seed42/
 │       ├── config.json
 │       ├── training.csv
@@ -197,6 +230,7 @@ Présenter la problématique, les données, le choix de DQN, les premiers résul
 └── tests/
     ├── test_data.py
     ├── test_dqn.py
+    ├── test_double_dqn.py
     └── test_trading_env.py
 ```
 
@@ -210,7 +244,7 @@ Les dossiers de données et de modèles sont générés localement. Les notebook
 | 2. Environnement et données | Terminée, tests validés |
 | 3. Implémentation DQN | Validée, smoke test publié |
 | 4. Entraînement | Terminée, résultats B0 publiés et vérifiés |
-| 5. Optimisation | E1 Double DQN proposée |
+| 5. Optimisation | E1 réalisée et publiée ; E2 à tester |
 | 6. Évaluation officielle | À faire |
 | 7. Soutenance et remise | À faire |
 
