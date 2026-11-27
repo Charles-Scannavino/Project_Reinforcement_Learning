@@ -2,7 +2,7 @@
 
 Projet académique en binôme — Albert School · MSA-DAT07-07.
 
-**État au 27 novembre 2026 :** préparation des données terminée et versionnée ; implémentation de la baseline DQN à commencer. Aucun rendement d'agent entraîné ni résultat d'évaluation officielle disponible à ce stade.
+**État au 27 novembre 2026 :** pipeline de données et DQN implémentés et testés (15/15 tests). Baseline B0 entraînée avec trois graines ; optimisation à commencer. Aucun résultat d'évaluation officielle.
 
 - [Contexte, consignes et protocole](CONTEXT.md)
 - [Avancement et journal expérimental](AVANCEMENT.md)
@@ -97,11 +97,11 @@ L'agent retourne un indice entier de 0 à 4.
 
 Frais de transaction : 0,01 %. Intérêt d'emprunt : 0,0003 % par heure. Récompense initiale : logarithme du ratio de la valeur du portefeuille entre deux pas, après coûts, soit $r_t=\ln(V_t/V_{t-1})$. Un épisode s'arrête sur `terminated` ou `truncated`. Le nombre de pas effectivement joués peut différer du nombre de bougies.
 
-## 4. Phase 3 — Implémentation de la baseline (prévue)
+## 4. Phase 3 — Implémentation de la baseline (validée)
 
-Le DQN du TD3 est le point de départ proposé : un réseau estime les cinq valeurs Q, un replay buffer fournit des mini-lots et un réseau cible stabilise les mises à jour. En entraînement, la politique est epsilon-greedy ; en validation, `choose_action_eval(state)` retourne l'indice de la valeur Q maximale sans modifier les poids.
+Le DQN du TD3 est le point de départ retenu pour B0 : un réseau estime les cinq valeurs Q, un replay buffer fournit des mini-lots et un réseau cible stabilise les mises à jour. En entraînement, la politique est epsilon-greedy ; en validation, `choose_action_eval(state)` retourne l'indice de la valeur Q maximale sans modifier les poids.
 
-Configuration B0 envisagée (non encore validée par l'expérience) :
+Configuration B0 exécutée :
 
 | Paramètre | Valeur proposée |
 |---|---|
@@ -113,19 +113,40 @@ Configuration B0 envisagée (non encore validée par l'expérience) :
 | Préremplissage / fréquence | 1 000 interactions / une mise à jour toutes les 4 interactions |
 | Exploration | Epsilon de 1 à 0,05 sur 40 000 interactions après préremplissage |
 
-Les références non apprenantes (Random, Buy & Hold, Cash) fourniront un repère descriptif ; elles ne remplacent pas la baseline DRL entraînée. La position initiale nulle est proposée pour les comparaisons internes, et la configuration officielle sera conservée pour la remise.
+Les références non apprenantes (Random, Buy & Hold, Cash) fourniront un repère descriptif ; elles ne remplacent pas la baseline DRL entraînée. La position initiale nulle est utilisée pour les comparaisons internes, et la configuration officielle sera conservée pour la remise.
 
-Fichiers envisagés, **pas encore présents sur main** : `src/trading_env.py`, `src/agents/dqn.py`, `src/agents/baselines.py`, `src/validation.py`, `src/train.py`, `tests/test_dqn.py`.
+Fichiers implémentés au commit `c4cbd5e` : `src/trading_env.py`, `src/agents/dqn.py`, `src/agents/baselines.py`, `src/validation.py`, `src/train.py`, `tests/test_dqn.py`.
 
-## 5. Phase 4 — Entraînement et validation (prévue)
+Le DQN utilise un buffer circulaire NumPy, un réseau cible figé entre synchronisations et une cible de Bellman masquée à la fin de la fenêtre. `make_env` refuse le test officiel. Les cinq nouveaux tests couvrent le réseau, le buffer, la mise à jour du réseau cible, la sélection d'action et le refus du split officiel. Dernière vérification locale : 15/15 tests en 2,05 s ; Ruff sans erreur.
 
-Commencer par un entraînement de vérification de 1 200 interactions, puis, si les tests passent, entraîner la baseline avec un budget proposé de 80 000 interactions pour chacune des graines 42, 43 et 44. Comparer les résultats sur les mêmes 744 bougies de validation interne, à coûts et conditions identiques. Conserver la configuration, le journal d'entraînement, les poids et les résultats par expérience. Mesurer les rendements nets, les actions choisies, les changements de position, les pertes et les fins anticipées.
+## 5. Phase 4 — Entraînement et validation (exécutée)
 
-Les commandes d'entraînement exécutables seront documentées ici après publication et validation des scripts. Les résultats de validation ne sont pas des résultats de test officiel.
+Après la préparation des données, depuis la racine :
 
-## 6. Phase 5 — Optimisation expérimentale (prévue)
+```bash
+uv run python -m src.train --steps 1200 --seed 42 --device cpu --run-id B0_smoke_seed42
+uv run python -m src.train --steps 80000 --seed 42 --device cpu --run-id B0_cpu_seed42
+uv run python -m src.train --steps 80000 --seed 43 --device cpu --run-id B0_cpu_seed43
+uv run python -m src.train --steps 80000 --seed 44 --device cpu --run-id B0_cpu_seed44
+```
 
-Partir d'une observation mesurable de B0 ; isoler un facteur modifié et comparer les résultats avec les mêmes dates, graines, coûts et budgets. Pistes : Double DQN pour la surestimation de Q, réglage du taux d'apprentissage ou du réseau cible, normalisation, variables causales supplémentaires, pénalité de changement de position si les coûts pénalisent les résultats. Les choix seront justifiés par les résultats, y compris les essais infructueux.
+Chaque identifiant doit être inédit localement. Les scripts écrivent `results/<run-id>/{config.json,training.csv,validation.csv}` et `models/<run-id>/dqn.pt`. Le smoke test (1 200 pas, 51 mises à jour) a donné +2,73 % sur la validation, dont 729 actions à +200 % et 14 à -100 % ; ce n'est pas une preuve de robustesse.
+
+### Résultats B0 — validation interne du 17 juillet au 17 août 2026 (fin exclue)
+
+| Graine | Rendement DQN | Excès vs marché | Changements d'action | Comptages (indices 0, 1, 2, 3, 4) |
+|---|---:|---:|---:|---|
+| 42 | -4,94 % | -3,40 pts | 405 | 0, 527, 213, 3, 0 |
+| 43 | +1,53 % | +3,07 pts | 1 | 743, 0, 0, 0, 0 |
+| 44 | -1,55 % | -0,01 pt | 1 | 0, 0, 0, 743, 0 |
+
+Moyenne DQN : -1,6533 %, écart-type échantillonnal (n-1) : 3,2362 points ; excès moyen : -0,1133 point. Marché : -1,54 % ; Buy & Hold : -1,55 % ; Cash : 0 % ; Random moyen : -13,4133 %. Chaque validation rejoue les mêmes 743 transitions (744 bougies) ; aucune fin anticipée. Les graines ne constituent pas des périodes de marché indépendantes. B0 est meilleur que Random mais ne dépasse ni Cash ni le marché en moyenne. Les graines 43 et 44 donnent des politiques constantes opposées ; la graine 42 change souvent d'action. La faible MSE n'établit pas la qualité de la stratégie. Une surestimation de Q ou un effet des coûts reste une hypothèse, pas une cause démontrée.
+
+Les trois exécutions locales du 27 novembre ont terminé 80 000 interactions chacune, 19 751 mises à jour et 79 synchronisations du réseau cible. Neuf épisodes complets de 8 015 pas et un épisode partiel de 7 865 pas par graine. Les CSV complets B0 et leurs configurations sont encore à publier depuis la copie locale ; les chiffres ci-dessus proviennent du journal d'exécution communiqué. Le smoke test est déjà versionné au commit `c4cbd5e`. Aucune mesure de performance sur le test officiel.
+
+## 6. Phase 5 — Optimisation expérimentale (prochaine étape)
+
+Partir d'une observation mesurable de B0 ; isoler un facteur modifié et comparer les résultats avec les mêmes dates, graines, coûts et budgets. Pistes : Double DQN pour la surestimation de Q, réglage du taux d'apprentissage ou du réseau cible, normalisation, variables causales supplémentaires, pénalité de changement de position si les coûts pénalisent les résultats. Les choix seront justifiés par les résultats, y compris les essais infructueux. Première expérience proposée E1 : Double DQN, à paramètres, graines et budget identiques à B0 ; comparer les rendements et la stabilité des politiques. Ne pas sélectionner une variante sur le test officiel.
 
 ## 7. Phase 6 — Évaluation officielle (prévue)
 
@@ -156,9 +177,21 @@ Présenter la problématique, les données, le choix de DQN, les premiers résul
 ├── uv.lock
 ├── src/
 │   ├── prepare_data.py
-│   └── split_data.py
+│   ├── split_data.py
+│   ├── trading_env.py
+│   ├── train.py
+│   ├── validation.py
+│   └── agents/
+│       ├── baselines.py
+│       └── dqn.py
+├── results/
+│   └── B0_smoke_seed42/
+│       ├── config.json
+│       ├── training.csv
+│       └── validation.csv
 └── tests/
     ├── test_data.py
+    ├── test_dqn.py
     └── test_trading_env.py
 ```
 
@@ -170,9 +203,9 @@ Les dossiers de données et de modèles sont générés localement. Les notebook
 |---|---|
 | 1. Analyse et cadrage | Terminée sur le plan documentaire ; choix expérimentaux à confirmer en binôme |
 | 2. Environnement et données | Terminée, tests validés |
-| 3. Implémentation DQN | À commencer |
-| 4. Entraînement | À faire |
-| 5. Optimisation | À faire |
+| 3. Implémentation DQN | Validée, smoke test publié |
+| 4. Entraînement | Trois exécutions B0 terminées ; CSV complets à publier |
+| 5. Optimisation | E1 Double DQN proposée |
 | 6. Évaluation officielle | À faire |
 | 7. Soutenance et remise | À faire |
 
