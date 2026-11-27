@@ -1,6 +1,6 @@
 # Avancement du projet de Deep Reinforcement Learning
 
-**27 novembre 2026 · Version 1.8 · E2 en cours localement**  
+**27 novembre 2026 · Version 1.9 · E2 réalisée et publiée**  
 **Équipe** — Binôme constitué. Charles Scannavino a ajouté son binôme au dépôt privé. Le nom du second membre reste à renseigner pour la remise.  
 **Échéance** — Code et `evaluation_results.csv` à remettre avant le passage du binôme, à la dernière séance. Date et heure à confirmer.  
 **Repères** — [Consignes et protocole](./CONTEXT.md) · [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning)
@@ -27,9 +27,9 @@
 - [x] E1 Double DQN : 16/16 tests, Ruff conforme, smoke test et trois entraînements terminés ; commit `1c2e7ce` et résultats vérifiés.
 
 - [x] E2 : branche locale créée ; données enrichies générées (8 016 et 744 bougies, 14 colonnes) ; environnement, validation et repère Short adaptés localement.
-- [ ] E2 : terminer le script d'entraînement, les tests et les expériences comparatives ; publier uniquement après validation.
+- [x] E2 : intégration terminée, 20 tests réussis, Ruff conforme, smoke test et trois entraînements réalisés, code et CSV publiés (`36af89c`).
 
-**Prochain jalon.** Finaliser l'intégration E2, confirmer les dimensions et la causalité, puis comparer E2 à E1 et B0.
+**Prochain jalon.** E3 : tester quatre learning rates sur DDQN avec les observations de base E1.
 
 ## 2. Conformité et preuves attendues
 
@@ -66,7 +66,8 @@ La validation interne préparée va du 17 juillet 2026 inclus au 17 août 2026 e
 |---|---|---|---|---|---|
 | B0 · Baseline exécutée | DQN, rejeu uniforme, réseau cible, positions et récompense de l’énoncé | 42, 43, 44 ; 80 000 pas chacun | -1,6533 % / -1,54 % | Référence | Écart-type 3,2362 pts ; politiques très sensibles aux graines. CSV publiés (`422284b`). |
 | E1 · Double DQN | Dissocier sélection et évaluation de l'action suivante | 42, 43, 44 ; 80 000 pas chacun | +1,9333 % / -1,54 % | +3,5867 pts | Retenue comme référence intermédiaire proposée ; dispersion accrue. |
-| E2 · DDQN Momentum | Trois rendements historiques causaux ; repère Short ajouté pour la comparaison | 42, 43, 44 ; 80 000 pas prévus chacun | À mesurer | À calculer | Préparation locale réalisée, intégration et tests à terminer |
+| E2 · DDQN Momentum | Trois rendements historiques causaux ; repère Short ajouté pour la comparaison | 42, 43, 44 ; 80 000 pas chacun | -0,0633 % / -1,54 % | +1,5900 pt vs B0 | Inférieure à E1 sur les trois graines ; expérience conservée. |
+| E3 · Learning rate | DDQN base, 1e-5, 5e-5, 5e-4 et 1e-3 vs E1 1e-4 | 42, 43, 44 ; 80 000 pas prévus chacun | À mesurer | À calculer | Proposée |
 
 Dans chaque entrée, ajouter le fichier de configuration, les dates exactes, la courbe ou le CSV et la décision de retenir ou d’écarter la variante. Les dix épisodes de l’évaluateur utilisent le même mois de marché.
 
@@ -97,7 +98,7 @@ Le code et les 15 fichiers de résultats E1 (12 fichiers des quatre exécutions,
 
 **Décision expérimentale proposée :** prendre E1 comme référence intermédiaire, garder B0 comme baseline obligatoire. E2 testera un enrichissement causal par rendements passés à 6, 24 et 168 heures, avec historique de préchauffage et dates inchangées, à paramètres et graines identiques. Ajouter un repère Short constant pour distinguer une politique apprise d'une exposition directionnelle. Ni E1 ni E2 ne sont sélectionnés sur le test officiel.
 
-### 4.3. E2 — Momentum causal (en cours, modifications locales)
+### 4.3. E2 — Momentum causal (réalisée)
 
 Le 27 novembre 2026, la branche locale `phase-5-momentum` a été créée à partir de la version E1 validée. Les 16 tests de régression ont réussi avant les changements E2. Le script local `src/prepare_momentum.py` a généré les deux jeux enrichis avec succès (journal d'exécution communiqué) :
 
@@ -108,7 +109,18 @@ Le 27 novembre 2026, la branche locale `phase-5-momentum` a été créée à par
 
 Trois variables supplémentaires : rendement passé du close à 6, 24 et 168 heures, calculé par P(t)/P(t-h)-1 à partir des bougies disponibles à la décision. Le préchauffage de sept jours permet de conserver les fenêtres initiales ; le script exclut la période officielle avant le calcul. Les fichiers de base restent inchangés. La sélection locale du jeu de variables dans `trading_env.py` et `validation.py` a été ajoutée, ainsi que `ShortAgent` dans `src/agents/baselines.py`.
 
-À faire : adapter `src/train.py` (argument `--feature-set`, transmission à l'environnement et à la validation, repère Short), ajouter les tests de causalité, de conservation des datasets et de dimensions, vérifier Ruff et les 20 tests attendus, exécuter le smoke test puis trois entraînements DDQN de 80 000 pas (42, 43, 44). Entrée prévue : 10 au lieu de 7 ; couches cachées et autres paramètres inchangés. L'enrichissement augmente également la taille du premier réseau (384 poids supplémentaires) : E2 mesure l'effet global de cet enrichissement. Aucun résultat E2 ni nouveau test E2 n'est encore disponible. Les modifications de code E2 ne sont pas publiées sur GitHub.
+L'intégration E2 est terminée : argument `--feature-set {base,momentum}`, sélection cohérente en entraînement et validation, ShortAgent et quatre tests supplémentaires. 20 tests réussis en 2,00 s et Ruff conforme d'après le dernier journal local. Code et résultats versionnés au commit `36af89c`. Les trois configurations complètes correspondent à E1 hors champ `feature_set` ajouté ; 80 000 interactions, 19 751 mises à jour et 743 transitions de validation pour chaque graine. Le smoke test E2 (1 200 interactions, 51 mises à jour) donne -0,47 %. L'entrée passe de 7 à 10 ; 384 poids supplémentaires dans la première couche. Les données enrichies restent locales et reproductibles.
+
+| Graine | B0 DQN | E1 DDQN | E2 Momentum | E2 vs E1 (points) | E2 changements | Comptages E2 (indices 0 à 4) |
+|---|---:|---:|---:|---:|---:|---|
+| 42 | -4,94 % | -3,71 % | -4,24 % | -0,53 | 80 | 0, 0, 0, 703, 40 |
+| 43 | +1,53 % | +1,53 % | -1,55 % | -3,08 | 1 | 0, 0, 0, 743, 0 |
+| 44 | -1,55 % | +7,98 % | +5,60 % | -2,38 | 4 | 656, 0, 86, 1, 0 |
+| Moyenne | -1,6533 % | +1,9333 % | -0,0633 % | -1,9967 | 28,33 | — |
+
+E2 : gain de +1,5900 point vs B0, excès moyen +1,4767 point vs marché, écart-type échantillonnal 5,0857 points (E1 : 5,8554). E2 sous-performe E1 pour les trois graines ; la dispersion diminue légèrement mais les politiques restent concentrées. La stratégie Short constante atteint +1,53 % pour les trois graines ; E1 ne la dépasse que de +0,4033 point en moyenne. E2 n'améliore donc pas la référence E1 sur cette validation. Conserver cette expérience négative et ses résultats pour la soutenance. Les trois graines partagent la même fenêtre de marché et ne prouvent pas une généralisation. Les résultats et le code distants ont été inspectés, les tests locaux n'ont pas été réexécutés indépendamment.
+
+**Prochaine expérience proposée E3 — learning rate :** repartir de DDQN avec `base` (E1), tester 1e-5, 5e-5, 5e-4 et 1e-3 contre 1e-4, mêmes graines, mêmes budgets et autres paramètres inchangés. Conserver les résultats E2 et le repère Short. Le test officiel reste réservé au modèle final.
 
 ## 5. Vérifications avant remise
 
@@ -133,3 +145,4 @@ Trois variables supplémentaires : rendement passé du close à 6, 24 et 168 heu
 | 27 novembre 2026 | Phase 4 clôturée : neuf fichiers B0 publiés au commit `422284b` sur `main` et `phase-3-dqn-baseline`. Configurations et résultats vérifiés. | Implémenter, tester et comparer Double DQN E1 au protocole B0. |
 | 27 novembre 2026 | E1 implémentée, 16 tests réussis, Ruff conforme. Trois entraînements comparables à B0, rendement moyen +1,9333 %, gain +3,5867 points. Code et CSV publiés au commit `1c2e7ce`. | E2 momentum causal et repère Short constant. |
 | 27 novembre 2026 | E2 : données enrichies générées avec succès ; 16 tests de régression réussis avant modifications ; sélection des variables et ShortAgent ajoutés localement. | Adapter train.py, ajouter les tests E2, entraîner et comparer. |
+| 27 novembre 2026 | E2 : 20 tests réussis, code et résultats publiés (`36af89c`) ; moyenne -0,0633 %, écart -1,9967 point vs E1. | Conserver E2 comme expérience négative ; tester E3 à partir de E1. |
