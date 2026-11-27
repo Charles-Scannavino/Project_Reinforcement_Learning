@@ -1,6 +1,6 @@
 # Avancement du projet de Deep Reinforcement Learning
 
-**27 novembre 2026 · Version 1.4 · Phase 2 terminée**  
+**27 novembre 2026 · Version 1.5 · Baseline B0 entraînée**  
 **Équipe** — Binôme constitué. Charles Scannavino a ajouté son binôme au dépôt privé. Le nom du second membre reste à renseigner pour la remise.  
 **Échéance** — Code et `evaluation_results.csv` à remettre avant le passage du binôme, à la dernière séance. Date et heure à confirmer.  
 **Repères** — [Consignes et protocole](./CONTEXT.md) · [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning)
@@ -11,7 +11,7 @@
 - [x] Retenu `Project_Instruction_New_Class.ipynb` comme référence pour toutes les exigences du projet. Relevé le barème, les livrables, la fenêtre de test et le format exact de sortie de `evaluate_agent`.
 - [x] Préparé `CONTEXT.md` et ce journal à partir des modèles fournis, puis ajouté les deux documents à la racine du dépôt privé.
 - [x] Vérifié l’accès au dépôt depuis l’installation GitHub autorisée. Il était vide avant l’ajout de ces deux documents.
-- [ ] Consigner le nom du second membre pour la remise et répartir les tâches. Le choix de l’agent reste ouvert. **DQN puis, selon le diagnostic, Double DQN** est une proposition.
+- [ ] Consigner le nom du second membre pour la remise et répartir les tâches. Le DQN B0 est implémenté et entraîné ; Double DQN est la prochaine variante proposée.
 - [x] Environnement Python 3.12 et dépendances verrouillées installés ; importations PyTorch et TradingEnv validées. Configuration publiée au commit `78eac03` sur la branche de développement.
 - [x] Notebook officiel : 22 cellules relues, copie locale vérifiée par SHA256.
 - [x] Téléchargement Binance et contrôles exécutés : 9 672 bougies brutes, 8 760 pour l’historique d’entraînement, 744 pour le test officiel ; aucune heure manquante ni doublon, OHLCV cohérents.
@@ -19,17 +19,20 @@
 - [x] Pytest : 10 tests réussis (0,37 s), dont quatre contrôles d’intégrité, un contrôle de séparation et cinq interactions avec TradingEnv.
 - [x] Corrigé les alertes Ruff `I001` et `RUF059` dans `tests/test_trading_env.py`. Vérification finale : `All checks passed!` et 10 tests Pytest réussis en 0,35 s.
 - [x] Publié les quatre scripts et tests validés au commit `3dda73b` sur `main` et la branche de développement ; présence des quatre fichiers vérifiée sur GitHub.
-- [ ] Implémenter et entraîner la baseline, optimiser, produire les résultats et réaliser la remise.
+- [x] Implémenté DQN, replay buffer, agents de référence, environnement, validation et entraînement ; 15 tests réussis en 2,05 s, Ruff sans erreur. Smoke test : 1 200 interactions, 51 mises à jour, +2,73 % en validation. Code et trois fichiers smoke test publiés au commit `c4cbd5e`.
+- [x] Trois entraînements B0 (42, 43, 44) terminés localement, 240 000 interactions au total ; validation interne seulement.
+- [ ] Publier les neuf fichiers de résultats B0 locaux (configurations, historiques et validations).
+- [ ] Optimiser, figer le modèle final, évaluer et réaliser la remise.
 
-**Prochain jalon.** Obtenir une baseline DRL reproductible avec une courbe de rendement sur une validation antérieure au 17 août 2026. Cette mesure permettra de formuler la première hypothèse d’amélioration.
+**Prochain jalon.** Tester E1 Double DQN avec le même protocole que B0, analyser l'écart de rendement et la dispersion des politiques, puis décider des expériences suivantes.
 
 ## 2. Conformité et preuves attendues
 
 | Attente officielle | État | Preuve à joindre ou à référencer |
 |---|---|---|
 | Travail en binôme, une remise commune | Binôme constitué. Remise à préparer. | Deux noms et une version de remise identifiée |
-| Un ou deux algorithmes de DRL du cours, implémentés et justifiés | À faire | Notebook ou scripts, choix expliqué et agent initial entraîné |
-| Analyser la première version, optimiser sur preuves, comparer les essais | À faire | Configuration initiale, observation, hypothèse, résultats comparables et interprétation des échecs comme des réussites |
+| Un ou deux algorithmes de DRL du cours, implémentés et justifiés | DQN implémenté, entraîné et testé | Notebook ou scripts, choix expliqué et agent initial entraîné |
+| Analyser la première version, optimiser sur preuves, comparer les essais | Diagnostic B0 réalisé ; variantes à tester | Configuration initiale, observation, hypothèse, résultats comparables et interprétation des échecs comme des réussites |
 | Entraînement strictement antérieur au test fixe BTC/USDT horaire | Séparation des données vérifiée ; respect à contrôler dans le futur entraînement | Bornes UTC, journal de `validate_hourly`, 744 bougies attendues sur `[2026-08-17, 2026-09-17[`, absence de recouvrement |
 | Exporter `evaluation_results.csv` pour l’agent final avec la fonction fournie | À faire | CSV final, six colonnes attendues et lien vers les poids ou la configuration évaluée |
 | Remettre le code et le CSV avant le passage | À faire | Version transmise et preuve de dépôt une fois disponibles |
@@ -56,11 +59,23 @@ La validation interne préparée va du 17 juillet 2026 inclus au 17 août 2026 e
 
 | Essai | Hypothèse et changement isolé | Graines et budget | Rendement agent / marché | Écart avec la baseline | Interprétation et preuve |
 |---|---|---|---|---|---|
-| B0 · Baseline proposée | DQN, rejeu uniforme, réseau cible, positions et récompense de l’énoncé | À fixer | À mesurer | Référence | À exécuter |
+| B0 · Baseline exécutée | DQN, rejeu uniforme, réseau cible, positions et récompense de l’énoncé | 42, 43, 44 ; 80 000 pas chacun | -1,6533 % / -1,54 % | Référence | Écart-type 3,2362 pts ; politiques très sensibles aux graines. CSV locaux à publier. |
 | E1 · Variante candidate | Si les valeurs Q paraissent surestimées, tester Double DQN à largeur et budget identiques | Reprendre B0 | À mesurer | À calculer | À lancer si le diagnostic le justifie |
 | E2 · À définir après B0 | Consigner l’observation avant de choisir le facteur à modifier | Reprendre B0 | À mesurer | À calculer | À renseigner |
 
 Dans chaque entrée, ajouter le fichier de configuration, les dates exactes, la courbe ou le CSV et la décision de retenir ou d’écarter la variante. Les dix épisodes de l’évaluateur utilisent le même mois de marché.
+
+### 4.1. Résultats B0 et diagnostic
+
+| Graine | Rendement DQN | Excès vs marché | Changements d'action | Comptages (indices 0, 1, 2, 3, 4) |
+|---|---:|---:|---:|---|
+| 42 | -4,94 % | -3,40 pts | 405 | 0, 527, 213, 3, 0 |
+| 43 | +1,53 % | +3,07 pts | 1 | 743, 0, 0, 0, 0 |
+| 44 | -1,55 % | -0,01 pt | 1 | 0, 0, 0, 743, 0 |
+
+Moyenne DQN : -1,6533 %, écart-type échantillonnal (n-1) : 3,2362 points ; excès moyen : -0,1133 point. Marché : -1,54 % ; Buy & Hold : -1,55 % ; Cash : 0 % ; Random moyen : -13,4133 %. Chaque validation rejoue les mêmes 743 transitions (744 bougies) ; aucune fin anticipée. Les graines ne constituent pas des périodes de marché indépendantes. B0 est meilleur que Random mais ne dépasse ni Cash ni le marché en moyenne. Les graines 43 et 44 donnent des politiques constantes opposées ; la graine 42 change souvent d'action. La faible MSE n'établit pas la qualité de la stratégie. Une surestimation de Q ou un effet des coûts reste une hypothèse, pas une cause démontrée.
+
+Les trois exécutions locales du 27 novembre ont terminé 80 000 interactions chacune, 19 751 mises à jour et 79 synchronisations du réseau cible. Neuf épisodes complets de 8 015 pas et un épisode partiel de 7 865 pas par graine. Les CSV complets B0 et leurs configurations sont encore à publier depuis la copie locale ; les chiffres ci-dessus proviennent du journal d'exécution communiqué. Le smoke test est déjà versionné au commit `c4cbd5e`. Aucune mesure de performance sur le test officiel.
 
 ## 5. Vérifications avant remise
 
@@ -81,3 +96,4 @@ Dans chaque entrée, ajouter le fichier de configuration, les dates exactes, la 
 | 27 novembre 2026 | Configuration publiée (`78eac03`). Pipeline de données et séparation exécutés localement ; 10/10 tests Pytest réussis. Ruff : deux alertes de style dans le test TradingEnv ; scripts de préparation déjà conformes. | Corriger le lint, relancer les tests, publier les scripts et tests sur la branche de développement. Puis choisir les paramètres B0 en binôme. |
 | 27 novembre 2026 | Corrections Ruff terminées ; `uv run ruff check src tests` : aucune erreur ; `uv run pytest -v` : 10/10 en 0,35 s. | Publier les quatre fichiers locaux validés (`src/prepare_data.py`, `src/split_data.py`, `tests/test_data.py`, `tests/test_trading_env.py`) puis vérifier `main`. Aucun entraînement DRL exécuté. |
 | 27 novembre 2026 | Phase 2 clôturée : commit `3dda73b` publié sur `main` et `phase-2-data-preparation`. Présence des quatre scripts et tests vérifiée. Dernière exécution locale : 10/10 tests réussis et Ruff sans erreur. | Choisir et implémenter la baseline DRL B0 ; comparer les performances sur la validation interne. Aucun entraînement ni test de performance officiel encore effectué. |
+| 27 novembre 2026 | Phase 3 : commit `c4cbd5e` publié sur la branche de développement. 15/15 tests, Ruff conforme ; smoke test validé. Phase 4 : trois entraînements B0 achevés, validation interne moyenne -1,6533 %. | Publier les CSV B0 et tester Double DQN en maintenant les autres facteurs constants. |
