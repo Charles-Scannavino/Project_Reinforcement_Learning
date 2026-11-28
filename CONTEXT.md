@@ -1,6 +1,6 @@
 # Contexte du projet de Deep Reinforcement Learning
 
-**Albert School · MSA-DAT07-07 · 28 novembre 2026 · Version 2.7 (suivi de publication)**  
+**Albert School · MSA-DAT07-07 · 28 novembre 2026 · Version 2.7**  
 **Sujet de l’enseignant** — *Deep Reinforcement Learning in Trading Environment*  
 **Binôme** — Le binôme de Charles Scannavino est constitué. Le nom du second membre reste à renseigner pour la remise.  
 **Repères** — [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning) · [Suivi des travaux](./AVANCEMENT.md)
@@ -55,7 +55,7 @@ Les scripts et tests suivants ont été exécutés localement le 27 novembre. Ap
 | `uv run pytest -v` | Contrôler les quatre ensembles, l’absence de recouvrement et les cinq actions de TradingEnv |
 | `uv run ruff check src tests` | Vérifier le style et les erreurs statiques |
 
-Les données générées, modèles et environnement virtuel sont exclus de Git ; le CSV de remise devra rester disponible. Les quatre jeux de données ont 11 colonnes (OHLCV, date de clôture et cinq variables de marché). Les tests de séparation temporelle ne prouvent pas à eux seuls l’absence de toute fuite lors des futurs entraînements. Les notebooks locaux de référence ne sont pas publiés.
+Les données générées, les modèles intermédiaires et l'environnement virtuel sont exclus de Git ; les poids définitifs et le CSV de remise sont publiés. Les quatre jeux de données ont 11 colonnes (OHLCV, date de clôture et cinq variables de marché). Les tests de séparation temporelle ne prouvent pas à eux seuls l’absence de toute fuite lors des futurs entraînements. Les notebooks locaux de référence ne sont pas publiés.
 
 ## 4. Ce que l’agent observe, décide et reçoit
 
@@ -269,7 +269,7 @@ Le modèle final, sa [configuration](results/final/config.json), son [historique
 
 **Protocole officiel (6D).** Du 17 août au 17 septembre 2026 exclu, 744 observations horaires, positions [-1, 0, 0.5, 1, 2], frais de transaction 0,01 %, intérêt d'emprunt 0,0003 % par heure. Position initiale aléatoire comme dans le notebook, contrairement à Cash fixe pendant les expériences internes. Graine d'évaluation 42 fixée avant le test ; politique greedy, 10 épisodes sans plafond de pas, aucun apprentissage. `env.unwrapped` expose la méthode `get_metrics` attendue par le notebook. Pas de modification de la fonction de calcul des métriques. Le script vérifie la configuration, l'empreinte, les poids inchangés, les colonnes, les valeurs finies et l'excès de rendement, et refuse d'écraser un CSV existant.
 
-#### Résultats officiels obtenus localement
+#### Résultats officiels obtenus et publiés
 
 | Épisode | Portefeuille (%) | Marché (%) | Excès (points) | Transitions |
 |---:|---:|---:|---:|---:|
@@ -285,7 +285,7 @@ Le modèle final, sa [configuration](results/final/config.json), son [historique
 | 10 | +9,08 | +21,12 | -12,04 | 743 |
 | Moyenne | +8,927 | +21,120 | -12,193 | 743 |
 
-Statistiques recalculées à partir des dix lignes du CSV affichées dans le journal local : médiane +9,085 %, écart-type échantillonnal 0,5155 point, min +7,46 %, max +9,10 %, 10/10 positifs, 0/10 au-dessus du marché, 7 430 transitions, aucun épisode écourté, récompense cumulée moyenne 0,085520. L'empreinte du modèle est identique après l'évaluation. Le CSV local `eval/evaluation_results.csv` (551 octets dans le journal) contient les six colonnes exigées et dix lignes. Sa publication Git reste à effectuer ; les résultats officiels de ce tableau sont issus du journal local et n'ont pas été réexécutés indépendamment.
+Statistiques recalculées indépendamment à partir des dix lignes du [CSV officiel publié](eval/evaluation_results.csv) : médiane +9,085 %, écart-type échantillonnal 0,515537 point, min +7,46 %, max +9,10 %, 10/10 positifs, 0/10 au-dessus du marché, 7 430 transitions, aucun épisode écourté, récompense cumulée moyenne 0,085520. Les six colonnes et dix lignes correspondent exactement au journal local. CSV publié au commit `eb7836f` ; 551 octets en local (CRLF), 540 octets dans Git (LF), même contenu après normalisation. SHA256 du CSV local Windows : `1b7dc4a64b162ec235923330f982de6dee62fcb9ea4c2fbff6ab90edbdb4d17e` (dépend des fins de ligne). L'empreinte SHA256 du modèle a été contrôlée localement après évaluation ; le blob Git des poids est inchangé depuis `cb1f788` (75 429 octets). Le dernier contrôle local valide 52 tests en 2,17 s et Ruff sans erreur. Les résultats ont été vérifiés à partir des CSV et des journaux, sans réexécuter l'évaluation à distance.
 
 **Conclusion.** Sur les quatre fenêtres internes, E5d améliore B0 de 11,5517 points et le marché de 4,2492 points en moyenne, mais reste en retrait de Short. Le réentraînement complet ne reproduit pas la performance de V4, et le test officiel est positif en absolu mais sous-performe le marché de 12,193 points. Les conditions d'entraînement et d'initialisation diffèrent : ces comparaisons ne sont pas toutes contrôlées. Les dix épisodes officiels rejouent les mêmes prix ; leur dispersion n'est pas une estimation de risque horaire ni une preuve de généralisation. La politique exacte et ses causes de sous-performance ne sont pas établies par les seuls six champs du CSV. Aucun résultat officiel comparable de B0 n'a été mesuré ; ne pas attribuer à l'optimisation une amélioration démontrée sur le test officiel. Conserver les résultats sans ajuster le modèle après le test.
 
