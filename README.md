@@ -2,7 +2,7 @@
 
 Projet académique en binôme — Albert School · MSA-DAT07-07.
 
-**État au 28 novembre 2026 :** B0 et E1 à E5 implémentées, entraînées et publiées ; 30/30 tests validés localement. E5d meilleure moyenne provisoire (+2,0633 %), E1 référence contrôlée, E3c candidate à moindre dispersion ; E6 récompense proposée. Aucun résultat d'évaluation officielle.
+**État au 28 novembre 2026 :** B0 et E1 à E6 implémentées, entraînées et publiées ; 37/37 tests validés localement. E5d meilleure moyenne provisoire (+2,0633 %), E1 référence contrôlée, E3c candidate à moindre dispersion ; E7 combinaison proposée. Aucun résultat d'évaluation officielle.
 
 - [Contexte, consignes et protocole](CONTEXT.md)
 - [Avancement et journal expérimental](AVANCEMENT.md)
@@ -240,7 +240,23 @@ E5 rend configurables `--epsilon-decay-steps` et `--epsilon-min`, défauts 40 00
 
 E5d devient la meilleure moyenne observée : +0,1300 point vs E1, +3,7167 points vs B0, +3,6033 points vs marché, +0,5333 point vs Short constant. Les gains appariés vs E1 sont +8,09, -4,78 et -2,92 points ; l'amélioration repose donc sur une seule graine et ne suffit pas à établir une supériorité robuste. E5b présente 741 et 740 changements d'action pour les graines 42 et 44. Conserver E1 comme référence contrôlée, E5d comme candidate provisoire en rendement et E3c comme candidate à moindre dispersion entre graines. Cumul : 14 configurations, 42 entraînements complets et 3 360 000 interactions hors smoke tests.
 
-**Prochaine expérience proposée E6 — fonction de récompense :** à partir d'E1, modifier seulement la récompense d'entraînement : rendement logarithmique net du portefeuille moins lambda fois la variation absolue de la position cible entre deux actions successives (position initiale nulle à chaque épisode). Tester lambda 0,0001, 0,0005, 0,001 et 0,005 contre 0 ; conserver les frais simulés, l'évaluation non pénalisée et les autres paramètres E1. Cette pénalité supplémentaire est un choix d'objectif, pas une mesure exacte des volumes échangés ni des frais. E7 pourra combiner les variantes retenues. Avant de figer le modèle, prévoir une validation chronologique sur plusieurs fenêtres internes avec réentraînement strictement antérieur à chacune ; le test officiel reste réservé à l'évaluation finale.
+### E6 — Fonction de récompense (réalisée)
+
+E6 rend configurable `--turnover-penalty` (défaut 0). À paramètres E1 constants, la récompense d'entraînement est le rendement logarithmique net du portefeuille moins lambda fois la variation absolue des positions cibles successives. La position initiale est nulle à chaque épisode. Les frais simulés et la validation économique restent inchangés. Cette pénalité modifie l'objectif d'apprentissage ; elle ne mesure pas exactement les volumes échangés ni les frais.
+
+Cinq smoke tests (dont un contrôle à lambda nul) et douze entraînements complets à 80 000 interactions ont réussi. Le contrôle de régression compare les quatre agents historiques E1 et vérifie séparément Short, ajouté depuis E2. Il confirme l'identité des résultats du smoke test sans pénalité. Les 37 tests locaux réussissent (2,99 s) et Ruff est conforme. Le script comparatif local vérifie configurations, 19 751 mises à jour, 743 transitions de validation et égalité récompense modifiée = récompense originale − pénalité. Code et 17 exécutions sauvegardés dans `17ef004`, cinq CSV comparatifs publiés dans `0b899d9`. Les 58 chemins modifiés, code, tests, classement, statistiques et sommes de récompenses ont été contrôlés sur GitHub, sans réexécution indépendante.
+
+| Variante | Lambda | Graine 42 | Graine 43 | Graine 44 | Moyenne | Écart-type (points) | Changements moyens |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| E1 | 0 | -3,71 % | +1,53 % | +7,98 % | +1,9333 % | 5,8554 | 25 |
+| E6a | 0,0001 | -3,10 % | -2,57 % | +0,84 % | -1,6100 % | 2,1382 | 14,67 |
+| E6b | 0,0005 | +0,08 % | -5,79 % | +1,53 % | -1,3933 % | 3,8760 | 15,33 |
+| E6c | 0,001 | -3,51 % | -0,17 % | -1,55 % | -1,7433 % | 1,6784 | 4,33 |
+| E6d | 0,005 | 0 % | 0 % | -0,93 % | -0,3100 % | 0,5369 | 0,33 |
+
+E6 réduit les changements d'action moyens pour chaque variante mais aucune ne dépasse E1 en rendement moyen. E6d (deux graines en Cash constant, une presque toujours Long) illustre une pénalisation excessive : la dispersion entre graines diminue, sans démontrer une amélioration du risque ou du rendement économique. Les pénalités cumulées d'E6d atteignent 156,0275 à 171,3375 sur 80 000 interactions, contre 5,2824 à 5,4328 pour E6a ; ces sommes ne sont pas des pertes financières. Conserver lambda = 0. E5d reste meilleure moyenne provisoire (+2,0633 %), E1 référence contrôlée, E3c candidate à moindre dispersion. Cumul : 18 configurations, 54 entraînements complets, 4 320 000 interactions hors smoke tests.
+
+**Prochaine expérience proposée E7 — combinaison :** tester Double DQN base, largeur 128, LR 0,0005 (E3c), epsilon minimal 0,10 (E5d), décroissance 40 000, lambda 0, autres paramètres E1 inchangés. Comparer E7 aux trois références E1, E3c et E5d sur les graines 42, 43, 44, à budget égal de 80 000 interactions. Avant de figer le modèle, prévoir une validation chronologique sur plusieurs fenêtres internes avec réentraînement strictement antérieur à chacune ; le test officiel reste réservé à l'évaluation finale.
 
 Reproduction E2 (identifiants de runs inédits localement) :
 
@@ -280,6 +296,15 @@ uv run python -m src.train --algorithm ddqn --feature-set base --lr 0.0001 --hid
 ```
 
 Utiliser des identifiants inédits si les dossiers existent. [Résultats individuels](results/B0_E1_E2_E3_E4_E5_comparison.csv), [statistiques](results/B0_E1_E2_E3_E4_E5_summary.csv), [gains](results/E5_gains_vs_E1.csv), [classement](results/E5_ranking.csv).
+
+Reproduction E6 (exemple E6a) :
+
+```bash
+uv run python -m src.train --algorithm ddqn --feature-set base --lr 0.0001 --hidden-size 128 --epsilon-decay-steps 40000 --epsilon-min 0.05 --turnover-penalty 0.0001 --steps 1200 --seed 42 --device cpu --run-id E6a_smoke_seed42
+uv run python -m src.train --algorithm ddqn --feature-set base --lr 0.0001 --hidden-size 128 --epsilon-decay-steps 40000 --epsilon-min 0.05 --turnover-penalty 0.0001 --steps 80000 --seed 42 --device cpu --run-id E6a_reward_seed42
+```
+
+Utiliser des identifiants inédits si les dossiers existent. [Résultats individuels](results/B0_E1_E2_E3_E4_E5_E6_comparison.csv), [statistiques](results/B0_E1_E2_E3_E4_E5_E6_summary.csv), [gains](results/E6_gains_vs_E1.csv), [classement](results/E6_ranking.csv), [récompenses d'entraînement](results/E6_training_rewards.csv).
 
 ## 7. Phase 6 — Évaluation officielle (prévue)
 
@@ -322,6 +347,14 @@ Présenter la problématique, les données, le choix de DQN, les premiers résul
 │   ├── B0_cpu_seed42/
 │   ├── B0_cpu_seed43/
 │   ├── B0_cpu_seed44/
+│   ├── E6_control_smoke_seed42/
+│   ├── E6{a,b,c,d}_reward_seed{42,43,44}/
+│   ├── E6{a,b,c,d}_smoke_seed42/
+│   ├── B0_E1_E2_E3_E4_E5_E6_comparison.csv
+│   ├── B0_E1_E2_E3_E4_E5_E6_summary.csv
+│   ├── E6_gains_vs_E1.csv
+│   ├── E6_ranking.csv
+│   ├── E6_training_rewards.csv
 │   ├── E5{a,b,c,d}_exploration_seed{42,43,44}/
 │   ├── E5{a,b,c,d}_smoke_seed42/
 │   ├── B0_E1_E2_E3_E4_E5_comparison.csv
@@ -364,6 +397,7 @@ Présenter la problématique, les données, le choix de DQN, les premiers résul
     ├── test_dqn.py
     ├── test_double_dqn.py
     ├── test_exploration.py
+    ├── test_reward.py
     ├── test_momentum.py
     └── test_trading_env.py
 ```
@@ -378,7 +412,7 @@ Les dossiers de données et de modèles sont générés localement. Les notebook
 | 2. Environnement et données | Terminée, tests validés |
 | 3. Implémentation DQN | Validée, smoke test publié |
 | 4. Entraînement | Terminée, résultats B0 publiés et vérifiés |
-| 5. Optimisation | E1 à E5 publiées ; E6 récompense proposée |
+| 5. Optimisation | E1 à E6 publiées ; E7 combinaison proposée |
 | 6. Évaluation officielle | À faire |
 | 7. Soutenance et remise | À faire |
 

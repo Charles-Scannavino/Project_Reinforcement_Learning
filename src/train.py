@@ -17,7 +17,7 @@ from src.agents.baselines import (
     ShortAgent,
 )
 from src.agents.dqn import DoubleDQNAgent, DQNAgent
-from src.trading_env import make_env
+from src.trading_env import POSITIONS, make_env
 from src.validation import evaluate_validation
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,6 +53,13 @@ def epsilon_at(
     return 1.0 - (1.0 - epsilon_min) * progress
 
 
+def position_change_penalty(previous_action, action, coefficient):
+    previous_position = POSITIONS[previous_action]
+    current_position = POSITIONS[action]
+
+    return coefficient * abs(current_position - previous_position)
+
+
 def main():
     parser = argparse.ArgumentParser()
 
@@ -82,6 +89,11 @@ def main():
         type=float,
         default=EPSILON_MIN,
     )
+    parser.add_argument(
+        "--turnover-penalty",
+        type=float,
+        default=0.0,
+    )
     parser.add_argument("--steps", type=int, default=80000)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
@@ -92,6 +104,9 @@ def main():
     parser.add_argument("--run-id", required=True)
 
     args = parser.parse_args()
+
+    if not np.isfinite(args.turnover_penalty) or args.turnover_penalty < 0:
+        raise ValueError("Invalid turnover penalty")
 
     if args.epsilon_decay_steps <= 0:
         raise ValueError("Invalid epsilon decay steps")
@@ -146,6 +161,7 @@ def main():
         "train_freq": TRAIN_FREQ,
         "epsilon_decay_steps": args.epsilon_decay_steps,
         "epsilon_min": args.epsilon_min,
+        "turnover_penalty": args.turnover_penalty,
         "train_start": "2025-08-17",
         "train_end_exclusive": "2026-07-17",
         "validation_start": "2026-07-17",
@@ -172,6 +188,9 @@ def main():
     history = []
     episode = 1
     episode_reward = 0.0
+    episode_unshaped_reward = 0.0
+    episode_penalty = 0.0
+    previous_action = POSITIONS.index(0)
     episode_steps = 0
     episode_losses = []
 
@@ -204,6 +223,24 @@ def main():
             if not np.isfinite(next_state).all():
                 raise RuntimeError("Non-finite observation")
 
+            raw_reward = float(reward)
+
+            penalty = position_change_penalty(
+                previous_action,
+                action,
+                args.turnover_penalty,
+            )
+
+            reward = raw_reward - penalty
+
+            if not np.isfinite(reward):
+                raise RuntimeError("Non-finite shaped reward")
+
+            previous_action = action
+
+            episode_unshaped_reward += raw_reward
+            episode_penalty += penalty
+
             done = terminated or truncated
 
             agent.buffer.add(
@@ -230,6 +267,8 @@ def main():
                     "global_step": step,
                     "episode_steps": episode_steps,
                     "total_reward": float(episode_reward),
+                    "unshaped_reward": float(episode_unshaped_reward),
+                    "total_turnover_penalty": float(episode_penalty),
                     "mean_loss": (
                         float(np.mean(episode_losses)) if episode_losses else None
                     ),
@@ -258,6 +297,9 @@ def main():
                 if step < args.steps:
                     episode += 1
                     episode_reward = 0.0
+                    episode_unshaped_reward = 0.0
+                    episode_penalty = 0.0
+                    previous_action = POSITIONS.index(0)
                     episode_steps = 0
                     episode_losses = []
 
