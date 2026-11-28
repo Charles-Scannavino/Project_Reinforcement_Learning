@@ -2,7 +2,7 @@
 
 Projet académique en binôme — Albert School · MSA-DAT07-07.
 
-**État au 27 novembre 2026 :** B0, E1, E2 et E3 implémentées, entraînées et publiées ; 20/20 tests validés localement. E1 reste la meilleure référence moyenne ; E3c candidate secondaire ; E4 largeur du réseau proposée. Aucun résultat d'évaluation officielle.
+**État au 28 novembre 2026 :** B0 et E1 à E4 implémentées, entraînées et publiées ; 24/24 tests validés localement. E1 reste la meilleure référence moyenne ; E3c candidate secondaire ; E5 exploration proposée. Aucun résultat d'évaluation officielle.
 
 - [Contexte, consignes et protocole](CONTEXT.md)
 - [Avancement et journal expérimental](AVANCEMENT.md)
@@ -114,7 +114,7 @@ Configuration B0 exécutée :
 | Préremplissage / fréquence | 1 000 interactions / une mise à jour toutes les 4 interactions |
 | Exploration | Epsilon de 1 à 0,05 sur 40 000 interactions après préremplissage |
 
-Les références non apprenantes (Random, Buy & Hold, Cash) fourniront un repère descriptif ; elles ne remplacent pas la baseline DRL entraînée. La position initiale nulle est utilisée pour les comparaisons internes, et la configuration officielle sera conservée pour la remise.
+Les références non apprenantes (Random, Buy & Hold, Cash, Short depuis E2) fournissent un repère descriptif ; elles ne remplacent pas la baseline DRL entraînée. La position initiale nulle est utilisée pour les comparaisons internes, et la configuration officielle sera conservée pour la remise.
 
 Fichiers implémentés au commit `c4cbd5e` : `src/trading_env.py`, `src/agents/dqn.py`, `src/agents/baselines.py`, `src/validation.py`, `src/train.py`, `tests/test_dqn.py`.
 
@@ -213,7 +213,20 @@ E3 a testé quatre learning rates en gardant les sept observations de base, Doub
 
 Aucune variante E3 ne dépasse E1 en moyenne. E3c réduit la dispersion entre graines et les changements d'action (mais n'établit pas une réduction du risque financier). E3d adopte une action constante pour chaque graine ; E3a et E3b changent fréquemment d'action. E3c reste sous le repère Short constant (+1,53 %), tandis qu'E1 ne le dépasse que de 0,4033 point. Retenir E1 comme référence principale et E3c comme candidate secondaire. Au total : 21 entraînements complets, 1 680 000 interactions, hors smoke tests. Toutes les expériences partagent la même fenêtre de validation ; éviter de conclure à une généralisation et prévoir des fenêtres internes supplémentaires avant de figer le modèle.
 
-**Prochaine expérience proposée E4 — largeur du réseau :** comparer deux couches cachées de 32, 64 et 256 neurones à E1 (128), avec Double DQN base, LR 1e-4, mêmes graines et budget. Le test officiel demeure réservé à l'évaluation finale.
+### E4 — Architecture neuronale (réalisée)
+
+E4 compare la largeur des deux couches cachées, à observations de base, DDQN, LR 1e-4, graines 42, 43, 44 et budget 80 000 interactions identiques à E1. Le script expose `--hidden-size` (entier positif, défaut 128), transmis à l'agent et enregistré dans config.json. Quatre tests supplémentaires vérifient le nombre de paramètres et les dimensions de sortie. Trois smoke tests de 1 200 interactions et neuf entraînements complets ont réussi. Dernier contrôle local : 24 tests réussis en 2,07 s et Ruff conforme. Les neuf configurations et budgets ont été contrôlés par le script local ; chaque validation couvre 743 transitions. Le commit `409e46e` contient les 42 fichiers attendus ; code, tests, CSV de synthèse et configurations/historiques de la graine 42 contrôlés sur GitHub, sans réexécution indépendante.
+
+| Variante | Largeur | Paramètres | Graine 42 | Graine 43 | Graine 44 | Moyenne | Écart-type (points) | Changements moyens |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| E4a | 32 | 1 477 | -3,44 % | -14,93 % | -1,58 % | -6,6500 % | 7,2307 | 122 |
+| E4b | 64 | 4 997 | -5,01 % | +0,38 % | -1,57 % | -2,0667 % | 2,7291 | 244,67 |
+| E1 | 128 | 18 181 | -3,71 % | +1,53 % | +7,98 % | +1,9333 % | 5,8554 | 25 |
+| E4c | 256 | 69 125 | -16,06 % | -0,78 % | -2,81 % | -6,5500 % | 8,2982 | 273,67 |
+
+Les écarts moyens E4a/E4b/E4c vs E1 sont respectivement -8,5833, -4,0000 et -8,4833 points. Les trois variantes ont plus de changements d'action en moyenne que E1 et ne dépassent pas B0 en moyenne. Le rôle des frais reste une hypothèse à vérifier par mesure des coûts. Conserver 128 neurones par couche pour la suite, sans conclure à une supériorité générale. E1 reste référence principale et E3c candidate secondaire. Total cumulé : 30 entraînements complets, 2 400 000 interactions hors smoke tests, dix configurations, une seule fenêtre de validation interne.
+
+**Prochaine expérience proposée E5 — exploration :** comparer une décroissance epsilon-greedy sur 20 000 et 60 000 interactions (minimum 0,05), puis un minimum 0,01 et 0,10 (décroissance 40 000), à E1 (40 000, 0,05). Préremplissage 1 000, DDQN base, largeur 128, LR 1e-4 et autres paramètres inchangés. Prévoir une validation chronologique sur plusieurs fenêtres internes avec réentraînement strictement antérieur à chacune, avant de figer le modèle. Le test officiel reste réservé à l'évaluation finale.
 
 Reproduction E2 (identifiants de runs inédits localement) :
 
@@ -235,6 +248,15 @@ uv run python -m src.train --algorithm ddqn --feature-set base --lr 0.0005 --ste
 ```
 
 Utiliser des identifiants inédits si les dossiers existent. Fichiers : [résultats individuels](results/B0_E1_E2_E3_comparison.csv), [statistiques](results/B0_E1_E2_E3_summary.csv), [gains](results/E3_gains_vs_E1.csv), [classement](results/E3_ranking.csv).
+
+Reproduction E4 (exemple E4a, adapter la largeur et la graine) :
+
+```bash
+uv run python -m src.train --algorithm ddqn --feature-set base --lr 0.0001 --hidden-size 32 --steps 1200 --seed 42 --device cpu --run-id E4a_smoke_seed42
+uv run python -m src.train --algorithm ddqn --feature-set base --lr 0.0001 --hidden-size 32 --steps 80000 --seed 42 --device cpu --run-id E4a_arch_seed42
+```
+
+Utiliser des identifiants inédits si les dossiers existent. [Résultats individuels](results/B0_E1_E2_E3_E4_comparison.csv), [statistiques](results/B0_E1_E2_E3_E4_summary.csv), [gains](results/E4_gains_vs_E1.csv), [classement](results/E4_ranking.csv).
 
 ## 7. Phase 6 — Évaluation officielle (prévue)
 
@@ -277,6 +299,12 @@ Présenter la problématique, les données, le choix de DQN, les premiers résul
 │   ├── B0_cpu_seed42/
 │   ├── B0_cpu_seed43/
 │   ├── B0_cpu_seed44/
+│   ├── E4{a,b,c}_arch_seed{42,43,44}/
+│   ├── E4{a,b,c}_smoke_seed42/
+│   ├── B0_E1_E2_E3_E4_comparison.csv
+│   ├── B0_E1_E2_E3_E4_summary.csv
+│   ├── E4_gains_vs_E1.csv
+│   ├── E4_ranking.csv
 │   ├── E3{a,b,c,d}_lr_seed{42,43,44}/
 │   ├── E3{a,b,c,d}_smoke_seed42/
 │   ├── B0_E1_E2_E3_comparison.csv
@@ -302,6 +330,7 @@ Présenter la problématique, les données, le choix de DQN, les premiers résul
 │       ├── training.csv
 │       └── validation.csv
 └── tests/
+    ├── test_architecture.py
     ├── test_data.py
     ├── test_dqn.py
     ├── test_double_dqn.py
@@ -319,7 +348,7 @@ Les dossiers de données et de modèles sont générés localement. Les notebook
 | 2. Environnement et données | Terminée, tests validés |
 | 3. Implémentation DQN | Validée, smoke test publié |
 | 4. Entraînement | Terminée, résultats B0 publiés et vérifiés |
-| 5. Optimisation | E1, E2 et E3 publiées ; E4 largeur du réseau proposée |
+| 5. Optimisation | E1 à E4 publiées ; E5 exploration proposée |
 | 6. Évaluation officielle | À faire |
 | 7. Soutenance et remise | À faire |
 
