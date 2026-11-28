@@ -1,6 +1,6 @@
 # Contexte du projet de Deep Reinforcement Learning
 
-**Albert School · MSA-DAT07-07 · 27 novembre 2026 · Version 2.0**  
+**Albert School · MSA-DAT07-07 · 28 novembre 2026 · Version 2.1**  
 **Sujet de l’enseignant** — *Deep Reinforcement Learning in Trading Environment*  
 **Binôme** — Le binôme de Charles Scannavino est constitué. Le nom du second membre reste à renseigner pour la remise.  
 **Repères** — [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning) · [Suivi des travaux](./AVANCEMENT.md)
@@ -162,7 +162,20 @@ E3 a testé quatre learning rates en gardant les sept observations de base, Doub
 
 Aucune variante E3 ne dépasse E1 en moyenne. E3c réduit la dispersion entre graines et les changements d'action (mais n'établit pas une réduction du risque financier). E3d adopte une action constante pour chaque graine ; E3a et E3b changent fréquemment d'action. E3c reste sous le repère Short constant (+1,53 %), tandis qu'E1 ne le dépasse que de 0,4033 point. Retenir E1 comme référence principale et E3c comme candidate secondaire. Au total : 21 entraînements complets, 1 680 000 interactions, hors smoke tests. Toutes les expériences partagent la même fenêtre de validation ; éviter de conclure à une généralisation et prévoir des fenêtres internes supplémentaires avant de figer le modèle.
 
-**Prochaine expérience proposée E4 — largeur du réseau :** comparer deux couches cachées de 32, 64 et 256 neurones à E1 (128), avec Double DQN base, LR 1e-4, mêmes graines et budget. Le test officiel demeure réservé à l'évaluation finale.
+### 6.5. E4 — Architecture neuronale (réalisée)
+
+E4 compare la largeur des deux couches cachées, à observations de base, DDQN, LR 1e-4, graines 42, 43, 44 et budget 80 000 interactions identiques à E1. Le script expose `--hidden-size` (entier positif, défaut 128), transmis à l'agent et enregistré dans config.json. Quatre tests supplémentaires vérifient le nombre de paramètres et les dimensions de sortie. Trois smoke tests de 1 200 interactions et neuf entraînements complets ont réussi. Dernier contrôle local : 24 tests réussis en 2,07 s et Ruff conforme. Les neuf configurations et budgets ont été contrôlés par le script local ; chaque validation couvre 743 transitions. Le commit `409e46e` contient les 42 fichiers attendus ; code, tests, CSV de synthèse et configurations/historiques de la graine 42 contrôlés sur GitHub, sans réexécution indépendante.
+
+| Variante | Largeur | Paramètres | Graine 42 | Graine 43 | Graine 44 | Moyenne | Écart-type (points) | Changements moyens |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| E4a | 32 | 1 477 | -3,44 % | -14,93 % | -1,58 % | -6,6500 % | 7,2307 | 122 |
+| E4b | 64 | 4 997 | -5,01 % | +0,38 % | -1,57 % | -2,0667 % | 2,7291 | 244,67 |
+| E1 | 128 | 18 181 | -3,71 % | +1,53 % | +7,98 % | +1,9333 % | 5,8554 | 25 |
+| E4c | 256 | 69 125 | -16,06 % | -0,78 % | -2,81 % | -6,5500 % | 8,2982 | 273,67 |
+
+Les écarts moyens E4a/E4b/E4c vs E1 sont respectivement -8,5833, -4,0000 et -8,4833 points. Les trois variantes ont plus de changements d'action en moyenne que E1 et ne dépassent pas B0 en moyenne. Le rôle des frais reste une hypothèse à vérifier par mesure des coûts. Conserver 128 neurones par couche pour la suite, sans conclure à une supériorité générale. E1 reste référence principale et E3c candidate secondaire. Total cumulé : 30 entraînements complets, 2 400 000 interactions hors smoke tests, dix configurations, une seule fenêtre de validation interne.
+
+**Prochaine expérience proposée E5 — exploration :** comparer une décroissance epsilon-greedy sur 20 000 et 60 000 interactions (minimum 0,05), puis un minimum 0,01 et 0,10 (décroissance 40 000), à E1 (40 000, 0,05). Préremplissage 1 000, DDQN base, largeur 128, LR 1e-4 et autres paramètres inchangés. Prévoir une validation chronologique sur plusieurs fenêtres internes avec réentraînement strictement antérieur à chacune, avant de figer le modèle. Le test officiel reste réservé à l'évaluation finale.
 
 ## 7. Évaluation finale et reproductibilité
 
