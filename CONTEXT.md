@@ -1,6 +1,6 @@
 # Contexte du projet de Deep Reinforcement Learning
 
-**Albert School · MSA-DAT07-07 · 28 novembre 2026 · Version 2.6**  
+**Albert School · MSA-DAT07-07 · 28 novembre 2026 · Version 2.7 (suivi de publication)**  
 **Sujet de l’enseignant** — *Deep Reinforcement Learning in Trading Environment*  
 **Binôme** — Le binôme de Charles Scannavino est constitué. Le nom du second membre reste à renseigner pour la remise.  
 **Repères** — [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning) · [Suivi des travaux](./AVANCEMENT.md)
@@ -249,11 +249,47 @@ Journal local du 28 novembre : Ruff conforme, 44 tests réussis (dernier contrô
 
 Chaque fenêtre a un poids identique ; chaque configuration a trois graines par fenêtre. Les moyennes sont arithmétiques, non des rendements composés. Les références sont dédupliquées par fenêtre et graine (V4 : CSV E7). E5d est la meilleure candidate apprenante parmi les cinq testées : rendement moyen positif, meilleur pire essai et plus faible dispersion globale. Cependant Short dépasse E5d de 3,6708 points en moyenne dans ces périodes majoritairement baissières, et E5d peut perdre 23 %. Les résultats ne démontrent donc pas une supériorité générale du RL, ni une mesure de volatilité du portefeuille. La dispersion porte sur les résultats des essais, pas sur la série de rendements horaires. Les trois fenêtres nouvelles appartenaient aux données d'entraînement des expériences antérieures : la validation rétrospective n'est pas indépendante de la sélection d'hyperparamètres.
 
-**Prochain jalon — phase 6 :** figer E5d comme configuration finale apprenante (DDQN, LR 0,0001, epsilon minimal 0,10, base, largeur 128, décroissance 40 000, lambda nul). Les moyennes internes par graine sont +0,5900 % (42), +6,2950 % (43), -6,0325 % (44). Choisir et documenter une graine avant tout accès aux résultats officiels ; proposition : conserver la graine historique 42, fixée sans maximiser le rendement des graines. Réentraîner depuis zéro sur les 8 760 observations autorisées avec 80 000 interactions, sauvegarder les poids et la configuration, puis utiliser la fonction d'évaluation de l'enseignant pour produire `evaluation_results.csv`. Le choix de la graine et le protocole exact restent à figer avant l'évaluation. La période officielle du 17 août au 17 septembre 2026 demeure réservée.
+**Phase 6 réalisée.** E5d, graine historique 42, a été figée et réentraînée avant le test officiel. Les résultats et les preuves sont détaillés dans le bilan de phase 6 ci-dessous.
 
 ### 6.9. Bilan et décision avant la phase 6
 
 Les phases 1 à 5 sont intégrées au commit `d759948`. 19 configurations B0–E7, 102 entraînements complets, 8 160 000 interactions hors smoke tests, 44 tests locaux et 108 évaluations de robustesse agrégées. Les analyses, essais négatifs, incidents et correctifs sont récapitulés dans [README.md](README.md) et [AVANCEMENT.md](AVANCEMENT.md). Le choix E5d repose sur la moyenne de quatre fenêtres parmi cinq configurations apprenantes, non sur la performance officielle. Short dépasse E5d de 3,6708 points en moyenne ; aucune supériorité générale n'est établie. Proposition de retenir la graine historique 42 (et non la meilleure graine interne 43), 80 000 interactions, données d'entraînement complètes, aucune pénalité additionnelle. La graine et les modalités exactes d'évaluation doivent être figées avant toute mesure officielle. Les tests d'intégrité de la période officielle ne constituent pas une évaluation de performance.
+
+### Phase 6 — Modèle figé et évaluation officielle (28 novembre 2026)
+
+**Choix avant le test.** E5d (Double DQN, 7 → 128 → 128 → 5, 18 181 paramètres, ReLU, Adam, MSE, LR 0,0001, gamma 0,99, batch 64, replay 50 000, cible synchronisée toutes les 250 mises à jour, epsilon initial 1, minimum 0,10, décroissance 40 000 après 1 000 interactions, apprentissage toutes les 4 interactions, aucune pénalité additionnelle). Graine historique 42 choisie sans sélectionner la meilleure graine interne 43. Protocole publié avant la mesure officielle (`de8de2b`).
+
+**Réentraînement final (6A–6B).** Réutilisation de la boucle d'apprentissage sur les 8 760 bougies autorisées, du 17 août 2025 au 17 août 2026 exclu. Smoke de 1 200 interactions, 51 mises à jour, 48 tests locaux réussis. Entraînement complet : 80 000 interactions, 19 751 mises à jour, 15,23 secondes dans le journal local, neuf épisodes complets de 8 759 transitions et un épisode partiel de 1 169 transitions, aucune terminaison anticipée, epsilon final 0,10. La récompense cumulée des épisodes complets passe de -1,311799 à -0,560923 avec des fluctuations ; la MSE moyenne passe de 0,000384640 à 0,000035811. Le dixième épisode, plus court, n'est pas comparable. Ni la perte ni la récompense d'apprentissage avec exploration ne démontrent une rentabilité hors échantillon. Cumul du projet : 103 entraînements complets (102 expérimentaux + 1 final), 8 240 000 interactions hors smoke tests.
+
+Le modèle final, sa [configuration](results/final/config.json), son [historique](results/final/training.csv), ses [poids](results/final/dqn.pt) et son [empreinte](results/final/model_sha256.txt) sont publiés au commit `cb1f788`. Taille : 75 429 octets ; paramètres finis et chargement strict validés localement. SHA256 : `a83a1791aa4244b8d1bbe291243dc65f24bf48e8e655af643559ad5e12cec3a6`.
+
+**Préparation de l'évaluateur (6C).** Extraction de `evaluate_agent` du notebook dans `src/teacher_evaluator.py`. Deux variables locales inutilisées `info` renommées `_info` (Ruff RUF059) ; comparaison AST au notebook après annulation des renommages réussie. Le test limité à 20 transitions échouait car TradingEnv n'avait pas encore construit `results_metrics` ; le test a été corrigé pour utiliser deux épisodes complets, sans changer le calcul des rendements ni le protocole officiel. Ruff conforme, 52/52 tests locaux en 2,19 s. Les quatre fichiers de la phase 6C sont publiés au commit `61e0657` avant le lancement officiel.
+
+**Contrôle technique V4.** Dix épisodes complets (743 pas chacun), rendement moyen -14,053 %, marché -1,54 %, excès -12,513 points, pire -15,30 %, meilleur -13,91 %, 0/10 positifs. Aucun changement des poids. [CSV de contrôle](results/final/evaluation_smoke.csv). V4 appartient désormais aux données du réentraînement : il s'agit d'un diagnostic in-sample, pas d'une validation indépendante. La graine 42 et les poids ont été conservés malgré cette dégradation.
+
+**Protocole officiel (6D).** Du 17 août au 17 septembre 2026 exclu, 744 observations horaires, positions [-1, 0, 0.5, 1, 2], frais de transaction 0,01 %, intérêt d'emprunt 0,0003 % par heure. Position initiale aléatoire comme dans le notebook, contrairement à Cash fixe pendant les expériences internes. Graine d'évaluation 42 fixée avant le test ; politique greedy, 10 épisodes sans plafond de pas, aucun apprentissage. `env.unwrapped` expose la méthode `get_metrics` attendue par le notebook. Pas de modification de la fonction de calcul des métriques. Le script vérifie la configuration, l'empreinte, les poids inchangés, les colonnes, les valeurs finies et l'excès de rendement, et refuse d'écraser un CSV existant.
+
+#### Résultats officiels obtenus localement
+
+| Épisode | Portefeuille (%) | Marché (%) | Excès (points) | Transitions |
+|---:|---:|---:|---:|---:|
+| 1 | +9,09 | +21,12 | -12,03 | 743 |
+| 2 | +9,08 | +21,12 | -12,04 | 743 |
+| 3 | +9,10 | +21,12 | -12,02 | 743 |
+| 4 | +9,08 | +21,12 | -12,04 | 743 |
+| 5 | +9,08 | +21,12 | -12,04 | 743 |
+| 6 | +7,46 | +21,12 | -13,66 | 743 |
+| 7 | +9,10 | +21,12 | -12,02 | 743 |
+| 8 | +9,10 | +21,12 | -12,02 | 743 |
+| 9 | +9,10 | +21,12 | -12,02 | 743 |
+| 10 | +9,08 | +21,12 | -12,04 | 743 |
+| Moyenne | +8,927 | +21,120 | -12,193 | 743 |
+
+Statistiques recalculées à partir des dix lignes du CSV affichées dans le journal local : médiane +9,085 %, écart-type échantillonnal 0,5155 point, min +7,46 %, max +9,10 %, 10/10 positifs, 0/10 au-dessus du marché, 7 430 transitions, aucun épisode écourté, récompense cumulée moyenne 0,085520. L'empreinte du modèle est identique après l'évaluation. Le CSV local `eval/evaluation_results.csv` (551 octets dans le journal) contient les six colonnes exigées et dix lignes. Sa publication Git reste à effectuer ; les résultats officiels de ce tableau sont issus du journal local et n'ont pas été réexécutés indépendamment.
+
+**Conclusion.** Sur les quatre fenêtres internes, E5d améliore B0 de 11,5517 points et le marché de 4,2492 points en moyenne, mais reste en retrait de Short. Le réentraînement complet ne reproduit pas la performance de V4, et le test officiel est positif en absolu mais sous-performe le marché de 12,193 points. Les conditions d'entraînement et d'initialisation diffèrent : ces comparaisons ne sont pas toutes contrôlées. Les dix épisodes officiels rejouent les mêmes prix ; leur dispersion n'est pas une estimation de risque horaire ni une preuve de généralisation. La politique exacte et ses causes de sous-performance ne sont pas établies par les seuls six champs du CSV. Aucun résultat officiel comparable de B0 n'a été mesuré ; ne pas attribuer à l'optimisation une amélioration démontrée sur le test officiel. Conserver les résultats sans ajuster le modèle après le test.
+
+**Reproduction.** Avec les données préparées et les dépendances verrouillées, `uv run python -m pytest -q` et `uv run ruff check src tests` vérifient le code. `uv run python -m src.evaluate_final --official` permet de reproduire le protocole avec les poids publiés, dans un environnement de reproduction distinct où le CSV de destination n'existe pas. Ne pas supprimer ou écraser le livrable original. `uv run python -m src.train_final` reproduit la procédure d'entraînement dans un espace sans exécution existante, sans garantie d'identité binaire sur une autre plateforme. Le modèle officiel est celui dont l'empreinte figure ci-dessus.
 
 ## 7. Évaluation finale et reproductibilité
 
