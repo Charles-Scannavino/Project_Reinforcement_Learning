@@ -2,10 +2,86 @@
 
 Projet académique en binôme — Albert School · MSA-DAT07-07.
 
-**État au 28 novembre 2026 :** phases 1 à 5 réalisées ; B0, E1 à E7 et robustesse publiées (44/44 tests locaux, 102 entraînements complets). E5d meilleure candidate apprenante sur quatre fenêtres (+0,2842 %), Short supérieur (+3,9550 %). Phase 6 à réaliser ; aucun résultat d'évaluation officielle.
+**État au 28 novembre 2026 — version 2.6 :** phases 1 à 5 réalisées ; B0, E1 à E7 et robustesse publiées (44/44 tests locaux, 102 entraînements complets). E5d meilleure candidate apprenante sur quatre fenêtres (+0,2842 %), Short supérieur (+3,9550 %). Phase 6 à réaliser ; aucun résultat d'évaluation officielle.
 
 - [Contexte, consignes et protocole](CONTEXT.md)
 - [Avancement et journal expérimental](AVANCEMENT.md)
+
+### Bilan consolidé des phases 1 à 5 — 28 novembre 2026
+
+**Chiffres clés.** 9 672 bougies brutes horaires, dont 168 de préchauffage, 8 760 autorisées pour l'entraînement et 744 réservées au test officiel. 19 configurations B0–E7, 57 entraînements initiaux, 45 entraînements supplémentaires sur trois fenêtres, soit 102 entraînements complets et 8 160 000 interactions hors smoke tests. Budget constant de 80 000 interactions par entraînement, 19 751 mises à jour de l'optimiseur ; trois graines 42, 43, 44. Le dernier contrôle local donne 44 tests réussis en 2,09 s et Ruff conforme.
+
+| Phase | Travail et preuve | Enseignement |
+|---|---|---|
+| 1 | Analyse du notebook, des cours et TD ; cadrage, exigences et livrables | Deux algorithmes du TD3, validation chronologique interne, test officiel séparé |
+| 2 | Pipeline OHLCV, cinq variables causales, contrôle des heures et séparation ; 10 tests, commit 3dda73b | Éviter les fuites temporelles ; dates et index vérifiés |
+| 3 | DQN, replay buffer, réseau cible, agents simples, boucle d'entraînement ; 15 tests, smoke 1 200 interactions, commit c4cbd5e | Une implémentation fonctionnelle n'est pas une preuve de performance |
+| 4 | B0, trois entraînements et CSV, commit 422284b | Rendement V4 -1,6533 %, changements d'action moyens 135,67 ; diagnostic de la sensibilité aux graines |
+| 5A | E1 à E7, 18 variantes et 54 entraînements en plus de B0 ; 37 tests avant robustesse | Double DQN et exploration E5d améliorent la moyenne V4 ; plusieurs modifications dégradent les résultats |
+| 5B | 4 fenêtres, 45 nouveaux entraînements, 4 smoke tests et 7 nouveaux tests ; commit 1a8b29c ; PR #3 fusionnée en d759948 | E5d meilleure moyenne parmi les cinq candidates apprenantes ; Short reste supérieur |
+
+#### Tableau de synthèse des 19 configurations sur V4
+
+Moyenne et écart-type échantillonnal en points de pourcentage (trois graines), changements d'action moyens. Les variantes E2 à E6 sont comparées à E1 ; E7 combine deux changements. Source : [CSV de synthèse intégral](results/B0_E1_E2_E3_E4_E5_E6_E7_summary.csv), [résultats individuels](results/B0_E1_E2_E3_E4_E5_E6_E7_comparison.csv).
+
+| Configuration | Facteur étudié | Rendement moyen (%) | Écart-type (pts) | Changements d'action |
+|---|---|---:|---:|---:|
+| B0 | DQN de référence | -1,6533 | 3,2362 | 135,67 |
+| E1 | Double DQN seul | 1,9333 | 5,8554 | 25,00 |
+| E2 | Momentum causal 6/24/168 h | -0,0633 | 5,0857 | 28,33 |
+| E3a | LR 0,00001 | -7,2333 | 1,7005 | 351,00 |
+| E3b | LR 0,00005 | -4,1233 | 3,2026 | 247,33 |
+| E3c | LR 0,0005 | 0,9400 | 1,5138 | 8,00 |
+| E3d | LR 0,001 | 0,5033 | 1,7782 | 1,00 |
+| E4a | Largeur 32 | -6,6500 | 7,2307 | 122,00 |
+| E4b | Largeur 64 | -2,0667 | 2,7291 | 244,67 |
+| E4c | Largeur 256 | -6,5500 | 8,2982 | 273,67 |
+| E5a | Décroissance 20 000 / min 0,05 | -2,2133 | 3,4286 | 36,33 |
+| E5b | Décroissance 60 000 / min 0,05 | -12,2100 | 9,5387 | 494,00 |
+| E5c | Décroissance 40 000 / min 0,01 | -4,8333 | 4,1269 | 35,67 |
+| E5d | Décroissance 40 000 / min 0,10 | 2,0633 | 4,6140 | 53,67 |
+| E6a | Lambda 0,0001 | -1,6100 | 2,1382 | 14,67 |
+| E6b | Lambda 0,0005 | -1,3933 | 3,8760 | 15,33 |
+| E6c | Lambda 0,001 | -1,7433 | 1,6784 | 4,33 |
+| E6d | Lambda 0,005 | -0,3100 | 0,5369 | 0,33 |
+| E7 | LR 0,0005 + epsilon min 0,10 | -0,5267 | 2,3644 | 0,67 |
+
+#### Analyse des réussites et des échecs expérimentaux
+
+- E1 améliore B0 de 3,5867 points sur V4 mais augmente la dispersion ; le mécanisme Double DQN réduit le biais potentiel de maximisation, non mesuré directement ici.
+- E2 ajoute trois horizons de momentum causal (dix entrées au lieu de sept), mais perd 1,9967 point face à E1 : information supplémentaire ne signifie pas meilleure décision.
+- E3 : les deux petits LR testés sont défavorables ; 0,0005 améliore la dispersion, pas la moyenne. Le choix du LR dépend aussi du régime et de la graine.
+- E4 : aucune des largeurs 32, 64, 256 ne dépasse la largeur 128. La capacité seule ne garantit pas la généralisation.
+- E5 : E5d améliore E1 de seulement 0,1300 point sur V4 ; E5b est la moins performante des 19 configurations (-12,21 %). L'exploration agit pendant l'apprentissage, pas pendant la validation greedy.
+- E6 : la pénalité supplémentaire sur la variation de position réduit les changements d'action, mais dégrade le rendement moyen face à E1. E6d apprend souvent à rester en cash ; la pénalité n'est ni un frais réel ni une perte financière.
+- E7 : la combinaison LR 0,0005 et epsilon min 0,10 ne cumule pas les gains ; interaction moyenne -1,5967 point sur V4. Les politiques constantes constituent un avertissement sur la capacité d'adaptation.
+- Robustesse : E5d passe de -11,2675 % (B0) à +0,2842 % en moyenne des quatre fenêtres, soit +11,5517 points ; excès moyen sur le marché +4,2492 points ; changements d'action 239,1667 → 90,0833 (réduction d'environ 62,3 %). Dispersion entre essais 9,7478 points et entre moyennes de fenêtres 2,9954 points, meilleur essai +17,88 %, pire -23,00 %, 7/12 positifs et 7/12 strictement au-dessus du marché. Short +3,9550 %, Cash 0 %, Buy & Hold -3,9750 %, Random -7,8117 %. Il n'est pas démontré que le RL domine les règles simples.
+
+#### Incidents techniques, corrections et contrôles
+
+| Observation | Correction / contrôle | Statut |
+|---|---|---|
+| Ruff I001 (imports) et RUF059 (variable inutilisée) dans test TradingEnv | Correction des imports et de la variable, nouveau lint et 10 tests | Résolu, phase 2 |
+| Comparaison de non-régression E6 : E1 ne comportait pas encore le repère Short | Comparer les quatre agents communs, vérifier Short séparément ; contrôle lambda nul réussi | Résolu |
+| Risque de modifier les expériences historiques en introduisant les fenêtres | V4 par défaut, sept tests de dates et d'intégrité, reproduction du smoke E7 avec CSV identiques à tolérance numérique près | Validé |
+| Avertissements LF/CRLF lors de git add (28 novembre) | Conversion de fins de ligne annoncée par Git ; diff --cached --check, commit et push réussis | Non bloquant |
+| Comparaisons biaisées par répétition des références ou horizons inégaux | Déduplication par fenêtre/graine/agent, vérification des transitions, comptes d'actions, absence d'arrêt anticipé sur les 108 lignes agrégées | Validé |
+
+Aucune erreur d'exécution bloquante n'est rapportée lors de la dernière publication. Les résultats négatifs des expériences ne sont pas des bugs : ils sont conservés pour étayer le raisonnement scientifique. Les tests fonctionnels ne démontrent pas la rentabilité du modèle.
+
+#### Limites méthodologiques et reproductibilité
+
+Les moyennes sont arithmétiques, pas des rendements composés. Les trois graines d'une fenêtre rejouent les mêmes prix ; les 12 valeurs par configuration ne constituent pas 12 marchés indépendants. V1–V3 étaient dans l'entraînement des expériences précédentes : robustesse rétrospective, pas test indépendant de la recherche d'hyperparamètres. L'écart-type des rendements finaux n'est pas la volatilité horaire du portefeuille ; le nombre de changements d'action n'est pas le turnover monétaire ni le montant des frais. Les résultats du simulateur ne garantissent pas un rendement réel. Aucun résultat de performance sur le test officiel n'a été utilisé pour sélectionner le modèle.
+
+Depuis la racine du dépôt et avec les dépendances et données préparées :
+
+```bash
+uv run ruff check src tests
+uv run python -m pytest -q
+uv run python -m src.analyze_robustness
+```
+
+L'analyse relit les CSV historiques, sans réentraîner les agents. Les agrégats [R_comparison.csv](results/R_comparison.csv), [R_baselines.csv](results/R_baselines.csv), [R_by_window.csv](results/R_by_window.csv) et [R_ranking.csv](results/R_ranking.csv) sont publiés. Les 108 lignes et les statistiques ont été recalculées depuis les fichiers distants ; les entraînements eux-mêmes ont été exécutés localement, non reproduits indépendamment à distance. Le commit d'intégration scientifique est `d759948` (435 fichiers).
 
 ## 1. Objectif et livrables
 
@@ -147,7 +223,7 @@ Les trois exécutions locales du 27 novembre ont terminé 80 000 interactions ch
 
 Les trois répertoires B0 complets contiennent chacun `config.json`, `training.csv` et `validation.csv` : [graine 42](results/B0_cpu_seed42/validation.csv), [graine 43](results/B0_cpu_seed43/validation.csv), [graine 44](results/B0_cpu_seed44/validation.csv).
 
-## 6. Phase 5 — Optimisation expérimentale (en cours)
+## 6. Phase 5 — Optimisation expérimentale (terminée)
 
 Partir d'une observation mesurable de B0 ; isoler un facteur modifié et comparer les résultats avec les mêmes dates, graines, coûts et budgets. Pistes : Double DQN pour la surestimation de Q, réglage du taux d'apprentissage ou du réseau cible, normalisation, variables causales supplémentaires, pénalité de changement de position si les coûts pénalisent les résultats. Les choix seront justifiés par les résultats, y compris les essais infructueux. Première expérience E1 réalisée : Double DQN, à paramètres, graines et budget identiques à B0. Ne pas sélectionner une variante sur le test officiel.
 
@@ -362,7 +438,7 @@ Utiliser des identifiants inédits si les dossiers existent. [Résultats individ
 Reproduction de la robustesse (exemple V1, E5d, graine 42) :
 
 ```bash
-uv run python -m src.train --algorithm ddqn --feature-set base --lr 0.0001 --hidden-size 128 --epsilon-decay-steps 40000 --epsilon-min 0.10 --turnover-penalty 0 --window V1 --steps 80000 --seed 42 --device cpu --run-id R_V1_E5d_seed42
+uv run python -m src.train --algorithm ddqn --feature-set base --lr 0.0001 --hidden-size 128 --epsilon-decay-steps 40000 --epsilon-min 0.10 --turnover-penalty 0 --window V1 --steps 80000 --seed 42 --device cpu --run-id R_V1_E5d_reproduction_seed42
 uv run python -m src.analyze_robustness
 ```
 
@@ -396,6 +472,7 @@ Présenter la problématique, les données, le choix de DQN, les premiers résul
 ├── pyproject.toml
 ├── uv.lock
 ├── src/
+│   ├── analyze_robustness.py
 │   ├── prepare_data.py
 │   ├── prepare_momentum.py
 │   ├── split_data.py
@@ -406,6 +483,13 @@ Présenter la problématique, les données, le choix de DQN, les premiers résul
 │       ├── baselines.py
 │       └── dqn.py
 ├── results/
+│   ├── R_V{1,2,3}_{B0,E1,E3c,E5d,E7}_seed{42,43,44}/
+│   ├── R_V{1,2,3}_smoke_seed42/
+│   ├── R_V4_control_smoke_seed42/
+│   ├── R_comparison.csv
+│   ├── R_baselines.csv
+│   ├── R_by_window.csv
+│   ├── R_ranking.csv
 │   ├── B0_cpu_seed42/
 │   ├── B0_cpu_seed43/
 │   ├── B0_cpu_seed44/
@@ -468,7 +552,8 @@ Présenter la problématique, les données, le choix de DQN, les premiers résul
     ├── test_exploration.py
     ├── test_reward.py
     ├── test_momentum.py
-    └── test_trading_env.py
+    ├── test_trading_env.py
+    └── test_windows.py
 ```
 
 Les dossiers de données et de modèles sont générés localement. Les notebooks de référence de l'enseignant ne sont pas inclus. Ne versionner ni les environnements virtuels ni les secrets.
