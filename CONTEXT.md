@@ -1,6 +1,6 @@
 # Contexte du projet de Deep Reinforcement Learning
 
-**Albert School · MSA-DAT07-07 · 28 novembre 2026 · Version 2.5 (suivi intermédiaire)**  
+**Albert School · MSA-DAT07-07 · 28 novembre 2026 · Version 2.5**  
 **Sujet de l’enseignant** — *Deep Reinforcement Learning in Trading Environment*  
 **Binôme** — Le binôme de Charles Scannavino est constitué. Le nom du second membre reste à renseigner pour la remise.  
 **Repères** — [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning) · [Suivi des travaux](./AVANCEMENT.md)
@@ -218,9 +218,9 @@ E7 combine le LR 0,0005 d'E3c et l'epsilon minimal 0,10 d'E5d, avec DDQN base, l
 
 E7 est inférieur de 2,4600 points à E1 et de 2,5900 points à E5d. Les trois politiques observées en validation sont constantes sur 743 transitions : Cash (42), Short (43), Long avec exposition 200 % (44). Le contraste d'interaction E7 − E3c − E5d + E1 vaut -7,31, +4,24 et -1,72 points par graine, soit -1,5967 point en moyenne. Il ne suggère pas de synergie moyenne sur cette fenêtre, sans permettre de conclusion statistique générale. E7 n'est pas retenue comme meilleure configuration. E5d conserve la meilleure moyenne provisoire ; E1 est la référence DDQN et E3c la candidate à moindre dispersion entre ces trois configurations. Cumul : 19 configurations, 57 entraînements complets, 4 560 000 interactions hors smoke tests.
 
-### Validation chronologique de robustesse — phase 5B (exécutée localement)
+### Validation chronologique de robustesse — phase 5B (validée et publiée)
 
-Les trois fenêtres supplémentaires ont été implémentées avec `--window V1/V2/V3/V4`, V4 restant la fenêtre par défaut. Les scripts `src/trading_env.py`, `src/train.py`, `src/validation.py` sont adaptés localement ; `tests/test_windows.py` ajoute sept tests. Toutes les dates de fin sont exclusives, en UTC. L'entraînement commence le 17 août 2025. Les nouvelles fenêtres utilisent uniquement les variables de base de `train.pkl` (pas de données de l'évaluation officielle).
+Les trois fenêtres supplémentaires ont été implémentées avec `--window V1/V2/V3/V4`, V4 restant la fenêtre par défaut. Les scripts `src/trading_env.py`, `src/train.py`, `src/validation.py` ont été adaptés ; `tests/test_windows.py` ajoute sept tests. Toutes les dates de fin sont exclusives, en UTC. L'entraînement commence le 17 août 2025. Les nouvelles fenêtres utilisent uniquement les variables de base de `train.pkl` (pas de données de l'évaluation officielle).
 
 | Fenêtre | Validation (2026) | Observations entraînement | Observations validation | Transitions validation |
 |---|---|---:|---:|---:|
@@ -229,7 +229,7 @@ Les trois fenêtres supplémentaires ont été implémentées avec `--window V1/
 | V3 | 17 juin – 17 juillet | 7 296 | 720 | 719 |
 | V4 | 17 juillet – 17 août | 8 016 | 744 | 743 |
 
-Journal local du 28 novembre : Ruff conforme, 44 tests réussis (2,19 s), contrôle de régression V4 réussi (configuration identique hors champ window, CSV d'entraînement et validation identiques), 4 smoke tests et 45 entraînements supplémentaires réussis. Pour B0, E1, E3c, E5d, E7, trois graines (42, 43, 44), 80 000 interactions et 19 751 mises à jour par entraînement. Aucun arrêt anticipé en validation dans les 45 nouveaux essais. Cumul : 102 entraînements complets, 8 160 000 interactions hors smoke tests, dont 45 nouveaux essais de robustesse. Les résultats ci-dessous sont calculés sur les valeurs affichées du journal et les résultats V4 historiques publiés ; contrôle exhaustif des CSV originaux, agrégation reproductible et publication du code et des résultats encore à effectuer.
+Journal local du 28 novembre : Ruff conforme, 44 tests réussis (dernier contrôle : 2,09 s), contrôle de régression V4 réussi (configuration identique hors champ window, CSV d'entraînement et validation identiques), 4 smoke tests et 45 entraînements supplémentaires réussis. Pour B0, E1, E3c, E5d, E7, trois graines (42, 43, 44), 80 000 interactions et 19 751 mises à jour par entraînement. Aucun arrêt anticipé en validation dans les 45 nouveaux essais. Cumul : 102 entraînements complets, 8 160 000 interactions hors smoke tests, dont 45 nouveaux essais de robustesse. Le script `src/analyze_robustness.py` contrôle les 49 nouvelles exécutions, les 15 résultats historiques V4 et déduplique les références. Il produit 60 évaluations apprenantes et 48 références (108 lignes). Contrôle local `ROBUSTNESS COMPARISON OK` réussi. Code, tests, CSV publiés dans `1a8b29c` (156 chemins, 153 nouveaux fichiers). Sur GitHub, les 108 lignes agrégées, leurs horizons, leurs comptes d'actions et les statistiques des deux tables de synthèse ont été vérifiés et recalculés indépendamment ; les entraînements n'ont pas été réexécutés à distance.
 
 | Configuration | V1 (%) | V2 (%) | V3 (%) | V4 (%) | Moyenne (%) | Écart-type (pts, n=12) | Pire essai (%) | Excès moyen (pts) | Essais positifs |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -249,7 +249,7 @@ Journal local du 28 novembre : Ruff conforme, 44 tests réussis (2,19 s), contr�
 
 Chaque fenêtre a un poids identique ; chaque configuration a trois graines par fenêtre. Les moyennes sont arithmétiques, non des rendements composés. Les références sont dédupliquées par fenêtre et graine (V4 : CSV E7). E5d est la meilleure candidate apprenante parmi les cinq testées : rendement moyen positif, meilleur pire essai et plus faible dispersion globale. Cependant Short dépasse E5d de 3,6708 points en moyenne dans ces périodes majoritairement baissières, et E5d peut perdre 23 %. Les résultats ne démontrent donc pas une supériorité générale du RL, ni une mesure de volatilité du portefeuille. La dispersion porte sur les résultats des essais, pas sur la série de rendements horaires. Les trois fenêtres nouvelles appartenaient aux données d'entraînement des expériences antérieures : la validation rétrospective n'est pas indépendante de la sélection d'hyperparamètres.
 
-**Prochain jalon :** contrôler les 45 nouveaux triplets de CSV et les quatre smoke tests, comparer les cinq configurations et les quatre références (60 essais apprenants, 48 lignes de référence uniques), publier les résultats et le code, puis figer le modèle et le protocole de réentraînement. E5d (DDQN, LR 0,0001, epsilon minimal 0,10, base, largeur 128, décroissance 40 000, lambda nul) est privilégiée provisoirement parmi les agents apprenants ; ne pas choisir une graine selon son rendement sur le test officiel. Entraîner ensuite sur les 8 760 observations autorisées et utiliser la fonction d'évaluation de l'enseignant pour produire `evaluation_results.csv`. L'évaluation officielle du 17 août au 17 septembre 2026 demeure réservée.
+**Prochain jalon — phase 6 :** figer E5d comme configuration finale apprenante (DDQN, LR 0,0001, epsilon minimal 0,10, base, largeur 128, décroissance 40 000, lambda nul). Les moyennes internes par graine sont +0,5900 % (42), +6,2950 % (43), -6,0325 % (44). Choisir et documenter une graine avant tout accès aux résultats officiels ; proposition : conserver la graine historique 42, fixée sans maximiser le rendement des graines. Réentraîner depuis zéro sur les 8 760 observations autorisées avec 80 000 interactions, sauvegarder les poids et la configuration, puis utiliser la fonction d'évaluation de l'enseignant pour produire `evaluation_results.csv`. Le choix de la graine et le protocole exact restent à figer avant l'évaluation. La période officielle du 17 août au 17 septembre 2026 demeure réservée.
 
 ## 7. Évaluation finale et reproductibilité
 
