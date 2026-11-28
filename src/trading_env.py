@@ -19,6 +19,28 @@ DATASETS = {
 }
 
 
+WINDOWS = {
+    "V1": ("2026-04-17", "2026-05-17"),
+    "V2": ("2026-05-17", "2026-06-17"),
+    "V3": ("2026-06-17", "2026-07-17"),
+    "V4": ("2026-07-17", "2026-08-17"),
+}
+
+
+def window_dates(window):
+    if window not in WINDOWS:
+        raise ValueError(f"Unsupported window: {window}")
+
+    start, end = WINDOWS[window]
+
+    return {
+        "train_start": "2025-08-17",
+        "train_end_exclusive": start,
+        "validation_start": start,
+        "validation_end_exclusive": end,
+    }
+
+
 def prepare_env_data(frame):
     frame = frame.copy()
 
@@ -32,14 +54,34 @@ def prepare_env_data(frame):
     return frame
 
 
-def make_env(split, feature_set="base"):
+def load_window_data(split, feature_set="base", window="V4"):
     if split not in DATASETS:
         raise ValueError(f"Unsupported dataset: {split}")
 
     if feature_set not in ("base", "momentum"):
         raise ValueError(f"Unsupported feature set: {feature_set}")
 
-    filename = DATASETS[split]
+    dates = window_dates(window)
+
+    if window != "V4" and feature_set != "base":
+        raise ValueError("Additional windows support base features only")
+
+    if split == "train":
+        start = dates["train_start"]
+        end = dates["train_end_exclusive"]
+    else:
+        start = dates["validation_start"]
+        end = dates["validation_end_exclusive"]
+
+    expected = pd.date_range(
+        start,
+        end,
+        freq="h",
+        tz="UTC",
+        inclusive="left",
+    )
+
+    filename = DATASETS[split] if window == "V4" else "train.pkl"
 
     if feature_set == "momentum":
         filename = filename.replace(".pkl", "_momentum.pkl")
@@ -50,6 +92,20 @@ def make_env(split, feature_set="base"):
         raise FileNotFoundError(path)
 
     frame = pd.read_pickle(path)
+
+    if window != "V4":
+        frame = frame.loc[
+            (frame.index >= expected[0]) & (frame.index <= expected[-1])
+        ].copy()
+
+    if not frame.index.equals(expected):
+        raise ValueError(f"Invalid chronology: {window}/{split}")
+
+    return frame
+
+
+def make_env(split, feature_set="base", window="V4"):
+    frame = load_window_data(split, feature_set=feature_set, window=window)
 
     return gym.make(
         "TradingEnv",
