@@ -104,9 +104,36 @@ def load_window_data(split, feature_set="base", window="V4"):
     return frame
 
 
+def load_final_train_data():
+    frame = pd.read_pickle(DATA / "train.pkl")
+
+    expected = pd.date_range(
+        "2025-08-17",
+        "2026-08-17",
+        freq="h",
+        tz="UTC",
+        inclusive="left",
+    )
+
+    if not frame.index.equals(expected):
+        raise ValueError("Invalid final training chronology")
+
+    if len(frame) != 8760:
+        raise ValueError("Invalid final training size")
+
+    return frame
+
+
+def make_final_train_env():
+    return _make_env(load_final_train_data())
+
+
 def make_env(split, feature_set="base", window="V4"):
     frame = load_window_data(split, feature_set=feature_set, window=window)
+    return _make_env(frame)
 
+
+def _make_env(frame):
     return gym.make(
         "TradingEnv",
         name="BTCUSD",

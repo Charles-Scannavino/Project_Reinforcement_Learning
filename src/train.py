@@ -17,7 +17,13 @@ from src.agents.baselines import (
     ShortAgent,
 )
 from src.agents.dqn import DoubleDQNAgent, DQNAgent
-from src.trading_env import POSITIONS, WINDOWS, make_env, window_dates
+from src.trading_env import (
+    POSITIONS,
+    WINDOWS,
+    make_env,
+    make_final_train_env,
+    window_dates,
+)
 from src.validation import evaluate_validation
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,7 +66,7 @@ def position_change_penalty(previous_action, action, coefficient):
     return coefficient * abs(current_position - previous_position)
 
 
-def main():
+def main(argv=None, *, final_training=False):
     parser = argparse.ArgumentParser()
 
     parser.add_argument(
@@ -108,7 +114,10 @@ def main():
     )
     parser.add_argument("--run-id", required=True)
 
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+
+    if final_training and args.feature_set != "base":
+        raise ValueError("Final training requires base features")
 
     if args.window != "V4" and args.feature_set != "base":
         raise ValueError("Additional windows require base features")
@@ -170,8 +179,19 @@ def main():
         "epsilon_decay_steps": args.epsilon_decay_steps,
         "epsilon_min": args.epsilon_min,
         "turnover_penalty": args.turnover_penalty,
-        "window": args.window,
-        **window_dates(args.window),
+        **(
+            {
+                "training_mode": "final",
+                "train_start": "2025-08-17",
+                "train_end_exclusive": "2026-08-17",
+                "train_observations": 8760,
+            }
+            if final_training
+            else {
+                "window": args.window,
+                **window_dates(args.window),
+            }
+        ),
     }
 
     (output / "config.json").write_text(
@@ -179,11 +199,14 @@ def main():
         encoding="utf-8",
     )
 
-    env = make_env(
-        "train",
-        feature_set=args.feature_set,
-        window=args.window,
-    )
+    if final_training:
+        env = make_final_train_env()
+    else:
+        env = make_env(
+            "train",
+            feature_set=args.feature_set,
+            window=args.window,
+        )
 
     agent_class = DoubleDQNAgent if args.algorithm == "ddqn" else DQNAgent
 
@@ -332,6 +355,13 @@ def main():
         agent.q_network.state_dict(),
         model_dir / "dqn.pt",
     )
+
+    if final_training:
+        print("Training seconds:", round(elapsed, 2))
+        print("Optimizer updates:", agent.updates)
+        print("Model:", model_dir / "dqn.pt")
+        print("FINAL TRAINING OK")
+        return
 
     agents = {
         ("DDQN" if args.algorithm == "ddqn" else "DQN"): agent,
