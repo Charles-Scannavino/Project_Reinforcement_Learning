@@ -1,6 +1,6 @@
 # Contexte du projet de Deep Reinforcement Learning
 
-**Albert School · MSA-DAT07-07 · 28 novembre 2026 · Version 2.1**  
+**Albert School · MSA-DAT07-07 · 28 novembre 2026 · Version 2.2**  
 **Sujet de l’enseignant** — *Deep Reinforcement Learning in Trading Environment*  
 **Binôme** — Le binôme de Charles Scannavino est constitué. Le nom du second membre reste à renseigner pour la remise.  
 **Repères** — [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning) · [Suivi des travaux](./AVANCEMENT.md)
@@ -175,7 +175,21 @@ E4 compare la largeur des deux couches cachées, à observations de base, DDQN, 
 
 Les écarts moyens E4a/E4b/E4c vs E1 sont respectivement -8,5833, -4,0000 et -8,4833 points. Les trois variantes ont plus de changements d'action en moyenne que E1 et ne dépassent pas B0 en moyenne. Le rôle des frais reste une hypothèse à vérifier par mesure des coûts. Conserver 128 neurones par couche pour la suite, sans conclure à une supériorité générale. E1 reste référence principale et E3c candidate secondaire. Total cumulé : 30 entraînements complets, 2 400 000 interactions hors smoke tests, dix configurations, une seule fenêtre de validation interne.
 
-**Prochaine expérience proposée E5 — exploration :** comparer une décroissance epsilon-greedy sur 20 000 et 60 000 interactions (minimum 0,05), puis un minimum 0,01 et 0,10 (décroissance 40 000), à E1 (40 000, 0,05). Préremplissage 1 000, DDQN base, largeur 128, LR 1e-4 et autres paramètres inchangés. Prévoir une validation chronologique sur plusieurs fenêtres internes avec réentraînement strictement antérieur à chacune, avant de figer le modèle. Le test officiel reste réservé à l'évaluation finale.
+### 6.6. E5 — Exploration (réalisée)
+
+E5 rend configurables `--epsilon-decay-steps` et `--epsilon-min`, défauts 40 000 et 0,05. Les variantes ne modifient qu'un paramètre d'exploration par rapport à E1 (DDQN base, largeur 128, LR 1e-4, préremplissage 1 000, graines 42, 43, 44). Six tests supplémentaires couvrent le calendrier epsilon et la préservation des défauts. Quatre smoke tests (1 200 interactions) et douze entraînements de 80 000 interactions ont réussi ; le script comparatif a vérifié configurations, 19 751 mises à jour et epsilon final. Les validations couvrent 743 transitions. Dernier journal local : 30 tests réussis en 2,04 s, Ruff conforme. Les 54 chemins du commit `7a38f75`, le code, les tests, les CSV de synthèse et les quatre configurations/historiques de la graine 42 ont été contrôlés sur GitHub, sans réexécution indépendante.
+
+| Variante | Décroissance | Epsilon min | Graine 42 | Graine 43 | Graine 44 | Moyenne | Écart-type (points) | Changements moyens |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| E1 | 40 000 | 0,05 | -3,71 % | +1,53 % | +7,98 % | +1,9333 % | 5,8554 | 25 |
+| E5a | 20 000 | 0,05 | -4,49 % | +1,73 % | -3,88 % | -2,2133 % | 3,4286 | 36,33 |
+| E5b | 60 000 | 0,05 | -19,94 % | -1,55 % | -15,14 % | -12,2100 % | 9,5387 | 494 |
+| E5c | 40 000 | 0,01 | -9,03 % | -0,78 % | -4,69 % | -4,8333 % | 4,1269 | 35,67 |
+| E5d | 40 000 | 0,10 | +4,38 % | -3,25 % | +5,06 % | +2,0633 % | 4,6140 | 53,67 |
+
+E5d devient la meilleure moyenne observée : +0,1300 point vs E1, +3,7167 points vs B0, +3,6033 points vs marché, +0,5333 point vs Short constant. Les gains appariés vs E1 sont +8,09, -4,78 et -2,92 points ; l'amélioration repose donc sur une seule graine et ne suffit pas à établir une supériorité robuste. E5b présente 741 et 740 changements d'action pour les graines 42 et 44. Conserver E1 comme référence contrôlée, E5d comme candidate provisoire en rendement et E3c comme candidate à moindre dispersion entre graines. Cumul : 14 configurations, 42 entraînements complets et 3 360 000 interactions hors smoke tests.
+
+**Prochaine expérience proposée E6 — fonction de récompense :** à partir d'E1, modifier seulement la récompense d'entraînement : rendement logarithmique net du portefeuille moins lambda fois la variation absolue de la position cible entre deux actions successives (position initiale nulle à chaque épisode). Tester lambda 0,0001, 0,0005, 0,001 et 0,005 contre 0 ; conserver les frais simulés, l'évaluation non pénalisée et les autres paramètres E1. Cette pénalité supplémentaire est un choix d'objectif, pas une mesure exacte des volumes échangés ni des frais. E7 pourra combiner les variantes retenues. Avant de figer le modèle, prévoir une validation chronologique sur plusieurs fenêtres internes avec réentraînement strictement antérieur à chacune ; le test officiel reste réservé à l'évaluation finale.
 
 ## 7. Évaluation finale et reproductibilité
 
