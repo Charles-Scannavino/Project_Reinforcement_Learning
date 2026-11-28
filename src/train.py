@@ -63,6 +63,11 @@ def main():
         default="base",
     )
     parser.add_argument("--lr", type=float, default=CONFIG["lr"])
+    parser.add_argument(
+        "--hidden-size",
+        type=int,
+        default=CONFIG["hidden_size"],
+    )
     parser.add_argument("--steps", type=int, default=80000)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
@@ -77,7 +82,14 @@ def main():
     if not np.isfinite(args.lr) or args.lr <= 0:
         raise ValueError("Invalid learning rate")
 
-    agent_config = {**CONFIG, "lr": args.lr}
+    if args.hidden_size <= 0:
+        raise ValueError("Invalid hidden size")
+
+    agent_config = {
+        **CONFIG,
+        "lr": args.lr,
+        "hidden_size": args.hidden_size,
+    }
 
     if args.steps <= LEARNING_STARTS:
         raise ValueError("Training budget is too small")
