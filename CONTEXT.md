@@ -1,6 +1,6 @@
 # Contexte du projet de Deep Reinforcement Learning
 
-**Albert School · MSA-DAT07-07 · 28 novembre 2026 · Version 2.7**  
+**Albert School · MSA-DAT07-07 · 28 novembre 2026 · Version 2.8 — travaux complémentaires**  
 **Sujet de l’enseignant** — *Deep Reinforcement Learning in Trading Environment*  
 **Binôme** — Le binôme de Charles Scannavino est constitué. Le nom du second membre reste à renseigner pour la remise.  
 **Repères** — [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning) · [Suivi des travaux](./AVANCEMENT.md)
@@ -311,3 +311,31 @@ Le notebook utilise **Python 3.12**. Il fixe `gym-trading-env==0.3.5`, `gymnasiu
 Pour reprendre une expérience, conserver les dates des découpages, les paramètres, les graines, les poids du modèle évalué et la commande utilisée. Comme dans les modèles de suivi, les futurs scripts longs peuvent afficher les phases de téléchargement, d’entraînement et d’évaluation avec `print(..., flush=True)`. Le journal d’expérience et l’état des livrables se trouvent dans [AVANCEMENT.md](./AVANCEMENT.md).
 
 **Références techniques du notebook** — [Gym Trading Env](https://gym-trading-env.readthedocs.io/en/latest/) · [Bougies de l’API Binance](https://developers.binance.com/docs/binance-spot-api-docs/rest-api/market-data-endpoints#klinecandlestick-data)
+
+## Phase 6E — Diagnostic approfondi du modèle figé (28 novembre 2026)
+
+**Statut : V4 validée localement, diagnostic officiel à réaliser.** Branche `phase-6e-deep-analysis` issue du commit officiel `10ce550`. Le modèle E5d, sa configuration, les poids et le CSV officiel restent inchangés. Les scripts `src/analyze_final.py`, `src/plot_experiments.py` et `tests/test_analysis.py` sont publiés au jalon `6ee3ac6` ; formatage local réussi, Ruff conforme, 58 tests réussis en 2,26 s (52 historiques + 6 nouveaux). Aucun nouvel entraînement ; cumul inchangé de 103 entraînements et 8 240 000 interactions hors smoke tests.
+
+La reproduction V4 correspond au CSV du contrôle technique initial, avec dix épisodes complets de 743 décisions, soit 7 430 décisions et 7 440 observations de trajectoire attendues (reset inclus). Les contrôles du script confirment les poids et le CSV source inchangés. Cinq CSV et 14 PNG ont été générés localement : dix graphiques expérimentaux et quatre graphiques V4. Publication et vérification des fichiers complets encore à effectuer.
+
+| Indicateur (moyenne des 10 épisodes) | DDQN final | Marché |
+|---|---:|---:|
+| Rendement cumulé non arrondi par épisode, moyenne (%) | -14,0527 | -1,5434 |
+| Maximum Drawdown (%) | 14,6178 | 6,4517 |
+| Volatilité horaire (%) | 0,36106 | 0,27111 |
+| Sharpe horaire (rf=0) | -0,05464 | -0,00637 |
+| Sortino horaire (rf=0) | -0,07120 | -0,00892 |
+
+Moyennes calculées à partir des valeurs affichées dans le journal local ; précision limitée par l'affichage, à vérifier sur les CSV publiés. Les rendements du CSV enseignant sont arrondis à deux décimales de pourcentage par épisode. V4 est incluse dans le réentraînement final ; diagnostic rétrospectif in-sample, pas une validation indépendante. Dix épisodes sur les mêmes prix, pas dix marchés indépendants.
+
+| Position cible | Décisions | Fréquence (%) |
+|---|---:|---:|
+| Short -100 % | 4 449 | 59,8789 |
+| Cash | 0 | 0 |
+| Long +50 % | 0 | 0 |
+| Long +100 % | 1 800 | 24,2261 |
+| Long +200 % | 1 181 | 15,8950 |
+
+L'agent change de position 5 661 fois sur 7 430 décisions (76,1911 %, 566,1 par épisode, transition initiale comprise). Position cible moyenne -3,8627 %, exposition réelle nette moyenne au début de l'heure -4,0085 %, exposition réelle absolue moyenne 115,8421 %. Somme moyenne des variations absolues de position cible : 1 335,5 (unités de ratio de position). Ce proxy n'est ni le turnover monétaire ni un montant de frais. Drawdown environ 2,27 fois celui du marché et volatilité environ 33 % supérieure. L'agent n'utilise jamais Cash ni Long +50 % sur V4 ; l'exposition nette proche de zéro masque de fortes expositions opposées. Les coûts et mauvais choix directionnels sont des hypothèses à investiguer, pas des causes démontrées. Les fréquences des dix épisodes ne constituent pas des observations indépendantes.
+
+**Prochaine étape :** publier le code formaté, les cinq CSV et les 14 graphiques après contrôle local ; reproduire uniquement le modèle figé sur la période officielle pour expliquer ses décisions, avec sorties séparées et vérification de concordance avec le CSV officiel. Aucun nouvel apprentissage ni choix d'hyperparamètres sur le test. Mesures exactes des frais/intérêts et du turnover monétaire, reproduction sur installation neuve, puis E8 à E13 et autres algorithmes du cours restent à réaliser. Programme détaillé : [Analyse complémentaire plan](Analyse%20compl%C3%A9mentaire%20plan.md). Les nouvelles expériences post-test sont exploratoires ; elles ne remplacent pas le résultat de remise. La soutenance et la remise restent à préparer.

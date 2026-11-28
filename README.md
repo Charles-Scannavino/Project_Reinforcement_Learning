@@ -2,10 +2,11 @@
 
 Projet académique en binôme — Albert School · MSA-DAT07-07.
 
-**État au 28 novembre 2026 — version 2.7 :** phases 1 à 6 exécutées ; 103 entraînements, 8 240 000 interactions hors smoke tests, 52/52 tests locaux. E5d final : +8,927 % sur le test officiel, marché +21,12 %, excès -12,193 points. Modèle, évaluateur et [CSV officiel](eval/evaluation_results.csv) publiés et contrôlés ; soutenance et remise restantes.
+**État au 28 novembre 2026 — version 2.8 — travaux complémentaires :** phases 1 à 6 exécutées ; 103 entraînements, 8 240 000 interactions hors smoke tests, 58/58 tests locaux (dont 6 nouveaux en phase 6E). E5d final : +8,927 % sur le test officiel, marché +21,12 %, excès -12,193 points. Modèle, évaluateur et [CSV officiel](eval/evaluation_results.csv) publiés et contrôlés ; soutenance et remise restantes.
 
 - [Contexte, consignes et protocole](CONTEXT.md)
 - [Avancement et journal expérimental](AVANCEMENT.md)
+- [Analyse complémentaire plan](Analyse%20compl%C3%A9mentaire%20plan.md)
 
 ### Bilan consolidé des phases 1 à 5 — 28 novembre 2026
 
@@ -492,6 +493,34 @@ Statistiques recalculées indépendamment à partir des dix lignes du [CSV offic
 
 **Reproduction.** Avec les données préparées et les dépendances verrouillées, `uv run python -m pytest -q` et `uv run ruff check src tests` vérifient le code. `uv run python -m src.evaluate_final --official` permet de reproduire le protocole avec les poids publiés, dans un environnement de reproduction distinct où le CSV de destination n'existe pas. Ne pas supprimer ou écraser le livrable original. `uv run python -m src.train_final` reproduit la procédure d'entraînement dans un espace sans exécution existante, sans garantie d'identité binaire sur une autre plateforme. Le modèle officiel est celui dont l'empreinte figure ci-dessus.
 
+## Phase 6E — Diagnostic approfondi du modèle figé (28 novembre 2026)
+
+**Statut : V4 validée localement, diagnostic officiel à réaliser.** Branche `phase-6e-deep-analysis` issue du commit officiel `10ce550`. Le modèle E5d, sa configuration, les poids et le CSV officiel restent inchangés. Les scripts `src/analyze_final.py`, `src/plot_experiments.py` et `tests/test_analysis.py` sont publiés au jalon `6ee3ac6` ; formatage local réussi, Ruff conforme, 58 tests réussis en 2,26 s (52 historiques + 6 nouveaux). Aucun nouvel entraînement ; cumul inchangé de 103 entraînements et 8 240 000 interactions hors smoke tests.
+
+La reproduction V4 correspond au CSV du contrôle technique initial, avec dix épisodes complets de 743 décisions, soit 7 430 décisions et 7 440 observations de trajectoire attendues (reset inclus). Les contrôles du script confirment les poids et le CSV source inchangés. Cinq CSV et 14 PNG ont été générés localement : dix graphiques expérimentaux et quatre graphiques V4. Publication et vérification des fichiers complets encore à effectuer.
+
+| Indicateur (moyenne des 10 épisodes) | DDQN final | Marché |
+|---|---:|---:|
+| Rendement cumulé non arrondi par épisode, moyenne (%) | -14,0527 | -1,5434 |
+| Maximum Drawdown (%) | 14,6178 | 6,4517 |
+| Volatilité horaire (%) | 0,36106 | 0,27111 |
+| Sharpe horaire (rf=0) | -0,05464 | -0,00637 |
+| Sortino horaire (rf=0) | -0,07120 | -0,00892 |
+
+Moyennes calculées à partir des valeurs affichées dans le journal local ; précision limitée par l'affichage, à vérifier sur les CSV publiés. Les rendements du CSV enseignant sont arrondis à deux décimales de pourcentage par épisode. V4 est incluse dans le réentraînement final ; diagnostic rétrospectif in-sample, pas une validation indépendante. Dix épisodes sur les mêmes prix, pas dix marchés indépendants.
+
+| Position cible | Décisions | Fréquence (%) |
+|---|---:|---:|
+| Short -100 % | 4 449 | 59,8789 |
+| Cash | 0 | 0 |
+| Long +50 % | 0 | 0 |
+| Long +100 % | 1 800 | 24,2261 |
+| Long +200 % | 1 181 | 15,8950 |
+
+L'agent change de position 5 661 fois sur 7 430 décisions (76,1911 %, 566,1 par épisode, transition initiale comprise). Position cible moyenne -3,8627 %, exposition réelle nette moyenne au début de l'heure -4,0085 %, exposition réelle absolue moyenne 115,8421 %. Somme moyenne des variations absolues de position cible : 1 335,5 (unités de ratio de position). Ce proxy n'est ni le turnover monétaire ni un montant de frais. Drawdown environ 2,27 fois celui du marché et volatilité environ 33 % supérieure. L'agent n'utilise jamais Cash ni Long +50 % sur V4 ; l'exposition nette proche de zéro masque de fortes expositions opposées. Les coûts et mauvais choix directionnels sont des hypothèses à investiguer, pas des causes démontrées. Les fréquences des dix épisodes ne constituent pas des observations indépendantes.
+
+**Prochaine étape :** publier le code formaté, les cinq CSV et les 14 graphiques après contrôle local ; reproduire uniquement le modèle figé sur la période officielle pour expliquer ses décisions, avec sorties séparées et vérification de concordance avec le CSV officiel. Aucun nouvel apprentissage ni choix d'hyperparamètres sur le test. Mesures exactes des frais/intérêts et du turnover monétaire, reproduction sur installation neuve, puis E8 à E13 et autres algorithmes du cours restent à réaliser. Programme détaillé : [Analyse complémentaire plan](Analyse%20compl%C3%A9mentaire%20plan.md). Les nouvelles expériences post-test sont exploratoires ; elles ne remplacent pas le résultat de remise. La soutenance et la remise restent à préparer.
+
 ## 8. Phase 7 — Soutenance et remise (prévue)
 
 Présenter la problématique, les données, le choix de DQN, les premiers résultats, les hypothèses d'optimisation, les comparaisons et les limites. Préparer une version reproductible du code et le CSV final, puis respecter la limite de dix minutes.
@@ -508,6 +537,8 @@ Présenter la problématique, les données, le choix de DQN, les premiers résul
 ├── pyproject.toml
 ├── uv.lock
 ├── src/
+│   ├── analyze_final.py
+│   ├── plot_experiments.py
 │   ├── evaluate_final.py
 │   ├── teacher_evaluator.py
 │   ├── train_final.py
@@ -596,7 +627,8 @@ Présenter la problématique, les données, le choix de DQN, les premiers résul
     ├── test_trading_env.py
     ├── test_windows.py
     ├── test_final.py
-    └── test_final_evaluation.py
+    ├── test_final_evaluation.py
+    └── test_analysis.py
 ```
 
 Les dossiers de données et de modèles sont générés localement. Les notebooks de référence de l'enseignant ne sont pas inclus. Ne versionner ni les environnements virtuels ni les secrets.
@@ -611,7 +643,9 @@ Les dossiers de données et de modèles sont générés localement. Les notebook
 | 4. Entraînement | Terminée, résultats B0 publiés et vérifiés |
 | 5. Optimisation | E1 à E7 et robustesse publiées |
 | 6. Évaluation officielle | Réalisée et publiée (`eb7836f`) |
+| 6E. Analyse approfondie | V4 validée localement ; publication et diagnostic officiel à effectuer |
 | 7. Soutenance et remise | À faire |
+| 8–9. Extensions exploratoires | Plan E8–E13 et autres modèles documenté ; non implémentés |
 
 Actualiser ce README avec les commandes vérifiées, les configurations effectives et les résultats au fur et à mesure. Consigner les preuves et décisions dans [AVANCEMENT.md](AVANCEMENT.md).
 

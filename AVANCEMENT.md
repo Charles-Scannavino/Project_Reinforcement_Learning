@@ -1,6 +1,6 @@
 # Avancement du projet de Deep Reinforcement Learning
 
-**28 novembre 2026 · Version 2.7 · Évaluation officielle publiée**  
+**28 novembre 2026 · Version 2.8 · Évaluation officielle publiée, diagnostic V4 validé localement**  
 **Équipe** — Binôme constitué. Charles Scannavino a ajouté son binôme au dépôt privé. Le nom du second membre reste à renseigner pour la remise.  
 **Échéance** — Code et `evaluation_results.csv` à remettre avant le passage du binôme, à la dernière séance. Date et heure à confirmer.  
 **Repères** — [Consignes et protocole](./CONTEXT.md) · [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning)
@@ -26,7 +26,11 @@
 - [x] Figer E5d et la graine 42, réentraîner, vérifier les poids, publier le modèle et l'évaluateur.
 - [x] Évaluation officielle : dix épisodes complets ; 52 tests et Ruff conformes.
 - [x] Publier le CSV officiel et vérifier son contenu (`eb7836f`).
-- [ ] Intégrer la phase 6 dans main, préparer la soutenance et réaliser la remise.
+- [x] Intégrer les phases 1–6D dans main (PR #4, `10ce550`).
+- [x] Phase 6E : scripts et tests créés, 58 tests locaux réussis, reproduction V4 et 14 graphiques générés.
+- [ ] Publier les résultats V4 et réaliser le diagnostic officiel du modèle figé.
+- [ ] Mesurer frais et turnover monétaire, vérifier reproductibilité, réaliser extensions exploratoires E8–E13 et autres modèles.
+- [ ] Préparer la soutenance et réaliser la remise.
 
 - [x] E1 Double DQN : 16/16 tests, Ruff conforme, smoke test et trois entraînements terminés ; commit `1c2e7ce` et résultats vérifiés.
 
@@ -46,7 +50,7 @@
 - [x] Phase 5B : fenêtres configurables, 44 tests, contrôle V4, quatre smoke tests, 45 entraînements locaux.
 - [x] Contrôler et agréger les CSV originaux, publier code et résultats (`1a8b29c`).
 
-**Prochain jalon.** Intégrer la phase 6 dans main, préparer la soutenance et réaliser la remise.
+**Prochain jalon.** Publier le diagnostic V4, puis analyser les trajectoires officielles du modèle figé sans réentraînement.
 
 ### Bilan consolidé des phases 1 à 5 — 28 novembre 2026
 
@@ -357,6 +361,34 @@ Statistiques recalculées indépendamment à partir des dix lignes du [CSV offic
 
 **Reproduction.** Avec les données préparées et les dépendances verrouillées, `uv run python -m pytest -q` et `uv run ruff check src tests` vérifient le code. `uv run python -m src.evaluate_final --official` permet de reproduire le protocole avec les poids publiés, dans un environnement de reproduction distinct où le CSV de destination n'existe pas. Ne pas supprimer ou écraser le livrable original. `uv run python -m src.train_final` reproduit la procédure d'entraînement dans un espace sans exécution existante, sans garantie d'identité binaire sur une autre plateforme. Le modèle officiel est celui dont l'empreinte figure ci-dessus.
 
+## Phase 6E — Diagnostic approfondi du modèle figé (28 novembre 2026)
+
+**Statut : V4 validée localement, diagnostic officiel à réaliser.** Branche `phase-6e-deep-analysis` issue du commit officiel `10ce550`. Le modèle E5d, sa configuration, les poids et le CSV officiel restent inchangés. Les scripts `src/analyze_final.py`, `src/plot_experiments.py` et `tests/test_analysis.py` sont publiés au jalon `6ee3ac6` ; formatage local réussi, Ruff conforme, 58 tests réussis en 2,26 s (52 historiques + 6 nouveaux). Aucun nouvel entraînement ; cumul inchangé de 103 entraînements et 8 240 000 interactions hors smoke tests.
+
+La reproduction V4 correspond au CSV du contrôle technique initial, avec dix épisodes complets de 743 décisions, soit 7 430 décisions et 7 440 observations de trajectoire attendues (reset inclus). Les contrôles du script confirment les poids et le CSV source inchangés. Cinq CSV et 14 PNG ont été générés localement : dix graphiques expérimentaux et quatre graphiques V4. Publication et vérification des fichiers complets encore à effectuer.
+
+| Indicateur (moyenne des 10 épisodes) | DDQN final | Marché |
+|---|---:|---:|
+| Rendement cumulé non arrondi par épisode, moyenne (%) | -14,0527 | -1,5434 |
+| Maximum Drawdown (%) | 14,6178 | 6,4517 |
+| Volatilité horaire (%) | 0,36106 | 0,27111 |
+| Sharpe horaire (rf=0) | -0,05464 | -0,00637 |
+| Sortino horaire (rf=0) | -0,07120 | -0,00892 |
+
+Moyennes calculées à partir des valeurs affichées dans le journal local ; précision limitée par l'affichage, à vérifier sur les CSV publiés. Les rendements du CSV enseignant sont arrondis à deux décimales de pourcentage par épisode. V4 est incluse dans le réentraînement final ; diagnostic rétrospectif in-sample, pas une validation indépendante. Dix épisodes sur les mêmes prix, pas dix marchés indépendants.
+
+| Position cible | Décisions | Fréquence (%) |
+|---|---:|---:|
+| Short -100 % | 4 449 | 59,8789 |
+| Cash | 0 | 0 |
+| Long +50 % | 0 | 0 |
+| Long +100 % | 1 800 | 24,2261 |
+| Long +200 % | 1 181 | 15,8950 |
+
+L'agent change de position 5 661 fois sur 7 430 décisions (76,1911 %, 566,1 par épisode, transition initiale comprise). Position cible moyenne -3,8627 %, exposition réelle nette moyenne au début de l'heure -4,0085 %, exposition réelle absolue moyenne 115,8421 %. Somme moyenne des variations absolues de position cible : 1 335,5 (unités de ratio de position). Ce proxy n'est ni le turnover monétaire ni un montant de frais. Drawdown environ 2,27 fois celui du marché et volatilité environ 33 % supérieure. L'agent n'utilise jamais Cash ni Long +50 % sur V4 ; l'exposition nette proche de zéro masque de fortes expositions opposées. Les coûts et mauvais choix directionnels sont des hypothèses à investiguer, pas des causes démontrées. Les fréquences des dix épisodes ne constituent pas des observations indépendantes.
+
+**Prochaine étape :** publier le code formaté, les cinq CSV et les 14 graphiques après contrôle local ; reproduire uniquement le modèle figé sur la période officielle pour expliquer ses décisions, avec sorties séparées et vérification de concordance avec le CSV officiel. Aucun nouvel apprentissage ni choix d'hyperparamètres sur le test. Mesures exactes des frais/intérêts et du turnover monétaire, reproduction sur installation neuve, puis E8 à E13 et autres algorithmes du cours restent à réaliser. Programme détaillé : [Analyse complémentaire plan](Analyse%20compl%C3%A9mentaire%20plan.md). Les nouvelles expériences post-test sont exploratoires ; elles ne remplacent pas le résultat de remise. La soutenance et la remise restent à préparer.
+
 ## 5. Vérifications avant remise
 
 - [ ] Vérifier qu’aucun ajustement de paramètres, de normalisation ou de sélection de modèle n’utilise la fenêtre officielle.
@@ -393,3 +425,5 @@ Statistiques recalculées indépendamment à partir des dix lignes du [CSV offic
 | 28 novembre 2026 | Phase 6C : correction de deux RUF059 et du test interrompu, 52 tests réussis, AST conforme, publication `61e0657`. | Évaluateur publié avant le test officiel. |
 | 28 novembre 2026 | Phase 6D : +8,927 % contre +21,12 %, excès -12,193 pts, 10 épisodes complets, poids inchangés. | CSV local à publier puis remise ; aucun ajustement post-test. |
 | 28 novembre 2026 | CSV officiel publié (`eb7836f`), contenu distant et statistiques vérifiés ; 52 tests en 2,17 s, Ruff conforme. | Phase expérimentale terminée ; intégration et soutenance restantes. |
+| 28 novembre 2026 | PR #4 fusionnée (`10ce550`), phases 1–6D intégrées. | Livrable officiel et modèle figés. |
+| 28 novembre 2026 | Phase 6E : Ruff conforme, 58 tests en 2,26 s, reproduction V4 réussie, 5 CSV et 14 PNG locaux. | 76,19 % de changements de position ; risque supérieur au marché ; publication et diagnostic officiel à effectuer. |

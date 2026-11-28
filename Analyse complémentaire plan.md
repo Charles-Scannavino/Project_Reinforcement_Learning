@@ -1,4 +1,4 @@
-# Analyse approfondie — programme complémentaire
+# Analyse complémentaire plan
 
 ## Statut et séparation scientifique
 
@@ -6,7 +6,7 @@ Le modèle officiel DDQN E5d, graine 42, est figé au commit scientifique `10ce5
 
 ## 6E — Diagnostic du modèle figé
 
-Première implémentation : `src/analyze_final.py`, `src/plot_experiments.py`, `tests/test_analysis.py`. Les scripts sont à exécuter et vérifier localement ; aucune nouvelle statistique de trajectoire n'est encore mesurée. Tester d'abord V4 (désormais dans le réentraînement final) ; ensuite reproduire uniquement le modèle officiel figé pour comprendre ses décisions, jamais pour sélectionner des modèles. Vérifier la concordance des six colonnes avec les fichiers publiés, 743 transitions par épisode, les poids et les données originales inchangés. Les dix épisodes rejouent les mêmes prix.
+Première implémentation : `src/analyze_final.py`, `src/plot_experiments.py`, `tests/test_analysis.py`. Les scripts ont été validés localement sur V4 : 58 tests, Ruff conforme, 5 CSV et 14 PNG générés. Les résultats détaillés sont ci-dessous. Tester d'abord V4 (désormais dans le réentraînement final) ; ensuite reproduire uniquement le modèle officiel figé pour comprendre ses décisions, jamais pour sélectionner des modèles. Vérifier la concordance des six colonnes avec les fichiers publiés, 743 transitions par épisode, les poids et les données originales inchangés. Les dix épisodes rejouent les mêmes prix.
 
 ```bash
 uv run ruff format src/analyze_final.py src/plot_experiments.py tests/test_analysis.py
@@ -48,3 +48,31 @@ Réaliser une famille à la fois avec tests, smoke, comparaison et documentation
 Conserver les résultats officiels et historiques. Les nouveaux entraînements n'accèdent jamais à `evaluation.pkl`. Utiliser V1–V4 uniquement pour comparaisons rétrospectives ; ce ne sont pas des tests indépendants. Enregistrer graines 42/43/44, budgets d'interactions et nombre de mises à jour, hyperparamètres, coûts identiques, rendements, dispersion, horizons, risques et changements de position. Contrôles par famille, puis robustesse sur fenêtres communes. Définir avant exécution les critères de comparaison et les cas d'arrêt anticipé ; ne pas écarter les résultats négatifs. Les budgets doivent tenir compte des différences on-policy/off-policy et de la collecte offline. Une nouvelle évaluation indépendante après toute sélection additionnelle requiert une période appropriée et l'accord de l'enseignant pour une éventuelle modification de la remise.
 
 Les phases 8 et 9 ne sont pas encore implémentées. Le plan et les paramètres sont des propositions de recherche, non des résultats expérimentaux.
+
+## Phase 6E — Diagnostic approfondi du modèle figé (28 novembre 2026)
+
+**Statut : V4 validée localement, diagnostic officiel à réaliser.** Branche `phase-6e-deep-analysis` issue du commit officiel `10ce550`. Le modèle E5d, sa configuration, les poids et le CSV officiel restent inchangés. Les scripts `src/analyze_final.py`, `src/plot_experiments.py` et `tests/test_analysis.py` sont publiés au jalon `6ee3ac6` ; formatage local réussi, Ruff conforme, 58 tests réussis en 2,26 s (52 historiques + 6 nouveaux). Aucun nouvel entraînement ; cumul inchangé de 103 entraînements et 8 240 000 interactions hors smoke tests.
+
+La reproduction V4 correspond au CSV du contrôle technique initial, avec dix épisodes complets de 743 décisions, soit 7 430 décisions et 7 440 observations de trajectoire attendues (reset inclus). Les contrôles du script confirment les poids et le CSV source inchangés. Cinq CSV et 14 PNG ont été générés localement : dix graphiques expérimentaux et quatre graphiques V4. Publication et vérification des fichiers complets encore à effectuer.
+
+| Indicateur (moyenne des 10 épisodes) | DDQN final | Marché |
+|---|---:|---:|
+| Rendement cumulé non arrondi par épisode, moyenne (%) | -14,0527 | -1,5434 |
+| Maximum Drawdown (%) | 14,6178 | 6,4517 |
+| Volatilité horaire (%) | 0,36106 | 0,27111 |
+| Sharpe horaire (rf=0) | -0,05464 | -0,00637 |
+| Sortino horaire (rf=0) | -0,07120 | -0,00892 |
+
+Moyennes calculées à partir des valeurs affichées dans le journal local ; précision limitée par l'affichage, à vérifier sur les CSV publiés. Les rendements du CSV enseignant sont arrondis à deux décimales de pourcentage par épisode. V4 est incluse dans le réentraînement final ; diagnostic rétrospectif in-sample, pas une validation indépendante. Dix épisodes sur les mêmes prix, pas dix marchés indépendants.
+
+| Position cible | Décisions | Fréquence (%) |
+|---|---:|---:|
+| Short -100 % | 4 449 | 59,8789 |
+| Cash | 0 | 0 |
+| Long +50 % | 0 | 0 |
+| Long +100 % | 1 800 | 24,2261 |
+| Long +200 % | 1 181 | 15,8950 |
+
+L'agent change de position 5 661 fois sur 7 430 décisions (76,1911 %, 566,1 par épisode, transition initiale comprise). Position cible moyenne -3,8627 %, exposition réelle nette moyenne au début de l'heure -4,0085 %, exposition réelle absolue moyenne 115,8421 %. Somme moyenne des variations absolues de position cible : 1 335,5 (unités de ratio de position). Ce proxy n'est ni le turnover monétaire ni un montant de frais. Drawdown environ 2,27 fois celui du marché et volatilité environ 33 % supérieure. L'agent n'utilise jamais Cash ni Long +50 % sur V4 ; l'exposition nette proche de zéro masque de fortes expositions opposées. Les coûts et mauvais choix directionnels sont des hypothèses à investiguer, pas des causes démontrées. Les fréquences des dix épisodes ne constituent pas des observations indépendantes.
+
+**Prochaine étape :** publier le code formaté, les cinq CSV et les 14 graphiques après contrôle local ; reproduire uniquement le modèle figé sur la période officielle pour expliquer ses décisions, avec sorties séparées et vérification de concordance avec le CSV officiel. Aucun nouvel apprentissage ni choix d'hyperparamètres sur le test. Mesures exactes des frais/intérêts et du turnover monétaire, reproduction sur installation neuve, puis E8 à E13 et autres algorithmes du cours restent à réaliser. Les nouvelles expériences post-test sont exploratoires ; elles ne remplacent pas le résultat de remise. La soutenance et la remise restent à préparer.
