@@ -1,0 +1,2 @@
+episode,global_step,episode_steps,total_reward,mean_loss,epsilon,updates,completed,terminated,truncated
+1,1200,1200,-0.17851407179868234,0.004079826017522125,0.9905,51,False,False,False

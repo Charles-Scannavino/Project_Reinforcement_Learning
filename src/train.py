@@ -37,16 +37,20 @@ EPSILON_DECAY_STEPS = 40000
 EPSILON_MIN = 0.05
 
 
-def epsilon_at(step):
+def epsilon_at(
+    step,
+    decay_steps=EPSILON_DECAY_STEPS,
+    epsilon_min=EPSILON_MIN,
+):
     if step <= LEARNING_STARTS:
         return 1.0
 
     progress = min(
-        (step - LEARNING_STARTS) / EPSILON_DECAY_STEPS,
+        (step - LEARNING_STARTS) / decay_steps,
         1.0,
     )
 
-    return 1.0 - (1.0 - EPSILON_MIN) * progress
+    return 1.0 - (1.0 - epsilon_min) * progress
 
 
 def main():
@@ -68,6 +72,16 @@ def main():
         type=int,
         default=CONFIG["hidden_size"],
     )
+    parser.add_argument(
+        "--epsilon-decay-steps",
+        type=int,
+        default=EPSILON_DECAY_STEPS,
+    )
+    parser.add_argument(
+        "--epsilon-min",
+        type=float,
+        default=EPSILON_MIN,
+    )
     parser.add_argument("--steps", type=int, default=80000)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
@@ -78,6 +92,12 @@ def main():
     parser.add_argument("--run-id", required=True)
 
     args = parser.parse_args()
+
+    if args.epsilon_decay_steps <= 0:
+        raise ValueError("Invalid epsilon decay steps")
+
+    if not np.isfinite(args.epsilon_min) or not (0 <= args.epsilon_min <= 1):
+        raise ValueError("Invalid minimum epsilon")
 
     if not np.isfinite(args.lr) or args.lr <= 0:
         raise ValueError("Invalid learning rate")
@@ -124,8 +144,8 @@ def main():
         "device": args.device,
         "learning_starts": LEARNING_STARTS,
         "train_freq": TRAIN_FREQ,
-        "epsilon_decay_steps": EPSILON_DECAY_STEPS,
-        "epsilon_min": EPSILON_MIN,
+        "epsilon_decay_steps": args.epsilon_decay_steps,
+        "epsilon_min": args.epsilon_min,
         "train_start": "2025-08-17",
         "train_end_exclusive": "2026-07-17",
         "validation_start": "2026-07-17",
@@ -168,7 +188,11 @@ def main():
         env.action_space.seed(args.seed)
 
         for step in range(1, args.steps + 1):
-            epsilon = epsilon_at(step)
+            epsilon = epsilon_at(
+                step,
+                decay_steps=args.epsilon_decay_steps,
+                epsilon_min=args.epsilon_min,
+            )
 
             action = agent.choose_action(state, epsilon)
 
