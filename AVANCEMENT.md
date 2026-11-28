@@ -1,6 +1,6 @@
 # Avancement du projet de Deep Reinforcement Learning
 
-**28 novembre 2026 · Version 2.3 · E6 réalisée et publiée**  
+**28 novembre 2026 · Version 2.4 · E7 réalisée et publiée**  
 **Équipe** — Binôme constitué. Charles Scannavino a ajouté son binôme au dépôt privé. Le nom du second membre reste à renseigner pour la remise.  
 **Échéance** — Code et `evaluation_results.csv` à remettre avant le passage du binôme, à la dernière séance. Date et heure à confirmer.  
 **Repères** — [Consignes et protocole](./CONTEXT.md) · [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning)
@@ -37,7 +37,9 @@
 
 - [x] E6 : 5 smoke tests, contrôle sans pénalité réussi, 12 entraînements complets, 37 tests réussis, Ruff conforme ; résultats publiés (`17ef004`, `0b899d9`).
 
-**Prochain jalon.** E7 : combiner LR 0,0005 et epsilon minimal 0,10 sans pénalité supplémentaire.
+- [x] E7 : 1 smoke test, 3 entraînements complets, 37 tests réussis, Ruff conforme ; résultats publiés (`5a1e969`).
+
+**Prochain jalon.** Implémenter la validation chronologique de robustesse (phase 5B).
 
 ## 2. Conformité et preuves attendues
 
@@ -45,13 +47,13 @@
 |---|---|---|
 | Travail en binôme, une remise commune | Binôme constitué. Remise à préparer. | Deux noms et une version de remise identifiée |
 | Un ou deux algorithmes de DRL du cours, implémentés et justifiés | DQN et Double DQN implémentés, entraînés et testés | Notebook ou scripts, choix expliqué et agent initial entraîné |
-| Analyser la première version, optimiser sur preuves, comparer les essais | Diagnostic B0 et expériences E1 à E6 réalisés ; E7 à tester | Configuration initiale, observation, hypothèse, résultats comparables et interprétation des échecs comme des réussites |
+| Analyser la première version, optimiser sur preuves, comparer les essais | Diagnostic B0 et expériences E1 à E7 réalisés ; robustesse temporelle à étudier | Configuration initiale, observation, hypothèse, résultats comparables et interprétation des échecs comme des réussites |
 | Entraînement strictement antérieur au test fixe BTC/USDT horaire | Séparation des données vérifiée ; respect à contrôler dans le futur entraînement | Bornes UTC, journal de `validate_hourly`, 744 bougies attendues sur `[2026-08-17, 2026-09-17[`, absence de recouvrement |
 | Exporter `evaluation_results.csv` pour l’agent final avec la fonction fournie | À faire | CSV final, six colonnes attendues et lien vers les poids ou la configuration évaluée |
 | Remettre le code et le CSV avant le passage | À faire | Version transmise et preuve de dépôt une fois disponibles |
 | Présenter au plus 10 minutes puis répondre aux questions | À faire | Support du binôme, comparaison baseline/final et répétition chronométrée |
 
-Une case cochée signale une réalisation vérifiée. Pour les expériences, ajouter une commande, un chemin de résultat ou un identifiant de commit ainsi que la date. Les observations de trading des essais B0 à E6 figurent dans le journal expérimental.
+Une case cochée signale une réalisation vérifiée. Pour les expériences, ajouter une commande, un chemin de résultat ou un identifiant de commit ainsi que la date. Les observations de trading des essais B0 à E7 figurent dans le journal expérimental.
 
 ## 3. Jalons de travail
 
@@ -79,7 +81,8 @@ La validation interne préparée va du 17 juillet 2026 inclus au 17 août 2026 e
 | E4 · Architecture | Largeurs 32, 64 et 256 contre 128, LR E1 | 42, 43, 44 ; 80 000 pas chacun | E4b -2,0667 % / -1,54 % | E4b -0,4133 pt vs B0 | Terminée ; conserver largeur 128. |
 | E5 · Exploration | Durée de décroissance 20 000/60 000 ou epsilon minimal 0,01/0,10 | 42, 43, 44 ; 80 000 pas chacun | E5d +2,0633 % / -1,54 % | E5d +3,7167 pts vs B0 (+0,1300 pt vs E1) | Terminée ; E5d meilleure moyenne provisoire. |
 | E6 · Récompense | Pénalité de variation des positions cibles : lambda 0,0001/0,0005/0,001/0,005 vs 0 | 42, 43, 44 ; 80 000 pas chacun | E6d -0,3100 % / -1,54 % | E6d +1,3433 pts vs B0 (-2,2433 pts vs E1) | Terminée ; lambda nul retenu. |
-| E7 · Combinaison | LR 0,0005 et epsilon minimal 0,10 | 42, 43, 44 ; 80 000 pas prévus chacun | À mesurer | À calculer | Proposée |
+| E7 · Combinaison | LR 0,0005 et epsilon minimal 0,10 | 42, 43, 44 ; 80 000 pas chacun | -0,5267 % / -1,54 % | +1,1267 pt vs B0 (-2,4600 pts vs E1) | Terminée ; combinaison non retenue comme meilleure. |
+| Robustesse · Phase 5B | 3 fenêtres internes supplémentaires, 5 configurations, 3 graines | 45 entraînements prévus | À mesurer | À calculer | Proposée |
 
 Dans chaque entrée, ajouter le fichier de configuration, les dates exactes, la courbe ou le CSV et la décision de retenir ou d’écarter la variante. Les dix épisodes de l’évaluateur utilisent le même mois de marché.
 
@@ -189,7 +192,20 @@ Cinq smoke tests (dont un contrôle à lambda nul) et douze entraînements compl
 
 E6 réduit les changements d'action moyens pour chaque variante mais aucune ne dépasse E1 en rendement moyen. E6d (deux graines en Cash constant, une presque toujours Long) illustre une pénalisation excessive : la dispersion entre graines diminue, sans démontrer une amélioration du risque ou du rendement économique. Les pénalités cumulées d'E6d atteignent 156,0275 à 171,3375 sur 80 000 interactions, contre 5,2824 à 5,4328 pour E6a ; ces sommes ne sont pas des pertes financières. Conserver lambda = 0. E5d reste meilleure moyenne provisoire (+2,0633 %), E1 référence contrôlée, E3c candidate à moindre dispersion. Cumul : 18 configurations, 54 entraînements complets, 4 320 000 interactions hors smoke tests.
 
-**Prochaine expérience proposée E7 — combinaison :** tester Double DQN base, largeur 128, LR 0,0005 (E3c), epsilon minimal 0,10 (E5d), décroissance 40 000, lambda 0, autres paramètres E1 inchangés. Comparer E7 aux trois références E1, E3c et E5d sur les graines 42, 43, 44, à budget égal de 80 000 interactions. Avant de figer le modèle, prévoir une validation chronologique sur plusieurs fenêtres internes avec réentraînement strictement antérieur à chacune ; le test officiel reste réservé à l'évaluation finale.
+### 4.8. E7 — Combinaison (réalisée)
+
+E7 combine le LR 0,0005 d'E3c et l'epsilon minimal 0,10 d'E5d, avec DDQN base, largeur 128, décroissance 40 000, lambda nul et autres paramètres E1 inchangés. Aucune modification du code n'a été nécessaire. Un smoke test et trois entraînements complets (80 000 interactions par graine) ont réussi. Dernier contrôle local : 37 tests réussis en 2,10 s, Ruff conforme. Le commit `5a1e969` publie 17 nouveaux fichiers. Les chemins, les trois configurations complètes, leurs dernières lignes d'entraînement (80 000 interactions, 19 751 mises à jour, epsilon final 0,10, pénalité nulle), les résultats DDQN et les CSV de classement, statistiques et interaction ont été contrôlés sur GitHub, sans réexécution indépendante.
+
+| Variante | LR | Epsilon min | Graine 42 | Graine 43 | Graine 44 | Moyenne | Écart-type (points) | Changements moyens |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| E1 | 0,0001 | 0,05 | -3,71 % | +1,53 % | +7,98 % | +1,9333 % | 5,8554 | 25 |
+| E3c | 0,0005 | 0,05 | -0,78 % | +2,07 % | +1,53 % | +0,9400 % | 1,5138 | 8 |
+| E5d | 0,0001 | 0,10 | +4,38 % | -3,25 % | +5,06 % | +2,0633 % | 4,6140 | 53,67 |
+| E7 | 0,0005 | 0,10 | 0 % | +1,53 % | -3,11 % | -0,5267 % | 2,3644 | 0,67 |
+
+E7 est inférieur de 2,4600 points à E1 et de 2,5900 points à E5d. Les trois politiques observées en validation sont constantes sur 743 transitions : Cash (42), Short (43), Long avec exposition 200 % (44). Le contraste d'interaction E7 − E3c − E5d + E1 vaut -7,31, +4,24 et -1,72 points par graine, soit -1,5967 point en moyenne. Il ne suggère pas de synergie moyenne sur cette fenêtre, sans permettre de conclusion statistique générale. E7 n'est pas retenue comme meilleure configuration. E5d conserve la meilleure moyenne provisoire ; E1 est la référence DDQN et E3c la candidate à moindre dispersion entre ces trois configurations. Cumul : 19 configurations, 57 entraînements complets, 4 560 000 interactions hors smoke tests.
+
+**Prochaine étape proposée — robustesse temporelle (phase 5B) :** comparer B0, E1, E3c, E5d et E7 aux quatre stratégies non apprenantes sur trois fenêtres supplémentaires : [17 avril, 17 mai), [17 mai, 17 juin), [17 juin, 17 juillet) 2026, avec entraînement croissant depuis le 17 août 2025 jusqu'au début exclusif de chaque validation. Repartir de zéro pour chaque configuration et graine (42, 43, 44), même budget de 80 000 interactions ; 45 nouveaux entraînements prévus. Ajouter les résultats de la fenêtre déjà étudiée [17 juillet, 17 août) 2026. Comparer rendements, excès de rendement, dispersion entre graines et fenêtres, fréquence des changements d'action et fréquence des validations positives. Ce protocole rétrospectif ne constitue pas un test indépendant de la sélection d'hyperparamètres, car les trois nouvelles fenêtres appartenaient aux données d'entraînement précédentes. Figer ensuite la configuration et le protocole de réentraînement avant d'accéder à la période officielle [17 août, 17 septembre) 2026.
 
 ## 5. Vérifications avant remise
 
@@ -219,3 +235,4 @@ E6 réduit les changements d'action moyens pour chaque variante mais aucune ne d
 | 28 novembre 2026 | E4 : 24 tests réussis, 9 entraînements et 3 smoke tests ; code et CSV publiés (`409e46e`). E1 reste meilleure moyenne ; E4b -2,0667 %. | Conserver largeur 128 ; tester E5 exploration. |
 | 28 novembre 2026 | E5 : 30 tests réussis, 12 entraînements et 4 smoke tests ; code et CSV publiés (`7a38f75`). E5d +2,0633 %, +0,13 point vs E1. | E6 récompense, paramètres E1. |
 | 28 novembre 2026 | E6 : contrôle sans pénalité réussi, 37 tests, 12 entraînements et 5 smoke tests ; code et CSV publiés (`17ef004`, `0b899d9`). E6d -0,3100 %. | Conserver lambda nul ; E7 combinaison. |
+| 28 novembre 2026 | E7 : 37 tests, 3 entraînements et 1 smoke test ; CSV publiés (`5a1e969`). Moyenne -0,5267 %, interaction -1,5967 pt. | E5d meilleure moyenne provisoire ; validation de robustesse. |
