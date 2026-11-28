@@ -2,10 +2,11 @@
 
 Projet académique en binôme — Albert School · MSA-DAT07-07.
 
-**État au 28 novembre 2026 — version 2.7 :** phases 1 à 6 exécutées ; 103 entraînements, 8 240 000 interactions hors smoke tests, 52/52 tests locaux. E5d final : +8,927 % sur le test officiel, marché +21,12 %, excès -12,193 points. Modèle, évaluateur et [CSV officiel](eval/evaluation_results.csv) publiés et contrôlés ; soutenance et remise restantes.
+**État au 28 novembre 2026 — version 2.8 — travaux complémentaires :** phases 1 à 6 exécutées ; 103 entraînements, 8 240 000 interactions hors smoke tests, 58/58 tests locaux (dont 6 nouveaux en phase 6E). E5d final : +8,927 % sur le test officiel, marché +21,12 %, excès -12,193 points. Modèle, évaluateur et [CSV officiel](eval/evaluation_results.csv) publiés et contrôlés ; diagnostics V4 et officiel publiés ; analyse des coûts, extensions exploratoires, soutenance et remise restantes.
 
 - [Contexte, consignes et protocole](CONTEXT.md)
 - [Avancement et journal expérimental](AVANCEMENT.md)
+- [Analyse complémentaire plan](Analyse%20compl%C3%A9mentaire%20plan.md)
 
 ### Bilan consolidé des phases 1 à 5 — 28 novembre 2026
 
@@ -492,6 +493,79 @@ Statistiques recalculées indépendamment à partir des dix lignes du [CSV offic
 
 **Reproduction.** Avec les données préparées et les dépendances verrouillées, `uv run python -m pytest -q` et `uv run ruff check src tests` vérifient le code. `uv run python -m src.evaluate_final --official` permet de reproduire le protocole avec les poids publiés, dans un environnement de reproduction distinct où le CSV de destination n'existe pas. Ne pas supprimer ou écraser le livrable original. `uv run python -m src.train_final` reproduit la procédure d'entraînement dans un espace sans exécution existante, sans garantie d'identité binaire sur une autre plateforme. Le modèle officiel est celui dont l'empreinte figure ci-dessus.
 
+## Phase 6E — Diagnostic approfondi du modèle figé (28 novembre 2026)
+
+**Statut : diagnostics V4 et officiel réalisés, publiés et contrôlés ; analyse des coûts à implémenter.** Branche `phase-6e-deep-analysis` issue du commit officiel `10ce550`. Le modèle E5d, sa configuration, les poids et le CSV officiel restent inchangés. Les scripts `src/analyze_final.py`, `src/plot_experiments.py` et `tests/test_analysis.py` sont publiés au jalon `6ee3ac6` ; formatage local réussi, Ruff conforme, 58 tests réussis en 2,27 s au dernier contrôle (52 historiques + 6 nouveaux). Aucun nouvel entraînement ; cumul inchangé de 103 entraînements et 8 240 000 interactions hors smoke tests.
+
+La reproduction V4 correspond au CSV du contrôle technique initial, avec dix épisodes complets de 743 décisions, soit 7 430 décisions et 7 440 observations de trajectoire vérifiées localement (reset inclus). Les contrôles du script confirment les poids et le CSV source inchangés. Cinq CSV et 14 PNG V4 sont publiés au commit `5edf754` : dix graphiques expérimentaux et quatre graphiques V4. Le diagnostic officiel est publié au commit `0b96f40`.
+
+| Indicateur (moyenne des 10 épisodes) | DDQN final | Marché |
+|---|---:|---:|
+| Rendement cumulé non arrondi par épisode, moyenne (%) | -14,0527 | -1,5434 |
+| Maximum Drawdown (%) | 14,6178 | 6,4517 |
+| Volatilité horaire (%) | 0,36105 | 0,27111 |
+| Sharpe horaire (rf=0) | -0,05464 | -0,00637 |
+| Sortino horaire (rf=0) | -0,07120 | -0,00892 |
+
+Moyennes recalculées depuis les CSV de synthèse publiés sur GitHub. Les rendements du CSV enseignant sont arrondis à deux décimales de pourcentage par épisode. V4 est incluse dans le réentraînement final ; diagnostic rétrospectif in-sample, pas une validation indépendante. Dix épisodes sur les mêmes prix, pas dix marchés indépendants.
+
+| Position cible | Décisions | Fréquence (%) |
+|---|---:|---:|
+| Short -100 % | 4 449 | 59,8789 |
+| Cash | 0 | 0 |
+| Long +50 % | 0 | 0 |
+| Long +100 % | 1 800 | 24,2261 |
+| Long +200 % | 1 181 | 15,8950 |
+
+L'agent change de position 5 661 fois sur 7 430 décisions (76,1911 %, 566,1 par épisode, transition initiale comprise). Position cible moyenne -3,8627 %, exposition réelle nette moyenne au début de l'heure -4,0085 %, exposition réelle absolue moyenne 115,8421 %. Somme moyenne des variations absolues de position cible : 1 335,5 (unités de ratio de position). Ce proxy n'est ni le turnover monétaire ni un montant de frais. Drawdown environ 2,27 fois celui du marché et volatilité environ 33 % supérieure. L'agent n'utilise jamais Cash ni Long +50 % sur V4 ; l'exposition nette proche de zéro masque de fortes expositions opposées. Les coûts et mauvais choix directionnels sont des hypothèses à investiguer, pas des causes démontrées. Les fréquences des dix épisodes ne constituent pas des observations indépendantes.
+
+### Diagnostic comparatif publié — V4 et période officielle
+
+Les scripts formatés et le diagnostic V4 sont publiés au commit `5edf754` ; le diagnostic officiel au commit `0b96f40`. Dernier contrôle local : Ruff conforme, 58 tests réussis en 2,27 s. 10 CSV et 18 PNG publiés (10 graphiques expérimentaux, 4 V4, 4 officiels), 14 860 décisions et 14 880 observations de trajectoire (resets inclus) sur 20 épisodes. Les deux évaluations d'origine ont été reproduites, les poids et le CSV officiel sont inchangés. Les statistiques des petits CSV de synthèse ont été recalculées indépendamment sur GitHub ; le CSV officiel reproduit est textuellement identique au CSV de remise. Les tailles et chemins des grands historiques et des figures sont contrôlés via Git ; les trajectoires intégrales et les images binaires n'ont pas été réexécutées ou inspectées indépendamment à distance.
+
+| Indicateur (moyenne par épisode) | DDQN V4 | Marché V4 | DDQN officiel | Marché officiel |
+|---|---:|---:|---:|---:|
+| Rendement CSV enseignant (%) | -14,053 | -1,54 | +8,927 | +21,12 |
+| Rendement non arrondi (%) | -14,052728 | -1,543374 | +8,929440 | +21,120454 |
+| Maximum Drawdown (%) | 14,617851 | 6,451723 | 14,694745 | 7,707820 |
+| Volatilité horaire (%) | 0,361048 | 0,271112 | 0,649798 | 0,448260 |
+| Sharpe horaire, rf=0 | -0,054641 | -0,006368 | 0,020895 | 0,059765 |
+| Sortino horaire, rf=0 | -0,071201 | -0,008916 | 0,038535 | 0,100990 |
+
+Les différences entre rendements arrondis et non arrondis proviennent de l'arrondi des métriques du notebook, pas d'une modification du modèle. Ratios horaires non annualisés. Les 10 épisodes d'une période rejouent les mêmes prix ; V4 est désormais in-sample. Sur les deux périodes, le DDQN présente davantage de drawdown et de volatilité que le marché, et de moins bons ratios ajustés du risque. Sur la période officielle, drawdown environ 1,91 fois supérieur, volatilité environ 45 % supérieure, sous-performance officielle -12,193 points malgré un rendement positif.
+
+| Position cible | V4 (nombre) | Officielle (nombre) | Officielle (%) |
+|---|---:|---:|---:|
+| Short -100 % | 4 449 | 4 950 | 66,621803 |
+| Cash | 0 | 0 | 0 |
+| Long +50 % | 0 | 0 | 0 |
+| Long +100 % | 1 800 | 1 640 | 22,072678 |
+| Long +200 % | 1 181 | 840 | 11,305518 |
+
+| Comportement | V4 | Officielle |
+|---|---:|---:|
+| Changements par épisode | 566,1 | 474,9 |
+| Fréquence des changements (%) | 76,191117 | 63,916555 |
+| Exposition cible nette moyenne (%) | -3,862719 | -21,938089 |
+| Exposition réelle nette moyenne (%) | -4,008483 | -21,900177 |
+| Exposition réelle absolue moyenne (%) | 115,842107 | 111,458439 |
+| Somme moyenne des variations absolues de position cible | 1 335,5 | 1 093,9 |
+
+Les variations de position cible ne mesurent pas le volume monétaire. L'agent n'utilise ni Cash ni Long +50 %, avec une préférence pour le Short même sur un marché globalement haussier. Cela motive l'analyse des coûts et du comportement directionnel sans en démontrer la causalité. Les comptes d'actions sont identiques entre les dix épisodes officiels ; l'identité des séquences complètes n'est pas déduite des seuls comptes.
+
+**Résultats et graphiques :** [diagnostic V4](results/analysis/V4/), [diagnostic officiel](results/analysis/official/), [graphiques expérimentaux](figures/experiments/), [graphiques V4](figures/V4/), [graphiques officiels](figures/official/). Le CSV officiel de remise, la configuration et les poids restent ceux de `10ce550`. Les travaux ultérieurs sont des diagnostics ou des expériences exploratoires post-test, non une nouvelle sélection officielle.
+
+### Phase 6E.5 — Inspection des coûts (préparation validée, instrumentation à faire)
+
+Le journal du 28 novembre confirme l'inspection du code installé de Gym Trading Env 0.3.5. Le portefeuille initial vaut 1 000 unités de devise. `TradingEnv._take_action` ne déclenche une transaction que si la position cible change. La transaction intervient au prix courant, puis l'environnement avance d'une heure, traite les éventuels ordres limites (non utilisés par notre agent), met à jour les intérêts et valorise le portefeuille. `Portfolio.valorisation(p)` vaut `(asset - interest_asset) * p + fiat - interest_fiat`. Les actifs et la monnaie peuvent être négatifs pour représenter les emprunts.
+
+- Frais : taux 0,0001 (0,01 %). `trade_to_position` règle éventuellement une fraction des intérêts avant de calculer la quantité échangée, applique une correction de quantité selon le sens du trade, puis prélève la commission en actif à l'achat ou en devise à la vente. La perte de valorisation juste avant/après la transaction au même prix permet de mesurer les frais ; le notionnel brut doit être calculé sur la quantité échangée avant commission, distincte des remboursements d'intérêts.
+- Intérêts : taux 0,000003 par heure (0,0003 %). `update_interest` affecte (et n'additionne pas) `max(0, -asset) * taux` et `max(0, -fiat) * taux` aux deux passifs d'intérêts. Attention : cette sémantique de la version installée n'est pas une accumulation conventionnelle de tous les intérêts horaires. Distinguer passifs renouvelés, remboursements effectivement réalisés, variation nette de passifs et valorisation au prix courant ; ne pas sommer naïvement les passifs comme des frais payés.
+- Prochaine implémentation : instrumenter les opérations réelles du portefeuille sans modifier ses règles. Pour chaque heure, mesurer la commission par différence de valorisation au prix de transaction, puis le P&L de détention avec les quantités nettes après transaction au changement de prix, enfin l'effet de la mise à jour des intérêts au nouveau prix. Réconcilier ces composantes avec la variation exacte de valorisation, avec tolérance numérique. Le turnover sera défini comme le notionnel brut échangé rapporté à la valorisation avant trade (somme par épisode), en distinguant remboursements et trades. Tester achat, vente, short, levier, absence de transaction, réduction de dette, mise à jour répétée et cas de frais nuls.
+- Prévoir `src/analyze_costs.py`, `tests/test_costs.py`, historiques de transactions, réconciliation et graphiques dans un dossier séparé. Vérifier d'abord V4 puis rejouer seulement le modèle officiel figé ; ne pas modifier le modèle, l'évaluateur ou le CSV de remise. Aucune mesure chiffrée des frais/turnover exacts n'est encore disponible. Ne pas attribuer la sous-performance aux seuls coûts avant réconciliation.
+
+**Reprise :** phase 6E.5 (instrumentation et tests des coûts), puis 6E.6 (reproductibilité), E8 PER, E9 gamma, E10 positions, E11 replay/cible, E12 features, E13 entraînement, puis autres algorithmes. Soutenance et remise à préparer. Aucun nouvel entraînement depuis le modèle final ; 103 entraînements, 8 240 000 interactions hors smoke tests.
+
 ## 8. Phase 7 — Soutenance et remise (prévue)
 
 Présenter la problématique, les données, le choix de DQN, les premiers résultats, les hypothèses d'optimisation, les comparaisons et les limites. Préparer une version reproductible du code et le CSV final, puis respecter la limite de dix minutes.
@@ -508,6 +582,8 @@ Présenter la problématique, les données, le choix de DQN, les premiers résul
 ├── pyproject.toml
 ├── uv.lock
 ├── src/
+│   ├── analyze_final.py
+│   ├── plot_experiments.py
 │   ├── evaluate_final.py
 │   ├── teacher_evaluator.py
 │   ├── train_final.py
@@ -596,7 +672,8 @@ Présenter la problématique, les données, le choix de DQN, les premiers résul
     ├── test_trading_env.py
     ├── test_windows.py
     ├── test_final.py
-    └── test_final_evaluation.py
+    ├── test_final_evaluation.py
+    └── test_analysis.py
 ```
 
 Les dossiers de données et de modèles sont générés localement. Les notebooks de référence de l'enseignant ne sont pas inclus. Ne versionner ni les environnements virtuels ni les secrets.
@@ -611,7 +688,9 @@ Les dossiers de données et de modèles sont générés localement. Les notebook
 | 4. Entraînement | Terminée, résultats B0 publiés et vérifiés |
 | 5. Optimisation | E1 à E7 et robustesse publiées |
 | 6. Évaluation officielle | Réalisée et publiée (`eb7836f`) |
+| 6E. Analyse approfondie | Diagnostics V4 et officiel publiés ; analyse des coûts à réaliser |
 | 7. Soutenance et remise | À faire |
+| 8–9. Extensions exploratoires | Plan E8–E13 et autres modèles documenté ; non implémentés |
 
 Actualiser ce README avec les commandes vérifiées, les configurations effectives et les résultats au fur et à mesure. Consigner les preuves et décisions dans [AVANCEMENT.md](AVANCEMENT.md).
 
