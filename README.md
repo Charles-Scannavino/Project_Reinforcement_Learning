@@ -2,7 +2,7 @@
 
 Projet académique en binôme — Albert School · MSA-DAT07-07.
 
-**État au 28 novembre 2026 — version 2.7 (suivi de publication) :** phases 1 à 6 exécutées ; 103 entraînements, 8 240 000 interactions hors smoke tests, 52/52 tests locaux. E5d final : +8,927 % sur le test officiel, marché +21,12 %, excès -12,193 points. Modèle et évaluateur publiés ; CSV officiel généré localement, publication et soutenance restantes.
+**État au 28 novembre 2026 — version 2.7 :** phases 1 à 6 exécutées ; 103 entraînements, 8 240 000 interactions hors smoke tests, 52/52 tests locaux. E5d final : +8,927 % sur le test officiel, marché +21,12 %, excès -12,193 points. Modèle, évaluateur et [CSV officiel](eval/evaluation_results.csv) publiés et contrôlés ; soutenance et remise restantes.
 
 - [Contexte, consignes et protocole](CONTEXT.md)
 - [Avancement et journal expérimental](AVANCEMENT.md)
@@ -454,7 +454,7 @@ Fichier de remise attendu : `eval/evaluation_results.csv`, avec l'en-tête exact
 episode,portfolio_return,market_return,excess_return,steps,total_reward
 ```
 
-Les rendements sont exprimés sous forme décimale et l'excess return est la différence entre le rendement du portefeuille et celui du marché. Le CSV final a été généré localement ; sa publication reste à vérifier.
+Les rendements sont exprimés sous forme décimale et l'excess return est la différence entre le rendement du portefeuille et celui du marché. Le [CSV final](eval/evaluation_results.csv) a été publié et son contenu vérifié.
 
 ### Phase 6 — Modèle figé et évaluation officielle (28 novembre 2026)
 
@@ -470,7 +470,7 @@ Le modèle final, sa [configuration](results/final/config.json), son [historique
 
 **Protocole officiel (6D).** Du 17 août au 17 septembre 2026 exclu, 744 observations horaires, positions [-1, 0, 0.5, 1, 2], frais de transaction 0,01 %, intérêt d'emprunt 0,0003 % par heure. Position initiale aléatoire comme dans le notebook, contrairement à Cash fixe pendant les expériences internes. Graine d'évaluation 42 fixée avant le test ; politique greedy, 10 épisodes sans plafond de pas, aucun apprentissage. `env.unwrapped` expose la méthode `get_metrics` attendue par le notebook. Pas de modification de la fonction de calcul des métriques. Le script vérifie la configuration, l'empreinte, les poids inchangés, les colonnes, les valeurs finies et l'excès de rendement, et refuse d'écraser un CSV existant.
 
-#### Résultats officiels obtenus localement
+#### Résultats officiels obtenus et publiés
 
 | Épisode | Portefeuille (%) | Marché (%) | Excès (points) | Transitions |
 |---:|---:|---:|---:|---:|
@@ -486,7 +486,7 @@ Le modèle final, sa [configuration](results/final/config.json), son [historique
 | 10 | +9,08 | +21,12 | -12,04 | 743 |
 | Moyenne | +8,927 | +21,120 | -12,193 | 743 |
 
-Statistiques recalculées à partir des dix lignes du CSV affichées dans le journal local : médiane +9,085 %, écart-type échantillonnal 0,5155 point, min +7,46 %, max +9,10 %, 10/10 positifs, 0/10 au-dessus du marché, 7 430 transitions, aucun épisode écourté, récompense cumulée moyenne 0,085520. L'empreinte du modèle est identique après l'évaluation. Le CSV local `eval/evaluation_results.csv` (551 octets dans le journal) contient les six colonnes exigées et dix lignes. Sa publication Git reste à effectuer ; les résultats officiels de ce tableau sont issus du journal local et n'ont pas été réexécutés indépendamment.
+Statistiques recalculées indépendamment à partir des dix lignes du [CSV officiel publié](eval/evaluation_results.csv) : médiane +9,085 %, écart-type échantillonnal 0,515537 point, min +7,46 %, max +9,10 %, 10/10 positifs, 0/10 au-dessus du marché, 7 430 transitions, aucun épisode écourté, récompense cumulée moyenne 0,085520. Les six colonnes et dix lignes correspondent exactement au journal local. CSV publié au commit `eb7836f` ; 551 octets en local (CRLF), 540 octets dans Git (LF), même contenu après normalisation. SHA256 du CSV local Windows : `1b7dc4a64b162ec235923330f982de6dee62fcb9ea4c2fbff6ab90edbdb4d17e` (dépend des fins de ligne). L'empreinte SHA256 du modèle a été contrôlée localement après évaluation ; le blob Git des poids est inchangé depuis `cb1f788` (75 429 octets). Le dernier contrôle local valide 52 tests en 2,17 s et Ruff sans erreur. Les résultats ont été vérifiés à partir des CSV et des journaux, sans réexécuter l'évaluation à distance.
 
 **Conclusion.** Sur les quatre fenêtres internes, E5d améliore B0 de 11,5517 points et le marché de 4,2492 points en moyenne, mais reste en retrait de Short. Le réentraînement complet ne reproduit pas la performance de V4, et le test officiel est positif en absolu mais sous-performe le marché de 12,193 points. Les conditions d'entraînement et d'initialisation diffèrent : ces comparaisons ne sont pas toutes contrôlées. Les dix épisodes officiels rejouent les mêmes prix ; leur dispersion n'est pas une estimation de risque horaire ni une preuve de généralisation. La politique exacte et ses causes de sous-performance ne sont pas établies par les seuls six champs du CSV. Aucun résultat officiel comparable de B0 n'a été mesuré ; ne pas attribuer à l'optimisation une amélioration démontrée sur le test officiel. Conserver les résultats sans ajuster le modèle après le test.
 
@@ -610,7 +610,7 @@ Les dossiers de données et de modèles sont générés localement. Les notebook
 | 3. Implémentation DQN | Validée, smoke test publié |
 | 4. Entraînement | Terminée, résultats B0 publiés et vérifiés |
 | 5. Optimisation | E1 à E7 et robustesse publiées |
-| 6. Évaluation officielle | Réalisée localement ; CSV à publier |
+| 6. Évaluation officielle | Réalisée et publiée (`eb7836f`) |
 | 7. Soutenance et remise | À faire |
 
 Actualiser ce README avec les commandes vérifiées, les configurations effectives et les résultats au fur et à mesure. Consigner les preuves et décisions dans [AVANCEMENT.md](AVANCEMENT.md).
