@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import random
 import tempfile
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -174,8 +175,6 @@ def main(argv=None):
     output.parent.mkdir(parents=True, exist_ok=True)
     try:
         with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
-            from pathlib import Path
-
             dest = Path(tmp) / "diagnostics"
             dest.mkdir()
             reproduced = evaluate_agent(
