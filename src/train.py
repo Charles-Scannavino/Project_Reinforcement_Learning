@@ -17,7 +17,7 @@ from src.agents.baselines import (
     ShortAgent,
 )
 from src.agents.dqn import DoubleDQNAgent, DQNAgent
-from src.trading_env import POSITIONS, make_env
+from src.trading_env import POSITIONS, WINDOWS, make_env, window_dates
 from src.validation import evaluate_validation
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -94,6 +94,11 @@ def main():
         type=float,
         default=0.0,
     )
+    parser.add_argument(
+        "--window",
+        choices=list(WINDOWS),
+        default="V4",
+    )
     parser.add_argument("--steps", type=int, default=80000)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
@@ -104,6 +109,9 @@ def main():
     parser.add_argument("--run-id", required=True)
 
     args = parser.parse_args()
+
+    if args.window != "V4" and args.feature_set != "base":
+        raise ValueError("Additional windows require base features")
 
     if not np.isfinite(args.turnover_penalty) or args.turnover_penalty < 0:
         raise ValueError("Invalid turnover penalty")
@@ -162,10 +170,8 @@ def main():
         "epsilon_decay_steps": args.epsilon_decay_steps,
         "epsilon_min": args.epsilon_min,
         "turnover_penalty": args.turnover_penalty,
-        "train_start": "2025-08-17",
-        "train_end_exclusive": "2026-07-17",
-        "validation_start": "2026-07-17",
-        "validation_end_exclusive": "2026-08-17",
+        "window": args.window,
+        **window_dates(args.window),
     }
 
     (output / "config.json").write_text(
@@ -173,7 +179,11 @@ def main():
         encoding="utf-8",
     )
 
-    env = make_env("train", feature_set=args.feature_set)
+    env = make_env(
+        "train",
+        feature_set=args.feature_set,
+        window=args.window,
+    )
 
     agent_class = DoubleDQNAgent if args.algorithm == "ddqn" else DQNAgent
 
@@ -340,6 +350,7 @@ def main():
             policy,
             seed=args.seed,
             feature_set=args.feature_set,
+            window=args.window,
         )
 
         comparisons.append({"agent": name, "seed": args.seed, **result})

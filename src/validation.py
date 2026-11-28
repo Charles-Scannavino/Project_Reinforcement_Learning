@@ -5,8 +5,12 @@ import numpy as np
 from src.trading_env import make_env
 
 
-def evaluate_validation(agent, seed=42, feature_set="base"):
-    env = make_env("validation", feature_set=feature_set)
+def evaluate_validation(agent, seed=42, feature_set="base", window="V4"):
+    env = make_env(
+        "validation",
+        feature_set=feature_set,
+        window=window,
+    )
 
     try:
         state, _ = env.reset(seed=seed)
