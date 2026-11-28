@@ -1,11 +1,11 @@
 # Avancement du projet de Deep Reinforcement Learning
 
-**27 novembre 2026 · Version 2.0 · E3 réalisée et publiée**  
+**28 novembre 2026 · Version 2.1 · E4 réalisée et publiée**  
 **Équipe** — Binôme constitué. Charles Scannavino a ajouté son binôme au dépôt privé. Le nom du second membre reste à renseigner pour la remise.  
 **Échéance** — Code et `evaluation_results.csv` à remettre avant le passage du binôme, à la dernière séance. Date et heure à confirmer.  
 **Repères** — [Consignes et protocole](./CONTEXT.md) · [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning)
 
-## 1. État vérifié au 27 novembre
+## 1. État vérifié au 28 novembre
 
 - [x] Lu `Project_Instruction_New_Class.ipynb`, les six supports de cours et les sept TD. Identifié cinq corrigés et deux notebooks d’exercices à compléter (TD6 et TD7).
 - [x] Retenu `Project_Instruction_New_Class.ipynb` comme référence pour toutes les exigences du projet. Relevé le barème, les livrables, la fenêtre de test et le format exact de sortie de `evaluate_agent`.
@@ -31,21 +31,23 @@
 
 - [x] E3 : 4 smoke tests, 12 entraînements complets, Ruff conforme et 20 tests réussis ; code et résultats publiés (`127ebee`).
 
-**Prochain jalon.** E4 : largeur 32, 64 et 256 contre E1 128 ; conserver E3c comme candidate secondaire.
+- [x] E4 : 3 smoke tests, 9 entraînements complets, 24 tests réussis, Ruff conforme ; code et résultats publiés (`409e46e`).
+
+**Prochain jalon.** E5 : explorer la durée de décroissance et le minimum d'epsilon en conservant E1 comme référence.
 
 ## 2. Conformité et preuves attendues
 
 | Attente officielle | État | Preuve à joindre ou à référencer |
 |---|---|---|
 | Travail en binôme, une remise commune | Binôme constitué. Remise à préparer. | Deux noms et une version de remise identifiée |
-| Un ou deux algorithmes de DRL du cours, implémentés et justifiés | DQN implémenté, entraîné et testé | Notebook ou scripts, choix expliqué et agent initial entraîné |
-| Analyser la première version, optimiser sur preuves, comparer les essais | Diagnostic B0 réalisé ; variantes à tester | Configuration initiale, observation, hypothèse, résultats comparables et interprétation des échecs comme des réussites |
+| Un ou deux algorithmes de DRL du cours, implémentés et justifiés | DQN et Double DQN implémentés, entraînés et testés | Notebook ou scripts, choix expliqué et agent initial entraîné |
+| Analyser la première version, optimiser sur preuves, comparer les essais | Diagnostic B0 et expériences E1 à E4 réalisés ; E5 à tester | Configuration initiale, observation, hypothèse, résultats comparables et interprétation des échecs comme des réussites |
 | Entraînement strictement antérieur au test fixe BTC/USDT horaire | Séparation des données vérifiée ; respect à contrôler dans le futur entraînement | Bornes UTC, journal de `validate_hourly`, 744 bougies attendues sur `[2026-08-17, 2026-09-17[`, absence de recouvrement |
 | Exporter `evaluation_results.csv` pour l’agent final avec la fonction fournie | À faire | CSV final, six colonnes attendues et lien vers les poids ou la configuration évaluée |
 | Remettre le code et le CSV avant le passage | À faire | Version transmise et preuve de dépôt une fois disponibles |
 | Présenter au plus 10 minutes puis répondre aux questions | À faire | Support du binôme, comparaison baseline/final et répétition chronométrée |
 
-Une case cochée signale une réalisation vérifiée. Pour les expériences, ajouter une commande, un chemin de résultat ou un identifiant de commit ainsi que la date. Les observations de trading commenceront avec les premiers essais.
+Une case cochée signale une réalisation vérifiée. Pour les expériences, ajouter une commande, un chemin de résultat ou un identifiant de commit ainsi que la date. Les observations de trading des essais B0 à E4 figurent dans le journal expérimental.
 
 ## 3. Jalons de travail
 
@@ -69,8 +71,9 @@ La validation interne préparée va du 17 juillet 2026 inclus au 17 août 2026 e
 | B0 · Baseline exécutée | DQN, rejeu uniforme, réseau cible, positions et récompense de l’énoncé | 42, 43, 44 ; 80 000 pas chacun | -1,6533 % / -1,54 % | Référence | Écart-type 3,2362 pts ; politiques très sensibles aux graines. CSV publiés (`422284b`). |
 | E1 · Double DQN | Dissocier sélection et évaluation de l'action suivante | 42, 43, 44 ; 80 000 pas chacun | +1,9333 % / -1,54 % | +3,5867 pts | Retenue comme référence intermédiaire proposée ; dispersion accrue. |
 | E2 · DDQN Momentum | Trois rendements historiques causaux ; repère Short ajouté pour la comparaison | 42, 43, 44 ; 80 000 pas chacun | -0,0633 % / -1,54 % | +1,5900 pt vs B0 | Inférieure à E1 sur les trois graines ; expérience conservée. |
-| E3 · Learning rate | DDQN base, 1e-5, 5e-5, 5e-4 et 1e-3 vs E1 1e-4 | 42, 43, 44 ; 80 000 pas chacun | E3c +0,9400 % / -1,54 % | E3c -0,9933 pt vs E1 | Terminée ; E1 meilleure moyenne, E3c candidate secondaire. |
-| E4 · Architecture | Largeurs 32, 64 et 256 contre 128, LR E1 | 42, 43, 44 ; 80 000 pas prévus chacun | À mesurer | À calculer | Proposée |
+| E3 · Learning rate | DDQN base, 1e-5, 5e-5, 5e-4 et 1e-3 vs E1 1e-4 | 42, 43, 44 ; 80 000 pas chacun | E3c +0,9400 % / -1,54 % | E3c +2,5933 pts vs B0 (-0,9933 pt vs E1) | Terminée ; E1 meilleure moyenne, E3c candidate secondaire. |
+| E4 · Architecture | Largeurs 32, 64 et 256 contre 128, LR E1 | 42, 43, 44 ; 80 000 pas chacun | E4b -2,0667 % / -1,54 % | E4b -0,4133 pt vs B0 | Terminée ; conserver largeur 128. |
+| E5 · Exploration | Durée de décroissance 20 000/60 000 ou epsilon minimal 0,01/0,10 | 42, 43, 44 ; 80 000 pas prévus chacun | À mesurer | À calculer | Proposée |
 
 Dans chaque entrée, ajouter le fichier de configuration, les dates exactes, la courbe ou le CSV et la décision de retenir ou d’écarter la variante. Les dix épisodes de l’évaluateur utilisent le même mois de marché.
 
@@ -137,7 +140,20 @@ E3 a testé quatre learning rates en gardant les sept observations de base, Doub
 
 Aucune variante E3 ne dépasse E1 en moyenne. E3c réduit la dispersion entre graines et les changements d'action (mais n'établit pas une réduction du risque financier). E3d adopte une action constante pour chaque graine ; E3a et E3b changent fréquemment d'action. E3c reste sous le repère Short constant (+1,53 %), tandis qu'E1 ne le dépasse que de 0,4033 point. Retenir E1 comme référence principale et E3c comme candidate secondaire. Au total : 21 entraînements complets, 1 680 000 interactions, hors smoke tests. Toutes les expériences partagent la même fenêtre de validation ; éviter de conclure à une généralisation et prévoir des fenêtres internes supplémentaires avant de figer le modèle.
 
-**Prochaine expérience proposée E4 — largeur du réseau :** comparer deux couches cachées de 32, 64 et 256 neurones à E1 (128), avec Double DQN base, LR 1e-4, mêmes graines et budget. Le test officiel demeure réservé à l'évaluation finale.
+### 4.5. E4 — Architecture neuronale (réalisée)
+
+E4 compare la largeur des deux couches cachées, à observations de base, DDQN, LR 1e-4, graines 42, 43, 44 et budget 80 000 interactions identiques à E1. Le script expose `--hidden-size` (entier positif, défaut 128), transmis à l'agent et enregistré dans config.json. Quatre tests supplémentaires vérifient le nombre de paramètres et les dimensions de sortie. Trois smoke tests de 1 200 interactions et neuf entraînements complets ont réussi. Dernier contrôle local : 24 tests réussis en 2,07 s et Ruff conforme. Les neuf configurations et budgets ont été contrôlés par le script local ; chaque validation couvre 743 transitions. Le commit `409e46e` contient les 42 fichiers attendus ; code, tests, CSV de synthèse et configurations/historiques de la graine 42 contrôlés sur GitHub, sans réexécution indépendante.
+
+| Variante | Largeur | Paramètres | Graine 42 | Graine 43 | Graine 44 | Moyenne | Écart-type (points) | Changements moyens |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| E4a | 32 | 1 477 | -3,44 % | -14,93 % | -1,58 % | -6,6500 % | 7,2307 | 122 |
+| E4b | 64 | 4 997 | -5,01 % | +0,38 % | -1,57 % | -2,0667 % | 2,7291 | 244,67 |
+| E1 | 128 | 18 181 | -3,71 % | +1,53 % | +7,98 % | +1,9333 % | 5,8554 | 25 |
+| E4c | 256 | 69 125 | -16,06 % | -0,78 % | -2,81 % | -6,5500 % | 8,2982 | 273,67 |
+
+Les écarts moyens E4a/E4b/E4c vs E1 sont respectivement -8,5833, -4,0000 et -8,4833 points. Les trois variantes ont plus de changements d'action en moyenne que E1 et ne dépassent pas B0 en moyenne. Le rôle des frais reste une hypothèse à vérifier par mesure des coûts. Conserver 128 neurones par couche pour la suite, sans conclure à une supériorité générale. E1 reste référence principale et E3c candidate secondaire. Total cumulé : 30 entraînements complets, 2 400 000 interactions hors smoke tests, dix configurations, une seule fenêtre de validation interne.
+
+**Prochaine expérience proposée E5 — exploration :** comparer une décroissance epsilon-greedy sur 20 000 et 60 000 interactions (minimum 0,05), puis un minimum 0,01 et 0,10 (décroissance 40 000), à E1 (40 000, 0,05). Préremplissage 1 000, DDQN base, largeur 128, LR 1e-4 et autres paramètres inchangés. Prévoir une validation chronologique sur plusieurs fenêtres internes avec réentraînement strictement antérieur à chacune, avant de figer le modèle. Le test officiel reste réservé à l'évaluation finale.
 
 ## 5. Vérifications avant remise
 
@@ -164,3 +180,4 @@ Aucune variante E3 ne dépasse E1 en moyenne. E3c réduit la dispersion entre gr
 | 27 novembre 2026 | E2 : données enrichies générées avec succès ; 16 tests de régression réussis avant modifications ; sélection des variables et ShortAgent ajoutés localement. | Adapter train.py, ajouter les tests E2, entraîner et comparer. |
 | 27 novembre 2026 | E2 : 20 tests réussis, code et résultats publiés (`36af89c`) ; moyenne -0,0633 %, écart -1,9967 point vs E1. | Conserver E2 comme expérience négative ; tester E3 à partir de E1. |
 | 27 novembre 2026 | E3 : 20 tests réussis ; 12 entraînements et 4 smoke tests ; code et CSV publiés (`127ebee`). E1 meilleure moyenne ; E3c +0,94 %, dispersion 1,5138 point. | E4 largeur du réseau, LR E1. |
+| 28 novembre 2026 | E4 : 24 tests réussis, 9 entraînements et 3 smoke tests ; code et CSV publiés (`409e46e`). E1 reste meilleure moyenne ; E4b -2,0667 %. | Conserver largeur 128 ; tester E5 exploration. |
