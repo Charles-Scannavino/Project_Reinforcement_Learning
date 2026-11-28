@@ -2,7 +2,7 @@
 
 Projet académique en binôme — Albert School · MSA-DAT07-07.
 
-**État au 28 novembre 2026 :** B0 et E1 à E6 implémentées, entraînées et publiées ; 37/37 tests validés localement. E5d meilleure moyenne provisoire (+2,0633 %), E1 référence contrôlée, E3c candidate à moindre dispersion ; E7 combinaison proposée. Aucun résultat d'évaluation officielle.
+**État au 28 novembre 2026 :** B0 et E1 à E7 réalisées et publiées ; 37/37 tests validés localement. 19 configurations, 57 entraînements complets. E5d meilleure moyenne provisoire (+2,0633 %), E1 référence contrôlée, E3c candidate à moindre dispersion entre les trois principales candidates ; validation chronologique de robustesse à réaliser. Aucun résultat d'évaluation officielle.
 
 - [Contexte, consignes et protocole](CONTEXT.md)
 - [Avancement et journal expérimental](AVANCEMENT.md)
@@ -256,7 +256,20 @@ Cinq smoke tests (dont un contrôle à lambda nul) et douze entraînements compl
 
 E6 réduit les changements d'action moyens pour chaque variante mais aucune ne dépasse E1 en rendement moyen. E6d (deux graines en Cash constant, une presque toujours Long) illustre une pénalisation excessive : la dispersion entre graines diminue, sans démontrer une amélioration du risque ou du rendement économique. Les pénalités cumulées d'E6d atteignent 156,0275 à 171,3375 sur 80 000 interactions, contre 5,2824 à 5,4328 pour E6a ; ces sommes ne sont pas des pertes financières. Conserver lambda = 0. E5d reste meilleure moyenne provisoire (+2,0633 %), E1 référence contrôlée, E3c candidate à moindre dispersion. Cumul : 18 configurations, 54 entraînements complets, 4 320 000 interactions hors smoke tests.
 
-**Prochaine expérience proposée E7 — combinaison :** tester Double DQN base, largeur 128, LR 0,0005 (E3c), epsilon minimal 0,10 (E5d), décroissance 40 000, lambda 0, autres paramètres E1 inchangés. Comparer E7 aux trois références E1, E3c et E5d sur les graines 42, 43, 44, à budget égal de 80 000 interactions. Avant de figer le modèle, prévoir une validation chronologique sur plusieurs fenêtres internes avec réentraînement strictement antérieur à chacune ; le test officiel reste réservé à l'évaluation finale.
+### E7 — Combinaison (réalisée)
+
+E7 combine le LR 0,0005 d'E3c et l'epsilon minimal 0,10 d'E5d, avec DDQN base, largeur 128, décroissance 40 000, lambda nul et autres paramètres E1 inchangés. Aucune modification du code n'a été nécessaire. Un smoke test et trois entraînements complets (80 000 interactions par graine) ont réussi. Dernier contrôle local : 37 tests réussis en 2,10 s, Ruff conforme. Le commit `5a1e969` publie 17 nouveaux fichiers. Les chemins, les trois configurations complètes, leurs dernières lignes d'entraînement (80 000 interactions, 19 751 mises à jour, epsilon final 0,10, pénalité nulle), les résultats DDQN et les CSV de classement, statistiques et interaction ont été contrôlés sur GitHub, sans réexécution indépendante.
+
+| Variante | LR | Epsilon min | Graine 42 | Graine 43 | Graine 44 | Moyenne | Écart-type (points) | Changements moyens |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| E1 | 0,0001 | 0,05 | -3,71 % | +1,53 % | +7,98 % | +1,9333 % | 5,8554 | 25 |
+| E3c | 0,0005 | 0,05 | -0,78 % | +2,07 % | +1,53 % | +0,9400 % | 1,5138 | 8 |
+| E5d | 0,0001 | 0,10 | +4,38 % | -3,25 % | +5,06 % | +2,0633 % | 4,6140 | 53,67 |
+| E7 | 0,0005 | 0,10 | 0 % | +1,53 % | -3,11 % | -0,5267 % | 2,3644 | 0,67 |
+
+E7 est inférieur de 2,4600 points à E1 et de 2,5900 points à E5d. Les trois politiques observées en validation sont constantes sur 743 transitions : Cash (42), Short (43), Long avec exposition 200 % (44). Le contraste d'interaction E7 − E3c − E5d + E1 vaut -7,31, +4,24 et -1,72 points par graine, soit -1,5967 point en moyenne. Il ne suggère pas de synergie moyenne sur cette fenêtre, sans permettre de conclusion statistique générale. E7 n'est pas retenue comme meilleure configuration. E5d conserve la meilleure moyenne provisoire ; E1 est la référence DDQN et E3c la candidate à moindre dispersion entre ces trois configurations. Cumul : 19 configurations, 57 entraînements complets, 4 560 000 interactions hors smoke tests.
+
+**Prochaine étape proposée — robustesse temporelle (phase 5B) :** comparer B0, E1, E3c, E5d et E7 aux quatre stratégies non apprenantes sur trois fenêtres supplémentaires : [17 avril, 17 mai), [17 mai, 17 juin), [17 juin, 17 juillet) 2026, avec entraînement croissant depuis le 17 août 2025 jusqu'au début exclusif de chaque validation. Repartir de zéro pour chaque configuration et graine (42, 43, 44), même budget de 80 000 interactions ; 45 nouveaux entraînements prévus. Ajouter les résultats de la fenêtre déjà étudiée [17 juillet, 17 août) 2026. Comparer rendements, excès de rendement, dispersion entre graines et fenêtres, fréquence des changements d'action et fréquence des validations positives. Ce protocole rétrospectif ne constitue pas un test indépendant de la sélection d'hyperparamètres, car les trois nouvelles fenêtres appartenaient aux données d'entraînement précédentes. Figer ensuite la configuration et le protocole de réentraînement avant d'accéder à la période officielle [17 août, 17 septembre) 2026.
 
 Reproduction E2 (identifiants de runs inédits localement) :
 
@@ -306,6 +319,15 @@ uv run python -m src.train --algorithm ddqn --feature-set base --lr 0.0001 --hid
 
 Utiliser des identifiants inédits si les dossiers existent. [Résultats individuels](results/B0_E1_E2_E3_E4_E5_E6_comparison.csv), [statistiques](results/B0_E1_E2_E3_E4_E5_E6_summary.csv), [gains](results/E6_gains_vs_E1.csv), [classement](results/E6_ranking.csv), [récompenses d'entraînement](results/E6_training_rewards.csv).
 
+Reproduction E7 (exemple graine 42) :
+
+```bash
+uv run python -m src.train --algorithm ddqn --feature-set base --lr 0.0005 --hidden-size 128 --epsilon-decay-steps 40000 --epsilon-min 0.10 --turnover-penalty 0 --steps 1200 --seed 42 --device cpu --run-id E7_smoke_seed42
+uv run python -m src.train --algorithm ddqn --feature-set base --lr 0.0005 --hidden-size 128 --epsilon-decay-steps 40000 --epsilon-min 0.10 --turnover-penalty 0 --steps 80000 --seed 42 --device cpu --run-id E7_combination_seed42
+```
+
+Utiliser des identifiants inédits si les dossiers existent. [Résultats individuels](results/B0_E1_E2_E3_E4_E5_E6_E7_comparison.csv), [statistiques](results/B0_E1_E2_E3_E4_E5_E6_E7_summary.csv), [gains](results/E7_gains_vs_E1.csv), [classement](results/E7_ranking.csv), [interaction](results/E7_interaction.csv).
+
 ## 7. Phase 6 — Évaluation officielle (prévue)
 
 Figer le modèle et ses paramètres avant d'utiliser le test officiel du 17 août au 17 septembre 2026 (fin exclue). Appeler la fonction `evaluate_agent` du notebook avec l'agent final et l'environnement officiel. L'exemple prévoit 10 épisodes et aucun plafond de pas ; ces épisodes rejouent la même fenêtre de marché. Ne pas sélectionner les hyperparamètres à partir du test.
@@ -347,6 +369,13 @@ Présenter la problématique, les données, le choix de DQN, les premiers résul
 │   ├── B0_cpu_seed42/
 │   ├── B0_cpu_seed43/
 │   ├── B0_cpu_seed44/
+│   ├── E7_combination_seed{42,43,44}/
+│   ├── E7_smoke_seed42/
+│   ├── B0_E1_E2_E3_E4_E5_E6_E7_comparison.csv
+│   ├── B0_E1_E2_E3_E4_E5_E6_E7_summary.csv
+│   ├── E7_gains_vs_E1.csv
+│   ├── E7_ranking.csv
+│   ├── E7_interaction.csv
 │   ├── E6_control_smoke_seed42/
 │   ├── E6{a,b,c,d}_reward_seed{42,43,44}/
 │   ├── E6{a,b,c,d}_smoke_seed42/
@@ -412,7 +441,7 @@ Les dossiers de données et de modèles sont générés localement. Les notebook
 | 2. Environnement et données | Terminée, tests validés |
 | 3. Implémentation DQN | Validée, smoke test publié |
 | 4. Entraînement | Terminée, résultats B0 publiés et vérifiés |
-| 5. Optimisation | E1 à E6 publiées ; E7 combinaison proposée |
+| 5. Optimisation | E1 à E7 publiées ; validation de robustesse proposée |
 | 6. Évaluation officielle | À faire |
 | 7. Soutenance et remise | À faire |
 
