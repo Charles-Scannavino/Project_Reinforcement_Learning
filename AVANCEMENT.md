@@ -1,6 +1,6 @@
 # Avancement du projet de Deep Reinforcement Learning
 
-**28 novembre 2026 · Version 2.7 (suivi de publication) · Évaluation officielle réalisée**  
+**28 novembre 2026 · Version 2.7 · Évaluation officielle publiée**  
 **Équipe** — Binôme constitué. Charles Scannavino a ajouté son binôme au dépôt privé. Le nom du second membre reste à renseigner pour la remise.  
 **Échéance** — Code et `evaluation_results.csv` à remettre avant le passage du binôme, à la dernière séance. Date et heure à confirmer.  
 **Repères** — [Consignes et protocole](./CONTEXT.md) · [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning)
@@ -25,7 +25,8 @@
 - [x] Optimisations et robustesse terminées et publiées.
 - [x] Figer E5d et la graine 42, réentraîner, vérifier les poids, publier le modèle et l'évaluateur.
 - [x] Évaluation officielle : dix épisodes complets ; 52 tests et Ruff conformes.
-- [ ] Publier le CSV officiel, fusionner la branche et réaliser la remise.
+- [x] Publier le CSV officiel et vérifier son contenu (`eb7836f`).
+- [ ] Intégrer la phase 6 dans main, préparer la soutenance et réaliser la remise.
 
 - [x] E1 Double DQN : 16/16 tests, Ruff conforme, smoke test et trois entraînements terminés ; commit `1c2e7ce` et résultats vérifiés.
 
@@ -45,7 +46,7 @@
 - [x] Phase 5B : fenêtres configurables, 44 tests, contrôle V4, quatre smoke tests, 45 entraînements locaux.
 - [x] Contrôler et agréger les CSV originaux, publier code et résultats (`1a8b29c`).
 
-**Prochain jalon.** Publier le CSV officiel, vérifier son contenu, intégrer la phase 6 et préparer la soutenance.
+**Prochain jalon.** Intégrer la phase 6 dans main, préparer la soutenance et réaliser la remise.
 
 ### Bilan consolidé des phases 1 à 5 — 28 novembre 2026
 
@@ -334,7 +335,7 @@ Le modèle final, sa [configuration](results/final/config.json), son [historique
 
 **Protocole officiel (6D).** Du 17 août au 17 septembre 2026 exclu, 744 observations horaires, positions [-1, 0, 0.5, 1, 2], frais de transaction 0,01 %, intérêt d'emprunt 0,0003 % par heure. Position initiale aléatoire comme dans le notebook, contrairement à Cash fixe pendant les expériences internes. Graine d'évaluation 42 fixée avant le test ; politique greedy, 10 épisodes sans plafond de pas, aucun apprentissage. `env.unwrapped` expose la méthode `get_metrics` attendue par le notebook. Pas de modification de la fonction de calcul des métriques. Le script vérifie la configuration, l'empreinte, les poids inchangés, les colonnes, les valeurs finies et l'excès de rendement, et refuse d'écraser un CSV existant.
 
-#### Résultats officiels obtenus localement
+#### Résultats officiels obtenus et publiés
 
 | Épisode | Portefeuille (%) | Marché (%) | Excès (points) | Transitions |
 |---:|---:|---:|---:|---:|
@@ -350,7 +351,7 @@ Le modèle final, sa [configuration](results/final/config.json), son [historique
 | 10 | +9,08 | +21,12 | -12,04 | 743 |
 | Moyenne | +8,927 | +21,120 | -12,193 | 743 |
 
-Statistiques recalculées à partir des dix lignes du CSV affichées dans le journal local : médiane +9,085 %, écart-type échantillonnal 0,5155 point, min +7,46 %, max +9,10 %, 10/10 positifs, 0/10 au-dessus du marché, 7 430 transitions, aucun épisode écourté, récompense cumulée moyenne 0,085520. L'empreinte du modèle est identique après l'évaluation. Le CSV local `eval/evaluation_results.csv` (551 octets dans le journal) contient les six colonnes exigées et dix lignes. Sa publication Git reste à effectuer ; les résultats officiels de ce tableau sont issus du journal local et n'ont pas été réexécutés indépendamment.
+Statistiques recalculées indépendamment à partir des dix lignes du [CSV officiel publié](eval/evaluation_results.csv) : médiane +9,085 %, écart-type échantillonnal 0,515537 point, min +7,46 %, max +9,10 %, 10/10 positifs, 0/10 au-dessus du marché, 7 430 transitions, aucun épisode écourté, récompense cumulée moyenne 0,085520. Les six colonnes et dix lignes correspondent exactement au journal local. CSV publié au commit `eb7836f` ; 551 octets en local (CRLF), 540 octets dans Git (LF), même contenu après normalisation. SHA256 du CSV local Windows : `1b7dc4a64b162ec235923330f982de6dee62fcb9ea4c2fbff6ab90edbdb4d17e` (dépend des fins de ligne). L'empreinte SHA256 du modèle a été contrôlée localement après évaluation ; le blob Git des poids est inchangé depuis `cb1f788` (75 429 octets). Le dernier contrôle local valide 52 tests en 2,17 s et Ruff sans erreur. Les résultats ont été vérifiés à partir des CSV et des journaux, sans réexécuter l'évaluation à distance.
 
 **Conclusion.** Sur les quatre fenêtres internes, E5d améliore B0 de 11,5517 points et le marché de 4,2492 points en moyenne, mais reste en retrait de Short. Le réentraînement complet ne reproduit pas la performance de V4, et le test officiel est positif en absolu mais sous-performe le marché de 12,193 points. Les conditions d'entraînement et d'initialisation diffèrent : ces comparaisons ne sont pas toutes contrôlées. Les dix épisodes officiels rejouent les mêmes prix ; leur dispersion n'est pas une estimation de risque horaire ni une preuve de généralisation. La politique exacte et ses causes de sous-performance ne sont pas établies par les seuls six champs du CSV. Aucun résultat officiel comparable de B0 n'a été mesuré ; ne pas attribuer à l'optimisation une amélioration démontrée sur le test officiel. Conserver les résultats sans ajuster le modèle après le test.
 
@@ -391,3 +392,4 @@ Statistiques recalculées à partir des dix lignes du CSV affichées dans le jou
 | 28 novembre 2026 | Phase 6A–6B : protocole figé `de8de2b`, modèle final `cb1f788`, 80 000 interactions, 19 751 mises à jour. | Modèle définitif sauvegardé et vérifié. |
 | 28 novembre 2026 | Phase 6C : correction de deux RUF059 et du test interrompu, 52 tests réussis, AST conforme, publication `61e0657`. | Évaluateur publié avant le test officiel. |
 | 28 novembre 2026 | Phase 6D : +8,927 % contre +21,12 %, excès -12,193 pts, 10 épisodes complets, poids inchangés. | CSV local à publier puis remise ; aucun ajustement post-test. |
+| 28 novembre 2026 | CSV officiel publié (`eb7836f`), contenu distant et statistiques vérifiés ; 52 tests en 2,17 s, Ruff conforme. | Phase expérimentale terminée ; intégration et soutenance restantes. |
