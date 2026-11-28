@@ -98,8 +98,17 @@ def summarize_trace(trace, evaluation):
             raise ValueError("Invalid trace length or step sequence")
         if not (g["date_utc"].diff().iloc[1:] == pd.Timedelta(hours=1)).all():
             raise ValueError("Non-hourly trace")
-        if not np.isfinite(g[["price", "portfolio_value", "target_position",
-                              "real_position", "reward"]].to_numpy()).all():
+        if not np.isfinite(
+            g[
+                [
+                    "price",
+                    "portfolio_value",
+                    "target_position",
+                    "real_position",
+                    "reward",
+                ]
+            ].to_numpy()
+        ).all():
             raise ValueError("Non-finite trace")
         if g.iloc[0]["action"] != -1:
             raise ValueError("Missing reset row")
@@ -141,8 +150,13 @@ def summarize_trace(trace, evaluation):
         for action, position in enumerate(POSITIONS):
             count = int((selected["action"] == action).sum())
             actions.append(
-                {"episode": ep, "action": action, "position": position,
-                 "count": count, "fraction": count / n}
+                {
+                    "episode": ep,
+                    "action": action,
+                    "position": position,
+                    "count": count,
+                    "fraction": count / n,
+                }
             )
     return pd.DataFrame(risks), pd.DataFrame(actions), pd.DataFrame(summaries)
 
@@ -178,13 +192,21 @@ def main(argv=None):
             dest = Path(tmp) / "diagnostics"
             dest.mkdir()
             reproduced = evaluate_agent(
-                agent, proxy, num_episodes=NUM_EPISODES, max_steps=None,
-                render=False, csv_path=dest / "reproduced_evaluation.csv"
+                agent,
+                proxy,
+                num_episodes=NUM_EPISODES,
+                max_steps=None,
+                render=False,
+                csv_path=dest / "reproduced_evaluation.csv",
             )
             check_results(reproduced, NUM_EPISODES)
             pd.testing.assert_frame_equal(
-                expected, reproduced, check_dtype=False, check_exact=False,
-                atol=1e-12, rtol=1e-9
+                expected,
+                reproduced,
+                check_dtype=False,
+                check_exact=False,
+                atol=1e-12,
+                rtol=1e-9,
             )
             trace = pd.DataFrame(proxy.rows)
             risks, actions, behavior = summarize_trace(trace, reproduced)
@@ -192,12 +214,17 @@ def main(argv=None):
             risks.to_csv(dest / "risk_metrics.csv", index=False)
             actions.to_csv(dest / "action_distribution.csv", index=False)
             behavior.to_csv(dest / "behavior_summary.csv", index=False)
-            if not all(torch.equal(v, agent.q_network.state_dict()[k])
-                       for k, v in before.items()):
+            if not all(
+                torch.equal(v, agent.q_network.state_dict()[k])
+                for k, v in before.items()
+            ):
                 raise RuntimeError("Weights changed")
             if source.read_bytes() != source_bytes:
                 raise RuntimeError("Original CSV changed")
-            if hashlib.sha256((FINAL / "dqn.pt").read_bytes()).hexdigest() != MODEL_HASH:
+            if (
+                hashlib.sha256((FINAL / "dqn.pt").read_bytes()).hexdigest()
+                != MODEL_HASH
+            ):
                 raise RuntimeError("Model changed")
             if output.exists():
                 raise FileExistsError(output)

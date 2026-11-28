@@ -68,8 +68,15 @@ def test_trace_proxy_and_summary():
     assert proxy.get_metrics()["Portfolio Return"] == "2.00%"
     trace = pd.DataFrame(proxy.rows)
     result = pd.DataFrame(
-        [{"episode": 1, "steps": 2, "portfolio_return": 0.02,
-          "market_return": 0.02, "total_reward": np.log(1.02)}]
+        [
+            {
+                "episode": 1,
+                "steps": 2,
+                "portfolio_return": 0.02,
+                "market_return": 0.02,
+                "total_reward": np.log(1.02),
+            }
+        ]
     )
     risk, actions, behavior = summarize_trace(trace, result)
     assert len(risk) == 2

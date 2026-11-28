@@ -11,9 +11,27 @@ plt.switch_backend("Agg")
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
-EXPERIMENTS = ["B0", "E1", "E2", "E3a", "E3b", "E3c", "E3d",
-               "E4a", "E4b", "E4c", "E5a", "E5b", "E5c", "E5d",
-               "E6a", "E6b", "E6c", "E6d", "E7"]
+EXPERIMENTS = [
+    "B0",
+    "E1",
+    "E2",
+    "E3a",
+    "E3b",
+    "E3c",
+    "E3d",
+    "E4a",
+    "E4b",
+    "E4c",
+    "E5a",
+    "E5b",
+    "E5c",
+    "E5d",
+    "E6a",
+    "E6b",
+    "E6c",
+    "E6d",
+    "E7",
+]
 
 
 def save(fig, output, name):
@@ -60,7 +78,9 @@ def experiment_figures(output):
     ax.set(ylabel="Mean action changes", title="Reward penalty: action changes on V4")
     save(fig, output, "penalty_action_changes")
     windows = pd.read_csv(RESULTS / "R_by_window.csv")
-    matrix = windows.pivot(index="strategy", columns="window", values="mean_return") * 100
+    matrix = (
+        windows.pivot(index="strategy", columns="window", values="mean_return") * 100
+    )
     fig, ax = plt.subplots(figsize=(8, 6))
     bound = np.abs(matrix.to_numpy()).max()
     im = ax.imshow(matrix, cmap="RdBu", vmin=-bound, vmax=bound, aspect="auto")
@@ -74,7 +94,10 @@ def experiment_figures(output):
     save(fig, output, "robustness_heatmap")
     history = pd.read_csv(RESULTS / "final" / "training.csv")
     complete = history.loc[history["completed"]]
-    for column, title in [("total_reward", "Training reward"), ("mean_loss", "Mean MSE")]:
+    for column, title in [
+        ("total_reward", "Training reward"),
+        ("mean_loss", "Mean MSE"),
+    ]:
         fig, ax = plt.subplots(figsize=(7, 4))
         ax.plot(complete["episode"], complete[column], "o-")
         ax.set(xlabel="Complete episode", ylabel=title, title=f"Final DDQN: {title}")
@@ -88,11 +111,20 @@ def trajectory_figures(output, period):
     risks = pd.read_csv(folder / "risk_metrics.csv")
     fig, ax = plt.subplots(figsize=(11, 5))
     for ep, group in trace.groupby("episode"):
-        ax.plot(group["date_utc"], group["portfolio_value"] / group["portfolio_value"].iloc[0],
-                alpha=0.65, label=f"Episode {ep}")
+        ax.plot(
+            group["date_utc"],
+            group["portfolio_value"] / group["portfolio_value"].iloc[0],
+            alpha=0.65,
+            label=f"Episode {ep}",
+        )
     first = trace.loc[trace["episode"] == 1]
-    ax.plot(first["date_utc"], first["price"] / first["price"].iloc[0],
-            color="black", linewidth=2, label="Market")
+    ax.plot(
+        first["date_utc"],
+        first["price"] / first["price"].iloc[0],
+        color="black",
+        linewidth=2,
+        label="Market",
+    )
     ax.set(ylabel="Value / initial value", title=f"{period}: frozen-model diagnostics")
     ax.legend(ncol=3, fontsize=8)
     save(fig, output, "portfolio_vs_market")
