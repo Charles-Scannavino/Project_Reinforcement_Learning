@@ -1,6 +1,6 @@
 # Contexte du projet de Deep Reinforcement Learning
 
-**Albert School · MSA-DAT07-07 · 28 novembre 2026 · Version 2.5**  
+**Albert School · MSA-DAT07-07 · 28 novembre 2026 · Version 2.6**  
 **Sujet de l’enseignant** — *Deep Reinforcement Learning in Trading Environment*  
 **Binôme** — Le binôme de Charles Scannavino est constitué. Le nom du second membre reste à renseigner pour la remise.  
 **Repères** — [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning) · [Suivi des travaux](./AVANCEMENT.md)
@@ -9,7 +9,7 @@
 
 À chaque heure, l’agent observe le marché BTC/USDT et l’état de sa position, puis choisit quelle fraction du portefeuille exposer au bitcoin dans un simulateur. Le binôme doit implémenter un ou deux algorithmes de DRL étudiés en cours, entraîner une première version de l’agent, analyser son comportement et mesurer l’effet de modifications motivées par ces observations.
 
-Les exigences du projet sont celles de `Project_Instruction_New_Class.ipynb`. Les six séances et les sept TD servent d’appui pour choisir, implémenter et diagnostiquer l’agent. Les propositions d’algorithme, de validation interne et d’expériences ci-dessous restent à décider en binôme.
+Les exigences du projet sont celles de `Project_Instruction_New_Class.ipynb`. Les six séances et les sept TD servent d’appui pour choisir, implémenter et diagnostiquer l’agent. Les sections suivantes documentent les décisions expérimentales exécutées et les choix restant à formaliser en binôme.
 
 **Question de travail proposée.** Sur une période tenue à l’écart de l’entraînement, une modification de l’agent améliore-t-elle le rendement du portefeuille après coûts par rapport à sa première version ? Quels changements de comportement expliquent le résultat ?
 
@@ -250,6 +250,10 @@ Journal local du 28 novembre : Ruff conforme, 44 tests réussis (dernier contrô
 Chaque fenêtre a un poids identique ; chaque configuration a trois graines par fenêtre. Les moyennes sont arithmétiques, non des rendements composés. Les références sont dédupliquées par fenêtre et graine (V4 : CSV E7). E5d est la meilleure candidate apprenante parmi les cinq testées : rendement moyen positif, meilleur pire essai et plus faible dispersion globale. Cependant Short dépasse E5d de 3,6708 points en moyenne dans ces périodes majoritairement baissières, et E5d peut perdre 23 %. Les résultats ne démontrent donc pas une supériorité générale du RL, ni une mesure de volatilité du portefeuille. La dispersion porte sur les résultats des essais, pas sur la série de rendements horaires. Les trois fenêtres nouvelles appartenaient aux données d'entraînement des expériences antérieures : la validation rétrospective n'est pas indépendante de la sélection d'hyperparamètres.
 
 **Prochain jalon — phase 6 :** figer E5d comme configuration finale apprenante (DDQN, LR 0,0001, epsilon minimal 0,10, base, largeur 128, décroissance 40 000, lambda nul). Les moyennes internes par graine sont +0,5900 % (42), +6,2950 % (43), -6,0325 % (44). Choisir et documenter une graine avant tout accès aux résultats officiels ; proposition : conserver la graine historique 42, fixée sans maximiser le rendement des graines. Réentraîner depuis zéro sur les 8 760 observations autorisées avec 80 000 interactions, sauvegarder les poids et la configuration, puis utiliser la fonction d'évaluation de l'enseignant pour produire `evaluation_results.csv`. Le choix de la graine et le protocole exact restent à figer avant l'évaluation. La période officielle du 17 août au 17 septembre 2026 demeure réservée.
+
+### 6.9. Bilan et décision avant la phase 6
+
+Les phases 1 à 5 sont intégrées au commit `d759948`. 19 configurations B0–E7, 102 entraînements complets, 8 160 000 interactions hors smoke tests, 44 tests locaux et 108 évaluations de robustesse agrégées. Les analyses, essais négatifs, incidents et correctifs sont récapitulés dans [README.md](README.md) et [AVANCEMENT.md](AVANCEMENT.md). Le choix E5d repose sur la moyenne de quatre fenêtres parmi cinq configurations apprenantes, non sur la performance officielle. Short dépasse E5d de 3,6708 points en moyenne ; aucune supériorité générale n'est établie. Proposition de retenir la graine historique 42 (et non la meilleure graine interne 43), 80 000 interactions, données d'entraînement complètes, aucune pénalité additionnelle. La graine et les modalités exactes d'évaluation doivent être figées avant toute mesure officielle. Les tests d'intégrité de la période officielle ne constituent pas une évaluation de performance.
 
 ## 7. Évaluation finale et reproductibilité
 
