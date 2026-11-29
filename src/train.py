@@ -17,6 +17,7 @@ from src.agents.baselines import (
     ShortAgent,
 )
 from src.agents.dqn import DoubleDQNAgent, DQNAgent
+from src.agents.per import PrioritizedDoubleDQNAgent
 from src.trading_env import (
     POSITIONS,
     WINDOWS,
@@ -113,8 +114,17 @@ def main(argv=None, *, final_training=False):
         default="cpu",
     )
     parser.add_argument("--run-id", required=True)
+    parser.add_argument("--replay", choices=["uniform", "per"], default="uniform")
+    parser.add_argument("--per-alpha", type=float, default=0.6)
+    parser.add_argument("--per-beta-start", type=float, default=0.4)
 
     args = parser.parse_args(argv)
+
+    if args.replay == "per":
+        if final_training or args.algorithm != "ddqn":
+            raise ValueError("PER is restricted to exploratory DDQN")
+        if not 0 <= args.per_alpha <= 1 or not 0 <= args.per_beta_start <= 1:
+            raise ValueError("Invalid PER parameters")
 
     if final_training and args.feature_set != "base":
         raise ValueError("Final training requires base features")
@@ -194,6 +204,17 @@ def main(argv=None, *, final_training=False):
         ),
     }
 
+    per_config = {}
+    if args.replay == "per":
+        per_config = {
+            "per_alpha": args.per_alpha,
+            "per_beta_start": args.per_beta_start,
+            "per_beta_end": 1.0,
+            "per_updates": args.steps // TRAIN_FREQ
+            - (LEARNING_STARTS - 1) // TRAIN_FREQ,
+        }
+        config.update({"replay": "per", **per_config})
+
     (output / "config.json").write_text(
         json.dumps(config, indent=2),
         encoding="utf-8",
@@ -210,12 +231,16 @@ def main(argv=None, *, final_training=False):
 
     agent_class = DoubleDQNAgent if args.algorithm == "ddqn" else DQNAgent
 
+    if args.replay == "per":
+        agent_class = PrioritizedDoubleDQNAgent
+
     agent = agent_class(
         state_size=env.observation_space.shape[0],
         n_actions=env.action_space.n,
         seed=args.seed,
         device=args.device,
         **agent_config,
+        **per_config,
     )
 
     history = []
