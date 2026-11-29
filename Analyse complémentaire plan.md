@@ -1,6 +1,6 @@
 # Analyse complémentaire plan
 
-**Version 2.12.2**
+**Version 2.13**
 
 ## Statut et séparation scientifique
 
@@ -49,7 +49,7 @@ Réaliser une famille à la fois avec tests, smoke, comparaison et documentation
 
 Conserver les résultats officiels et historiques. Les nouveaux entraînements n'accèdent jamais à `evaluation.pkl`. Utiliser V1–V4 uniquement pour comparaisons rétrospectives ; ce ne sont pas des tests indépendants. Enregistrer graines 42/43/44, budgets d'interactions et nombre de mises à jour, hyperparamètres, coûts identiques, rendements, dispersion, horizons, risques et changements de position. Contrôles par famille, puis robustesse sur fenêtres communes. Définir avant exécution les critères de comparaison et les cas d'arrêt anticipé ; ne pas écarter les résultats négatifs. Les budgets doivent tenir compte des différences on-policy/off-policy et de la collecte offline. Une nouvelle évaluation indépendante après toute sélection additionnelle requiert une période appropriée et l'accord de l'enseignant pour une éventuelle modification de la remise.
 
-E8 est implémentée, exécutée et publiée. E9 à E13 et la phase 9 restent des propositions de recherche, non des résultats expérimentaux.
+E8 est publiée et E9 terminée expérimentalement. E10 à E13 et la phase 9 restent des propositions de recherche.
 
 ## Phase 6E — Diagnostic approfondi du modèle figé (28 novembre 2026)
 
@@ -492,3 +492,185 @@ sortie existants pour reproduire les analyses.
 - Prochain jalon : robustesse temporelle E9 sur V1-V3.
 - Modèle officiel, configuration et CSV de remise figés.
 - Les bilans antérieurs sont conservés comme historique.
+
+## E9 - Bilan complet du discount factor (v2.13)
+
+**Date :** 29 novembre 2026.
+
+### Statut et protocole
+
+E9 est terminée expérimentalement. Les bilans précédents
+sont conservés à titre historique.
+
+- Double DQN, replay uniforme sans remise.
+- E5d : Gamma 0,99 (contrôle historique).
+- E9a : Gamma 0,90.
+- E9b : Gamma 0,95.
+- E9c : Gamma 0,98.
+- E9d : Gamma 0,995.
+- Architecture 7-128-128-5, CPU.
+- 18 181 paramètres par réseau.
+- Graines 42, 43 et 44.
+- Quatre fenêtres internes V1 à V4.
+- 80 000 interactions par entraînement.
+- 19 751 mises à jour par entraînement E9.
+- 48 nouveaux entraînements et 12 contrôles E5d.
+- 60 modèles comparés.
+- 43 860 transitions financières analysées.
+- Aucun accès au test officiel pour la sélection.
+
+### Robustesse temporelle
+
+Rendements issus de l'évaluateur historique arrondi.
+
+| Agent | Gamma | Moyenne (%) | Ecart-type (pts) | Minimum (%) | Maximum (%) | Gain vs E5d (pts) | Marché battu | E5d battu |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E5d | 0,990 | 0,2842 | 9,7478 | -23,0000 | 17,8800 | 0,0000 | 7/12 | 0/12 |
+| E9a | 0,900 | -3,4150 | 12,2763 | -35,8400 | 15,7300 | -3,6992 | 3/12 | 4/12 |
+| E9b | 0,950 | -2,4200 | 4,9072 | -8,6800 | 8,7400 | -2,7042 | 7/12 | 4/12 |
+| E9c | 0,980 | -4,3358 | 11,3279 | -32,7000 | 6,3400 | -4,6200 | 7/12 | 3/12 |
+| E9d | 0,995 | 1,5808 | 8,3987 | -11,6800 | 20,2400 | 1,2967 | 10/12 | 6/12 |
+
+### Rendements nets exacts par fenêtre (%)
+
+| Agent | V1 | V2 | V3 | V4 |
+| --- | --- | --- | --- | --- |
+| E5d | 0,4614 | -3,9957 | 2,6064 | 2,0673 |
+| E9a | 1,7465 | -6,0749 | -3,6320 | -5,6939 |
+| E9b | -0,8719 | -4,7391 | -4,5778 | 0,5146 |
+| E9c | 4,2422 | -16,0305 | 1,6927 | -7,2551 |
+| E9d | 5,7860 | 0,2254 | 0,7109 | -0,3963 |
+
+### Rendements nets et risques financiers
+
+| Agent | Rendement (%) | Drawdown (%) | Volatilité horaire (%) | Sharpe | Sortino |
+| --- | --- | --- | --- | --- | --- |
+| E5d | 0,2849 | 10,9383 | 0,3721 | 0,002348 | 0,004452 |
+| E9a | -3,4136 | 12,9274 | 0,4663 | -0,005097 | -0,005199 |
+| E9b | -2,4186 | 10,7454 | 0,4033 | -0,010431 | -0,014449 |
+| E9c | -4,3377 | 12,5065 | 0,3966 | -0,010811 | -0,012412 |
+| E9d | 1,5815 | 9,3410 | 0,3804 | -0,000970 | 0,000504 |
+
+Ratios horaires non annualisés, taux sans risque nul.
+Les indicateurs sont moyennés entre validations.
+
+### Décomposition du P&L
+
+Montants moyens en USDT, capital initial de 1 000 USDT.
+P&L net = Holding P&L - commissions + intérêts nets.
+
+| Agent | Holding P&L | Commissions | Intérêts nets | P&L net |
+| --- | --- | --- | --- | --- |
+| E5d | 15,7225 | 12,8361 | -0,0375 | 2,8489 |
+| E9a | -4,7579 | 29,3676 | -0,0104 | -34,1358 |
+| E9b | -13,6993 | 10,4587 | -0,0276 | -24,1856 |
+| E9c | -25,4711 | 17,8914 | -0,0144 | -43,3769 |
+| E9d | 36,5518 | 20,6753 | -0,0617 | 15,8148 |
+
+### Activité de trading et exposition
+
+| Agent | Turnover | Changements (%) | Position cible signée (%) | Position réelle absolue (%) |
+| --- | --- | --- | --- | --- |
+| E5d | 141,7608 | 12,1602 | -5,0481 | 93,3721 |
+| E9a | 334,8204 | 17,8699 | 59,4787 | 116,8460 |
+| E9b | 105,8452 | 11,0628 | 55,7734 | 95,8202 |
+| E9c | 184,3271 | 13,8868 | 80,3084 | 92,9328 |
+| E9d | 199,5329 | 17,1478 | 27,3306 | 100,5699 |
+
+### Distribution exacte des actions (%)
+
+| Agent | Short | Cash | Long 0,5 | Long 1 | Long 2 |
+| --- | --- | --- | --- | --- | --- |
+| E5d | 49,13 | 7,46 | 21,63 | 9,96 | 11,82 |
+| E9a | 30,04 | 8,20 | 9,13 | 20,58 | 32,06 |
+| E9b | 20,10 | 15,55 | 22,85 | 19,06 | 22,45 |
+| E9c | 6,58 | 24,26 | 12,88 | 32,02 | 24,26 |
+| E9d | 37,57 | 8,96 | 18,49 | 15,01 | 19,96 |
+
+### Conclusion scientifique
+
+E9d (Gamma = 0,995) constitue le meilleur candidat
+exploratoire de E9 en rendement net moyen.
+
+- Rendement E9d : +1,581481 %.
+- Rendement E5d : +0,284889 %.
+- Gain exact : +1,296592 point.
+- Drawdown moyen E9d : 9,3410 %.
+- Drawdown moyen E5d : 10,9383 %.
+- Commissions E9d : 20,6753 USDT.
+- Commissions E5d : 12,8361 USDT.
+- E9d bat le marché dans 10 validations sur 12.
+- E9d bat E5d dans 6 comparaisons appariées sur 12.
+
+E9d domine sur V1 et V2 ; E5d domine sur V3 et V4,
+parmi les cinq configurations apprenantes étudiées.
+
+E9d améliore le rendement net moyen et le drawdown,
+mais augmente les commissions, le turnover et la
+fréquence des changements de position.
+
+E5d conserve une volatilité horaire inférieure
+et de meilleurs ratios moyens de Sharpe et Sortino.
+
+E9b minimise les commissions, le turnover et la
+dispersion des rendements, mais reste non rentable
+en moyenne.
+
+Les résultats sont descriptifs. Les fenêtres internes
+réutilisées ne constituent pas des tests indépendants.
+Aucune supériorité statistique ni généralisation
+future ne sont démontrées.
+
+La décomposition des coûts est comptable et ne
+constitue pas une simulation contrefactuelle sans frais.
+
+E9d reste un candidat exploratoire.
+E5d demeure la référence et le modèle officiel figé.
+Aucune nouvelle sélection sur le test officiel.
+
+### Reproductibilité
+
+Commandes à exécuter dans un espace distinct,
+avec les poids expérimentaux disponibles et sans
+dossiers de sortie préexistants :
+
+    uv run python -m src.analyze_gamma --scope v4
+    uv run python -m src.analyze_gamma --scope all
+    uv run python -m src.analyze_gamma_diagnostics
+    uv run python -m src.plot_gamma_diagnostics
+    uv run ruff check src tests
+    uv run python -m pytest -q
+
+Résultats disponibles :
+
+- [Synthèse V4](results/gamma_v4/)
+- [Robustesse](results/gamma_robustness/)
+- [Diagnostics financiers](results/gamma_diagnostics/)
+- [Graphiques V4](figures/gamma_v4/)
+- [Graphiques de robustesse](figures/gamma_robustness/)
+- [Graphiques financiers](figures/gamma_diagnostics/)
+
+### Validation technique
+
+- 60 modèles contrôlés.
+- 43 860 transitions réconciliées.
+- 10 graphiques financiers.
+- Ruff conforme.
+- 87 tests réussis.
+- Poids, configuration et CSV officiels inchangés.
+
+### État actuel du projet
+
+- 27 configurations expérimentales.
+- 199 entraînements complets hors smoke tests.
+- 15 920 000 interactions d'apprentissage.
+- 59 graphiques.
+- 87 tests réussis.
+- E8 et E9 terminées expérimentalement.
+- E9d : candidat exploratoire uniquement.
+- E5d : modèle officiel inchangé.
+- Prochain jalon : E10, espace des actions.
+
+E10 repartira de Gamma 0,99 afin d'isoler l'effet
+de l'espace des actions. Une combinaison avec
+Gamma 0,995 pourra être étudiée séparément.
