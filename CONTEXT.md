@@ -1,6 +1,6 @@
 # Contexte du projet de Deep Reinforcement Learning
 
-**Albert School · MSA-DAT07-07 · 29 novembre 2026 · Version 2.11 — travaux complémentaires**  
+**Albert School · MSA-DAT07-07 · 29 novembre 2026 · Version 2.12 — travaux complémentaires**
 **Sujet de l’enseignant** — *Deep Reinforcement Learning in Trading Environment*  
 **Binôme** — Le binôme de Charles Scannavino est constitué. Le nom du second membre reste à renseigner pour la remise.  
 **Repères** — [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning) · [Suivi des travaux](./AVANCEMENT.md)
@@ -492,3 +492,91 @@ Le modèle officiel E5d et le CSV de remise restent
 figés. Ces expériences sont exploratoires et ne
 doivent pas utiliser la période officielle pour
 sélectionner une nouvelle configuration.
+
+## E8 — Bilan scientifique final (v2.12)
+
+**Date :** 29 novembre 2026.
+
+### Protocole et validation
+
+- Double DQN, replay PER, alpha 0 / 0,3 / 0,6 / 1.
+- Quatre fenêtres internes V1, V2, V3 et V4.
+- Trois graines : 42, 43 et 44.
+- 48 entraînements PER de 80 000 interactions.
+- 12 entraînements historiques E5d comme référence.
+- 60 modèles rechargés et validations reproduites.
+- 43 860 transitions rapprochées comptablement.
+- 72 tests unitaires réussis, Ruff conforme.
+- Aucun réentraînement pendant les diagnostics.
+- Poids et CSV protégés inchangés.
+
+### Résultats financiers globaux
+
+Moyennes sur 12 validations par configuration.
+
+| Agent | Rendement exact (%) | Drawdown (%) | Volatilité horaire (%) | Commissions (USDT) | Turnover |
+|---|---:|---:|---:|---:|---:|
+| E5d | 0,2849 | 10,9383 | 0,3721 | 12,8361 | 141,7608 |
+| E8u | -4,8601 | 15,0869 | 0,4410 | 24,5063 | 256,0410 |
+| E8a | -5,5845 | 14,3342 | 0,4399 | 53,1559 | 559,3681 |
+| E8b | -7,0127 | 13,3547 | 0,3737 | 29,4887 | 305,9323 |
+| E8c | -6,1219 | 14,8406 | 0,4682 | 9,3832 | 100,2843 |
+
+### Décomposition comptable du P&L
+
+| Agent | Détention | Commissions | Intérêts nets | P&L net |
+|---|---:|---:|---:|---:|
+| E5d | 15,7225 | -12,8361 | -0,0375 | 2,8489 |
+| E8u | -24,0798 | -24,5063 | -0,0151 | -48,6012 |
+| E8a | -2,6867 | -53,1559 | -0,0021 | -55,8447 |
+| E8b | -40,5822 | -29,4887 | -0,0564 | -70,1273 |
+| E8c | -51,8249 | -9,3832 | -0,0107 | -61,2189 |
+
+Montants moyens en USDT par validation.
+
+### Conclusion scientifique
+
+Aucune variante PER ne dépasse E5d en rendement
+moyen sur aucune des quatre fenêtres internes.
+
+E5d conserve les meilleurs rendement moyen,
+drawdown moyen, volatilité horaire moyenne,
+Sharpe et Sortino moyens.
+
+E8a génère environ 4,14 fois les commissions
+de E5d. E8c réduit les commissions de 26,9 %,
+mais présente des pertes de détention importantes.
+
+Toutes les variantes E8 présentent une exposition
+cible moyenne positive, contrairement à E5d.
+
+Les résultats ne démontrent pas une infériorité
+universelle du PER. Ils sont limités au protocole,
+aux données et aux graines étudiées.
+
+La décomposition comptable n'est pas une
+simulation contrefactuelle sans frais.
+
+Décision : ne pas retenir le PER comme nouvelle
+référence. Conserver E5d et le modèle officiel figé.
+
+### Résultats reproductibles
+
+- [Robustesse temporelle](results/per_robustness/)
+- [Diagnostics financiers](results/per_diagnostics/)
+- [Graphiques de robustesse](figures/per_robustness/)
+- [Graphiques financiers](figures/per_diagnostics/)
+
+### Avancement cumulé
+
+- 23 configurations expérimentales.
+- 151 entraînements complets.
+- 12 080 000 interactions d'apprentissage.
+- 72 tests unitaires réussis.
+- 40 graphiques.
+- E8 : expérimentation et diagnostics terminés.
+- Prochaine expérience : E9, discount factor Gamma.
+
+Le modèle officiel E5d et le CSV de remise restent
+figés. Aucun choix de configuration complémentaire
+ne repose sur la période officielle de test.
