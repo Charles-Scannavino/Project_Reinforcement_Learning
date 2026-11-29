@@ -1,6 +1,6 @@
 # Analyse complémentaire plan
 
-**Version 2.12**
+**Version 2.12.1**
 
 ## Statut et séparation scientifique
 
@@ -49,11 +49,11 @@ Réaliser une famille à la fois avec tests, smoke, comparaison et documentation
 
 Conserver les résultats officiels et historiques. Les nouveaux entraînements n'accèdent jamais à `evaluation.pkl`. Utiliser V1–V4 uniquement pour comparaisons rétrospectives ; ce ne sont pas des tests indépendants. Enregistrer graines 42/43/44, budgets d'interactions et nombre de mises à jour, hyperparamètres, coûts identiques, rendements, dispersion, horizons, risques et changements de position. Contrôles par famille, puis robustesse sur fenêtres communes. Définir avant exécution les critères de comparaison et les cas d'arrêt anticipé ; ne pas écarter les résultats négatifs. Les budgets doivent tenir compte des différences on-policy/off-policy et de la collecte offline. Une nouvelle évaluation indépendante après toute sélection additionnelle requiert une période appropriée et l'accord de l'enseignant pour une éventuelle modification de la remise.
 
-Les phases 8 et 9 ne sont pas encore implémentées. Le plan et les paramètres sont des propositions de recherche, non des résultats expérimentaux.
+E8 est implémentée, exécutée et publiée. E9 à E13 et la phase 9 restent des propositions de recherche, non des résultats expérimentaux.
 
 ## Phase 6E — Diagnostic approfondi du modèle figé (28 novembre 2026)
 
-**Statut : diagnostics et analyse des coûts V4 et officielle réalisés et publiés ; reproductibilité à vérifier.** Branche `phase-6e-deep-analysis` issue du commit officiel `10ce550`. Le modèle E5d, sa configuration, les poids et le CSV officiel restent inchangés. Les scripts `src/analyze_final.py`, `src/plot_experiments.py` et `tests/test_analysis.py` sont publiés au jalon `6ee3ac6` ; formatage local réussi, Ruff conforme, 58 tests réussis en 2,27 s au dernier contrôle (52 historiques + 6 nouveaux). Aucun nouvel entraînement ; cumul inchangé de 103 entraînements et 8 240 000 interactions hors smoke tests.
+**Statut : diagnostics et analyse des coûts V4 et officielle réalisés et publiés ; reproductibilité alors à vérifier (validée depuis en 6E.6).** Branche `phase-6e-deep-analysis` issue du commit officiel `10ce550`. Le modèle E5d, sa configuration, les poids et le CSV officiel restent inchangés. Les scripts `src/analyze_final.py`, `src/plot_experiments.py` et `tests/test_analysis.py` sont publiés au jalon `6ee3ac6` ; formatage local réussi, Ruff conforme, 58 tests réussis en 2,27 s au dernier contrôle (52 historiques + 6 nouveaux). Aucun nouvel entraînement ; cumul inchangé de 103 entraînements et 8 240 000 interactions hors smoke tests.
 
 La reproduction V4 correspond au CSV du contrôle technique initial, avec dix épisodes complets de 743 décisions, soit 7 430 décisions et 7 440 observations de trajectoire vérifiées localement (reset inclus). Les contrôles du script confirment les poids et le CSV source inchangés. Cinq CSV et 14 PNG V4 sont publiés au commit `5edf754` : dix graphiques expérimentaux et quatre graphiques V4. Le diagnostic officiel est publié au commit `0b96f40`.
 
@@ -148,15 +148,15 @@ Publication : V4 `adfd75b` (quatre fichiers), officiel et graphiques `f39020e` (
 
 **Livrables :** [coûts V4](results/cost_analysis/V4/), [coûts officiels](results/cost_analysis/official/), [quatre graphiques](figures/cost_analysis/). Total : 14 CSV de diagnostic et 22 PNG, 65 tests, 103 entraînements et 8 240 000 interactions hors smoke tests.
 
-**Prochain jalon — 6E.6 :** installation propre avec dépendances verrouillées et données préparées, contrôle des 65 tests, reproduction du CSV figé dans un espace distinct sans écraser le livrable. Vérifier la procédure de préparation des données et signaler toute dépendance réseau ou plateforme. Ensuite E8 PER, E9 gamma, E10 positions, E11 replay/cible, E12 features, E13 entraînement et autres algorithmes : travaux exploratoires, sans nouvelle sélection sur la période officielle. Les diagnostics motivent aussi une étude ciblée de la maîtrise des coûts, sans garantir qu'une pénalité ou PER améliore les rendements. Soutenance et remise restent à préparer.
+**Jalon historique — 6E.6 (terminé depuis) :** installation propre avec dépendances verrouillées et données préparées, contrôle des 65 tests, reproduction du CSV figé dans un espace distinct sans écraser le livrable. Vérifier la procédure de préparation des données et signaler toute dépendance réseau ou plateforme. Ensuite E8 PER, E9 gamma, E10 positions, E11 replay/cible, E12 features, E13 entraînement et autres algorithmes : travaux exploratoires, sans nouvelle sélection sur la période officielle. Les diagnostics motivent aussi une étude ciblée de la maîtrise des coûts, sans garantir qu'une pénalité ou PER améliore les rendements. Soutenance et remise restent à préparer.
 
 ## Phase 6E.6 — Reproductibilité sur clone indépendant (29 novembre 2026)
 
 Validation locale à partir de `a321899` : clone neuf, environnement virtuel neuf, `uv sync --locked` réussi (134 paquets installés), Python 3.12.16, PyTorch 2.9.1+cu128, NumPy 2.2.6, pandas 2.3.3, Gymnasium 1.2.1, Gym Trading Env 0.3.5, Matplotlib 3.10.7, pytest 9.2.0 et Ruff 0.17.6. L'avertissement de hardlink de uv a entraîné une copie des fichiers, sans échec d'installation. Le fichier brut de confiance a été copié, les scripts de préparation/split/momentum ont été réexécutés ; égalité exacte des six DataFrames (8760×11, 744×11, 8016×11, 744×11, 8016×14, 744×14). Ruff conforme, 65 tests en 11,86 s. Le CSV de référence a été préservé dans le clone ; l'évaluation officielle du modèle figé a reproduit ses dix lignes et six colonnes (atol=1e-12, rtol=1e-9), +8,927 % vs +21,12 %, excès -12,193 points, 743 transitions par épisode. SHA256 des poids conforme. Aucun réentraînement, téléchargement neuf des données ni validation multiplateforme ; ne pas pousser depuis le clone de reproduction.
 
-## E8 — Prioritized Experience Replay (implémentation initiale, à valider)
+## E8 — Historique de l'implémentation initiale du PER
 
-Branche `phase-8-prioritized-replay`, commit `4dc1bd7` : nouveau `src/agents/per.py`, `tests/test_per.py`, options de `src/train.py` réservées au DDQN exploratoire. Le chemin uniforme historique et le modèle de remise sont inchangés. PER proportionnel avec arbres somme/minimum, tirages indépendants avec remise, priorité brute |TD|+1e-6, insertion au maximum historique, mises à jour des indices répétés par maximum, pondération IS normalisée par le maximum global, beta linéaire de 0,4 à 1 sur les mises à jour planifiées. MSE pondérée et cible Double DQN inchangée. Alpha nul est uniforme **avec remise**, et non identique au ReplayBuffer historique sans remise. Sept cas de tests nouveaux prévus (72 tests attendus). Aucun test ni entraînement E8 encore exécuté.
+Branche `phase-8-prioritized-replay`, commit `4dc1bd7` : nouveau `src/agents/per.py`, `tests/test_per.py`, options de `src/train.py` réservées au DDQN exploratoire. Le chemin uniforme historique et le modèle de remise sont inchangés. PER proportionnel avec arbres somme/minimum, tirages indépendants avec remise, priorité brute |TD|+1e-6, insertion au maximum historique, mises à jour des indices répétés par maximum, pondération IS normalisée par le maximum global, beta linéaire de 0,4 à 1 sur les mises à jour planifiées. MSE pondérée et cible Double DQN inchangée. Alpha nul est uniforme **avec remise**, et non identique au ReplayBuffer historique sans remise. Sept cas de tests nouveaux prévus (72 tests attendus). À ce jalon historique, aucun test ni entraînement E8 n'avait encore été exécuté.
 
 Protocole : E5d contrôle (lr=1e-4, largeur 128, gamma=0,99, epsilon min 0,10, décroissance 40000, pénalité nulle, 80000 interactions, CPU), variantes E8a/b/c alpha 0,3/0,6/1. Contrôle supplémentaire E8u alpha=0, pour distinguer l'effet de l'échantillonnage avec remise. Smoke tests V4, puis trois graines 42/43/44 par variante sur V4 et comparaison avec E5d historique ; extension aux fenêtres V1–V3 après validation des résultats. Beta évolue sur les mises à jour (19751 pour 80000 interactions). Aucune consultation du test officiel pour la sélection ; comparaisons rétrospectives exclusivement internes. Les résultats historiques et les poids/CSV de remise restent figés. Mesures de risque et coût des nouveaux agents à instrumenter avant comparaison finale.
 
@@ -218,7 +218,7 @@ pas directement comparables.
 - [Gains appariés](results/E8_gains_vs_E5d.csv)
 - [Graphiques](figures/per/)
 
-### Prochaine étape
+### Prochaine étape prévue à ce jalon historique
 
 Réaliser 36 entraînements complémentaires sur
 V1, V2 et V3 avec E8u, E8a, E8b et E8c,
@@ -319,3 +319,87 @@ référence. Conserver E5d et le modèle officiel figé.
 Le modèle officiel E5d et le CSV de remise restent
 figés. Aucun choix de configuration complémentaire
 ne repose sur la période officielle de test.
+
+### Complément de synthèse E8 — v2.12.1
+
+Les jalons antérieurs sont conservés à titre historique.
+Le bilan E8 v2.12 et ce complément constituent
+l'état expérimental actuel.
+
+#### Rendements nets moyens par fenêtre (%)
+
+Rendements issus des valorisations exactes des portefeuilles.
+
+| Agent | V1 | V2 | V3 | V4 |
+|---|---:|---:|---:|---:|
+| E5d | 0,4614 | -3,9957 | 2,6064 | 2,0673 |
+| E8u | -0,9979 | -8,9507 | -1,5350 | -7,9568 |
+| E8a | -2,0279 | -14,5634 | -5,1003 | -0,6463 |
+| E8b | -0,7039 | -17,3260 | -7,2829 | -2,7382 |
+| E8c | -3,1530 | -13,1120 | -6,0504 | -2,1722 |
+
+#### Performances ajustées du risque
+
+| Agent | Sharpe horaire | Sortino horaire |
+|---|---:|---:|
+| E5d | 0,002348 | 0,004452 |
+| E8u | -0,014368 | -0,018538 |
+| E8a | -0,012793 | -0,016262 |
+| E8b | -0,022952 | -0,028161 |
+| E8c | -0,015282 | -0,021178 |
+
+Ratios horaires non annualisés, taux sans risque nul.
+Les moyennes sont calculées entre validations.
+
+#### Distribution des actions (%)
+
+| Agent | Short | Cash | Long 0,5 | Long 1 | Long 2 |
+|---|---:|---:|---:|---:|---:|
+| E5d | 49,13 | 7,46 | 21,63 | 9,96 | 11,82 |
+| E8u | 22,44 | 7,64 | 7,91 | 40,65 | 21,36 |
+| E8a | 17,61 | 16,35 | 23,50 | 10,98 | 31,57 |
+| E8b | 26,32 | 22,96 | 18,33 | 19,48 | 12,91 |
+| E8c | 24,69 | 11,83 | 21,20 | 12,73 | 29,54 |
+
+Distribution calculée sur 8 772 décisions par configuration.
+Les pourcentages sont arrondis.
+
+#### Reproductibilité des analyses E8
+
+Commandes de reproduction :
+
+- `uv run python -m src.analyze_per`
+- `uv run python -m src.analyze_per_robustness`
+- `uv run python -m src.analyze_per_diagnostics`
+- `uv run python -m src.plot_per_diagnostics`
+- `uv run ruff check src tests`
+- `uv run python -m pytest -q`
+
+Les scripts refusent d'écraser les résultats existants.
+Les exécuter dans un espace de reproduction distinct,
+sans les fichiers de sortie déjà générés.
+
+Les diagnostics nécessitent les 60 modèles expérimentaux
+sauvegardés localement dans models/ et les données préparées.
+Les poids intermédiaires ne sont pas versionnés.
+La reproduction des diagnostics sur clone neuf nécessite
+donc leur transfert ou leur réentraînement.
+
+#### État scientifique actuel
+
+- E8 entièrement exécutée et publiée au commit dbec037.
+- 23 configurations expérimentales.
+- 151 entraînements complets hors smoke tests.
+- 12 080 000 interactions d'apprentissage.
+- 72 tests réussis et Ruff conforme.
+- 40 graphiques versionnés.
+- 43 860 transitions financières rapprochées.
+- E5d reste la référence expérimentale.
+- Modèle officiel, configuration et CSV inchangés.
+- Prochain jalon : E9, étude du facteur Gamma.
+- E9 à E13 et phase 9 restent exploratoires.
+- Soutenance et remise restent à préparer.
+
+Les quatre fenêtres internes ne constituent pas quatre
+tests indépendants. Les conclusions restent descriptives
+et limitées aux données et graines étudiées.
