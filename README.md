@@ -2,7 +2,7 @@
 
 Projet académique en binôme — Albert School · MSA-DAT07-07.
 
-**État au 29 novembre 2026 — Version 2.12.1 — travaux complémentaires :** phases 1 à 6 exécutées ; 151 entraînements, 12 080 000 interactions hors smoke tests, 72/72 tests locaux. E5d final : +8,927 % sur le test officiel, marché +21,12 %, excès -12,193 points. Modèle, évaluateur et [CSV officiel](eval/evaluation_results.csv) publiés et contrôlés ; diagnostics et coûts V4 et officiels publiés ; reproductibilité validée sur clone neuf avec cache brut ; extensions exploratoires, soutenance et remise restantes.
+**État au 29 novembre 2026 — Version 2.12.2 — travaux complémentaires :** phases 1 à 6 exécutées ; 163 entraînements, 13 040 000 interactions hors smoke tests, 87/87 tests locaux. E5d final : +8,927 % sur le test officiel, marché +21,12 %, excès -12,193 points. Modèle, évaluateur et [CSV officiel](eval/evaluation_results.csv) publiés et contrôlés ; diagnostics et coûts V4 et officiels publiés ; reproductibilité validée sur clone neuf avec cache brut ; extensions exploratoires, soutenance et remise restantes.
 
 - [Contexte, consignes et protocole](CONTEXT.md)
 - [Avancement et journal expérimental](AVANCEMENT.md)
@@ -719,7 +719,7 @@ Les dossiers de données et de modèles sont générés localement. Les notebook
 | 6. Évaluation officielle | Réalisée et publiée (`eb7836f`) |
 | 6E. Analyse approfondie | Diagnostics et coûts V4 et officiels publiés ; reproductibilité validée |
 | 7. Soutenance et remise | À faire |
-| 8. Extensions DDQN | E8 terminée et publiée ; E9–E13 à réaliser |
+| 8. Extensions DDQN | E8 terminée ; E9 en cours, V4 validée ; E10–E13 à réaliser |
 | 9. Autres algorithmes | Extensions exploratoires à réaliser |
 
 Actualiser ce README avec les commandes vérifiées, les configurations effectives et les résultats au fur et à mesure. Consigner les preuves et décisions dans [AVANCEMENT.md](AVANCEMENT.md).
@@ -984,3 +984,92 @@ donc leur transfert ou leur réentraînement.
 Les quatre fenêtres internes ne constituent pas quatre
 tests indépendants. Les conclusions restent descriptives
 et limitées aux données et graines étudiées.
+
+## E9 — Résultats intermédiaires V4 (v2.12.2)
+
+**Date :** 29 novembre 2026.
+
+### Implémentation
+
+- Argument --gamma ajouté dans src/train.py.
+- Valeur historique par défaut : 0,99.
+- Protection du mode d'entraînement final.
+- 15 nouveaux tests, soit 87 tests réussis.
+- Quatre smoke tests validés.
+- Implémentation publiée au commit 37fa58b.
+- Replay uniforme historique sans remise.
+- Seul Gamma varie entre les configurations comparables.
+
+### Protocole V4
+
+- Quatre nouvelles configurations : E9a, E9b, E9c, E9d.
+- Trois graines : 42, 43 et 44.
+- 12 nouveaux entraînements de 80 000 interactions.
+- Trois entraînements historiques E5d comme contrôle.
+- 19 751 mises à jour par entraînement.
+- 743 transitions par validation.
+- Architecture 7-128-128-5, CPU.
+- 15 modèles contrôlés.
+
+### Résultats V4
+
+Rendements en pourcentage et écarts-types en points.
+
+| Agent | Gamma | Seed 42 | Seed 43 | Seed 44 | Moyenne | Ecart-type |
+|---|---:|---:|---:|---:|---:|---:|
+| E5d | 0,99 | 4,38 | -3,25 | 5,06 | 2,0633 | 4,6140 |
+| E9a | 0,90 | -2,57 | -2,01 | -12,50 | -5,6933 | 5,9014 |
+| E9b | 0,95 | 1,63 | 1,53 | -1,62 | 0,5133 | 1,8482 |
+| E9c | 0,98 | -14,29 | -5,90 | -1,57 | -7,2533 | 6,4671 |
+| E9d | 0,995 | -6,78 | 1,53 | 4,05 | -0,4000 | 5,6671 |
+
+| Agent | Gain moyen vs E5d (points) | Changements moyens | Fréquence (%) |
+|---|---:|---:|---:|
+| E5d | 0 | 53,67 | 7,2230 |
+| E9a | -7,7567 | 167,00 | 22,4764 |
+| E9b | -1,5500 | 53,00 | 7,1332 |
+| E9c | -9,3167 | 285,33 | 38,4029 |
+| E9d | -2,4633 | 17,67 | 2,3777 |
+
+### Conclusion intermédiaire
+
+E5d conserve le meilleur rendement moyen sur V4.
+
+E9b présente la plus faible dispersion entre graines.
+E9d présente la plus faible fréquence de changement
+de position.
+
+Aucune variante E9 ne dépasse E5d en moyenne sur V4.
+
+La dispersion entre graines ne constitue pas une
+mesure directe du risque financier. Les barres
+d'erreur représentent un écart-type et non un
+intervalle de confiance.
+
+Les quatre variantes seront conservées pour les
+36 entraînements complémentaires sur V1, V2 et V3.
+
+Aucun choix définitif de Gamma à ce stade.
+
+### Reproductibilité
+
+- Script : src/analyze_gamma.py
+- Commande : `uv run python -m src.analyze_gamma --scope v4`
+- [CSV de synthèse](results/gamma_v4/)
+- [Graphiques V4](figures/gamma_v4/)
+
+Utiliser un espace distinct sans les dossiers de
+sortie existants pour reproduire les analyses.
+
+### Etat actuel du projet
+
+- 27 configurations expérimentales.
+- 163 entraînements complets hors smoke tests.
+- 13 040 000 interactions d'apprentissage.
+- 87 tests réussis.
+- 44 graphiques.
+- E8 terminée et intégrée dans main.
+- E9 : implémentation, tests et V4 terminés.
+- Prochain jalon : robustesse temporelle E9 sur V1-V3.
+- Modèle officiel, configuration et CSV de remise figés.
+- Les bilans antérieurs sont conservés comme historique.
