@@ -2,14 +2,19 @@
 
 import numpy as np
 
-from src.trading_env import make_env
+from src.trading_env import make_env, validate_positions
 
 
-def evaluate_validation(agent, seed=42, feature_set="base", window="V4"):
+def evaluate_validation(
+    agent, seed=42, feature_set="base", window="V4", positions=None
+):
+    active_positions = validate_positions(positions)
+    options = {} if positions is None else {"positions": active_positions}
     env = make_env(
         "validation",
         feature_set=feature_set,
         window=window,
+        **options,
     )
 
     try:
@@ -22,7 +27,7 @@ def evaluate_validation(agent, seed=42, feature_set="base", window="V4"):
         steps = 0
 
         counts = np.zeros(env.action_space.n, dtype=int)
-        previous_action = 1
+        previous_action = active_positions.index(0)
         changes = 0
 
         while not (terminated or truncated):

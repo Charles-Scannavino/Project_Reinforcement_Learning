@@ -4,6 +4,7 @@ from pathlib import Path
 
 import gym_trading_env  # noqa: F401
 import gymnasium as gym
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +26,21 @@ WINDOWS = {
     "V3": ("2026-06-17", "2026-07-17"),
     "V4": ("2026-07-17", "2026-08-17"),
 }
+
+
+def validate_positions(positions=None):
+    """Return a finite, ordered set of target exposures including cash and long 1."""
+    values = POSITIONS.copy() if positions is None else [float(p) for p in positions]
+    if (
+        len(values) < 2
+        or not np.isfinite(values).all()
+        or any(p < -1 or p > 2 for p in values)
+        or values != sorted(set(values))
+        or 0 not in values
+        or 1 not in values
+    ):
+        raise ValueError("Invalid positions")
+    return values
 
 
 def window_dates(window):
@@ -128,17 +144,17 @@ def make_final_train_env():
     return _make_env(load_final_train_data())
 
 
-def make_env(split, feature_set="base", window="V4"):
+def make_env(split, feature_set="base", window="V4", positions=None):
     frame = load_window_data(split, feature_set=feature_set, window=window)
-    return _make_env(frame)
+    return _make_env(frame, positions=positions)
 
 
-def _make_env(frame):
+def _make_env(frame, positions=None):
     return gym.make(
         "TradingEnv",
         name="BTCUSD",
         df=prepare_env_data(frame),
-        positions=POSITIONS.copy(),
+        positions=validate_positions(positions),
         trading_fees=TRADING_FEES,
         borrow_interest_rate=BORROW_INTEREST_RATE,
         initial_position=0,

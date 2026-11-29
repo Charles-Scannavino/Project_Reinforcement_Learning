@@ -23,6 +23,7 @@ from src.trading_env import (
     WINDOWS,
     make_env,
     make_final_train_env,
+    validate_positions,
     window_dates,
 )
 from src.validation import evaluate_validation
@@ -60,9 +61,17 @@ def epsilon_at(
     return 1.0 - (1.0 - epsilon_min) * progress
 
 
-def position_change_penalty(previous_action, action, coefficient):
-    previous_position = POSITIONS[previous_action]
-    current_position = POSITIONS[action]
+def parse_positions(value):
+    try:
+        return validate_positions(value.split(","))
+    except ValueError as exc:
+        raise ValueError("Invalid positions") from exc
+
+
+def position_change_penalty(previous_action, action, coefficient, positions=None):
+    active_positions = POSITIONS if positions is None else positions
+    previous_position = active_positions[previous_action]
+    current_position = active_positions[action]
 
     return coefficient * abs(current_position - previous_position)
 
@@ -82,6 +91,9 @@ def main(argv=None, *, final_training=False):
     )
     parser.add_argument("--lr", type=float, default=CONFIG["lr"])
     parser.add_argument("--gamma", type=float, default=CONFIG["gamma"])
+    parser.add_argument(
+        "--positions", help="Comma-separated target positions; use --positions=-1,0,1"
+    )
     parser.add_argument(
         "--hidden-size",
         type=int,
@@ -120,6 +132,14 @@ def main(argv=None, *, final_training=False):
     parser.add_argument("--per-beta-start", type=float, default=0.4)
 
     args = parser.parse_args(argv)
+
+    positions = (
+        POSITIONS.copy() if args.positions is None else parse_positions(args.positions)
+    )
+    custom_positions = positions != POSITIONS
+    if final_training and custom_positions:
+        raise ValueError("Final training requires historical positions")
+    position_options = {"positions": positions} if custom_positions else {}
 
     if not np.isfinite(args.gamma) or not 0 <= args.gamma <= 1:
         raise ValueError("Invalid discount factor")
@@ -212,6 +232,9 @@ def main(argv=None, *, final_training=False):
         ),
     }
 
+    if custom_positions:
+        config["positions"] = positions
+
     per_config = {}
     if args.replay == "per":
         per_config = {
@@ -235,6 +258,7 @@ def main(argv=None, *, final_training=False):
             "train",
             feature_set=args.feature_set,
             window=args.window,
+            **position_options,
         )
 
     agent_class = DoubleDQNAgent if args.algorithm == "ddqn" else DQNAgent
@@ -256,7 +280,7 @@ def main(argv=None, *, final_training=False):
     episode_reward = 0.0
     episode_unshaped_reward = 0.0
     episode_penalty = 0.0
-    previous_action = POSITIONS.index(0)
+    previous_action = positions.index(0)
     episode_steps = 0
     episode_losses = []
 
@@ -295,6 +319,7 @@ def main(argv=None, *, final_training=False):
                 previous_action,
                 action,
                 args.turnover_penalty,
+                positions=positions,
             )
 
             reward = raw_reward - penalty
@@ -365,7 +390,7 @@ def main(argv=None, *, final_training=False):
                     episode_reward = 0.0
                     episode_unshaped_reward = 0.0
                     episode_penalty = 0.0
-                    previous_action = POSITIONS.index(0)
+                    previous_action = positions.index(0)
                     episode_steps = 0
                     episode_losses = []
 
@@ -398,7 +423,7 @@ def main(argv=None, *, final_training=False):
 
     agents = {
         ("DDQN" if args.algorithm == "ddqn" else "DQN"): agent,
-        "Random": RandomAgent(seed=args.seed),
+        "Random": RandomAgent(n_actions=len(positions), seed=args.seed),
         "BuyAndHold": BuyAndHoldAgent(),
         "Cash": CashAgent(),
         "Short": ShortAgent(),
@@ -409,14 +434,21 @@ def main(argv=None, *, final_training=False):
     print("===== INTERNAL VALIDATION =====", flush=True)
 
     for name, policy in agents.items():
+        # Static benchmarks use the historical environment for comparability.
+        matched = name in {"DQN", "DDQN", "Random"}
+        options = position_options if matched else {}
         result = evaluate_validation(
             policy,
             seed=args.seed,
             feature_set=args.feature_set,
             window=args.window,
+            **options,
         )
-
-        comparisons.append({"agent": name, "seed": args.seed, **result})
+        row = {"agent": name, "seed": args.seed, **result}
+        if custom_positions:
+            row["action_positions"] = json.dumps(positions if matched else POSITIONS)
+            row["action_scope"] = "matched" if matched else "historical"
+        comparisons.append(row)
 
     results = pd.DataFrame(comparisons)
 
