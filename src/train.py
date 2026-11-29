@@ -81,6 +81,7 @@ def main(argv=None, *, final_training=False):
         default="base",
     )
     parser.add_argument("--lr", type=float, default=CONFIG["lr"])
+    parser.add_argument("--gamma", type=float, default=CONFIG["gamma"])
     parser.add_argument(
         "--hidden-size",
         type=int,
@@ -120,6 +121,12 @@ def main(argv=None, *, final_training=False):
 
     args = parser.parse_args(argv)
 
+    if not np.isfinite(args.gamma) or not 0 <= args.gamma <= 1:
+        raise ValueError("Invalid discount factor")
+
+    if final_training and args.gamma != CONFIG["gamma"]:
+        raise ValueError("Final training requires historical gamma")
+
     if args.replay == "per":
         if final_training or args.algorithm != "ddqn":
             raise ValueError("PER is restricted to exploratory DDQN")
@@ -150,6 +157,7 @@ def main(argv=None, *, final_training=False):
     agent_config = {
         **CONFIG,
         "lr": args.lr,
+        "gamma": args.gamma,
         "hidden_size": args.hidden_size,
     }
 
