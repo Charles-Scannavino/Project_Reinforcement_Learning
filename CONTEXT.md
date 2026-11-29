@@ -1,6 +1,6 @@
 # Contexte du projet de Deep Reinforcement Learning
 
-**Albert School · MSA-DAT07-07 · 29 novembre 2026 · Version 2.14 — travaux complémentaires**
+**29 novembre 2026 - Version 2.14.1 - E11 V4 validee**
 **Sujet de l’enseignant** — *Deep Reinforcement Learning in Trading Environment*  
 **Binôme** — Le binôme de Charles Scannavino est constitué. Le nom du second membre reste à renseigner pour la remise.  
 **Repères** — [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning) · [Suivi des travaux](./AVANCEMENT.md)
@@ -1107,3 +1107,101 @@ Les scripts refusent d'ecraser les sorties existantes.
 
 E11 repartira du controle historique E5d pour
 isoler les effets des nouveaux hyperparametres.
+
+## E11 - Validation V4 (29 novembre 2026)
+
+### Protocole experimental
+
+- Controle historique : E5d.
+- Algorithme : DDQN, replay uniforme.
+- Gamma : 0.99.
+- Positions : -1, 0, 0.5, 1, 2.
+- Graines : 42, 43, 44.
+- Budget : 80 000 interactions par entrainement.
+- CPU et autres hyperparametres E5d conserves.
+- Un seul hyperparametre explicite modifie par variante.
+- Validation V4 : 17 juillet au 17 aout 2026.
+- Aucun nouvel usage du test officiel.
+
+### Resultats V4
+
+| Agent | Parametre modifie | Rendement moyen | Ecart-type | Gain vs E5d |
+|---|---|---:|---:|---:|
+| E5d | Controle | +2.0633 % | 4.6140 | 0.0000 |
+| E11a | Buffer 10000 | -9.5367 % | 13.2188 | -11.6000 |
+| E11b | Buffer 25000 | -8.0633 % | 10.2799 | -10.1267 |
+| E11c | Buffer 100000 | -1.1933 % | 9.7985 | -3.2567 |
+| E11d | Batch 32 | -1.8333 % | 5.8651 | -3.8967 |
+| E11e | Batch 128 | -2.3600 % | 3.7487 | -4.4233 |
+| E11f | Batch 256 | -3.9100 % | 1.9322 | -5.9733 |
+| E11g | Target 100 | -10.1933 % | 9.4173 | -12.2567 |
+| E11h | Target 500 | -3.1000 % | 2.2350 | -5.1633 |
+| E11i | Target 1000 | -6.1267 % | 3.7570 | -8.1900 |
+| E11j | Train freq 1 | -0.2400 % | 3.2116 | -2.3033 |
+| E11k | Train freq 8 | -3.2633 % | 6.4654 | -5.3267 |
+
+Rendement du marche : -1.54 %.
+Les rendements sont issus des CSV historiques arrondis.
+Les gains et ecarts-types sont exprimes en points.
+
+### Budget d'optimisation
+
+- E5d et E11a-i : 19 751 mises a jour par modele.
+- E11j : 79 001 mises a jour.
+- E11k : 9 876 mises a jour.
+- E11f : 5 056 256 transitions echantillonnees.
+- E11j : 5 056 064 transitions echantillonnees.
+- Les transitions echantillonnees peuvent etre reutilisees.
+- Le budget d'interactions est constant, pas le cout de calcul.
+
+### Analyse comportementale
+
+- E11g : 66.49 % de changements d'action.
+- E11f : 1.26 % de changements d'action.
+- E11f : 141.90 % d'exposition cible absolue.
+- E11j : 41.14 % de changements d'action.
+- E5d : 7.22 % de changements d'action.
+- Les commissions et le risque seront mesures par rejeu.
+
+### Conclusions provisoires
+
+E5d reste le meilleur controle sur V4.
+Les onze variantes E11 ont un gain moyen negatif.
+E11j est la meilleure nouvelle variante sur cette fenetre.
+E11c obtient le meilleur rendement individuel : +10.12 %,
+mais presente une dispersion importante.
+
+Aucune superiorite statistique n'est demontree.
+Conserver toutes les variantes pour V1, V2 et V3.
+Les fenetres restent des validations internes reutilisees.
+E5d officiel, ses poids et son CSV restent figes.
+
+### Reproduction
+
+    uv run python -m src.analyze_training_hyperparameters --scope v4
+
+- [Resultats V4](results/training_hyperparameters_v4/)
+- [Graphiques V4](figures/training_hyperparameters_v4/)
+
+### Validation et avancement
+
+- 11 smoke tests E11 valides.
+- 33 entrainements complets E11 V4.
+- 36 modeles analyses avec E5d.
+- 2 640 000 nouvelles interactions.
+- 799 908 nouvelles mises a jour.
+- 7 CSV et 8 PNG E11 V4.
+- Ruff conforme et 172 tests reussis.
+- Artefacts officiels inchanges.
+
+Etat du projet au jalon E11 V4 :
+
+- 42 configurations experimentales.
+- 280 entrainements complets hors smoke tests.
+- 22 400 000 interactions d'apprentissage.
+- 90 graphiques generes.
+- 172 tests reussis.
+
+Prochain jalon : 99 entrainements complementaires
+sur V1, V2 et V3, puis analyse des 144 modeles
+et diagnostics financiers E11.
