@@ -1,0 +1,6 @@
+agent,seed,portfolio_return,market_return,excess_return,steps,total_reward,action_changes,terminated,truncated,action_0_count,action_1_count,action_2_count,action_positions,action_scope,action_3_count,action_4_count
+DDQN,43,-0.07339999999999999,-0.1574,0.08400000000000002,743,-0.076278281422188,19,False,True,0,732,11,"[0.0, 0.5, 1.0]",matched,,
+Random,43,-0.0973,-0.1574,0.060100000000000015,743,-0.1023528902149253,480,False,True,241,243,259,"[0.0, 0.5, 1.0]",matched,,
+BuyAndHold,43,-0.1575,-0.1574,-9.999999999998899e-05,743,-0.17139587199439169,1,False,True,0,0,0,"[-1, 0, 0.5, 1, 2]",historical,743.0,0.0
+Cash,43,0.0,-0.1574,0.1574,743,0.0,0,False,True,0,743,0,"[-1, 0, 0.5, 1, 2]",historical,0.0,0.0
+Short,43,0.1573,-0.1574,0.3147,743,0.14609790946927068,1,False,True,743,0,0,"[-1, 0, 0.5, 1, 2]",historical,0.0,0.0

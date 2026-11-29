@@ -1,6 +1,6 @@
 # Contexte du projet de Deep Reinforcement Learning
 
-**Albert School · MSA-DAT07-07 · 29 novembre 2026 · Version 2.13 — travaux complémentaires**
+**Albert School · MSA-DAT07-07 · 29 novembre 2026 · Version 2.14 — travaux complémentaires**
 **Sujet de l’enseignant** — *Deep Reinforcement Learning in Trading Environment*  
 **Binôme** — Le binôme de Charles Scannavino est constitué. Le nom du second membre reste à renseigner pour la remise.  
 **Repères** — [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning) · [Suivi des travaux](./AVANCEMENT.md)
@@ -920,7 +920,7 @@ Résultats disponibles :
 - 87 tests réussis.
 - Poids, configuration et CSV officiels inchangés.
 
-### État actuel du projet
+### État du projet a la cloture de E9
 
 - 27 configurations expérimentales.
 - 199 entraînements complets hors smoke tests.
@@ -932,6 +932,178 @@ Résultats disponibles :
 - E5d : modèle officiel inchangé.
 - Prochain jalon : E10, espace des actions.
 
-E10 repartira de Gamma 0,99 afin d'isoler l'effet
+E10 est repartie de Gamma 0,99 afin d'isoler l'effet
 de l'espace des actions. Une combinaison avec
 Gamma 0,995 pourra être étudiée séparément.
+
+## E10 - Bilan complet de l'espace des actions (v2.14)
+
+### Protocole
+
+E10 est terminee experimentalement. Les bilans
+precedents sont conserves a titre historique.
+
+- Double DQN, Gamma 0.99.
+- Replay uniforme sans remise.
+- Architecture 7-128-128-N, CPU.
+- Graines 42, 43 et 44.
+- Quatre fenetres internes V1 a V4.
+- 80 000 interactions par entrainement.
+- 19 751 mises a jour par entrainement.
+- 48 nouveaux entrainements complets E10.
+- 12 controles historiques E5d reutilises.
+- 60 modeles compares et rejoues.
+- 43 860 transitions financieres reconciliees.
+- Aucun usage du test officiel pour la selection.
+
+### Espaces des actions
+
+| Agent | Positions | Actions | Parametres |
+| --- | --- | ---: | ---: |
+| E5d | [-1, 0, 0.5, 1, 2] | 5 | 18181 |
+| E10a | [-1, 0, 1] | 3 | 17923 |
+| E10b | [0, 0.5, 1] | 3 | 17923 |
+| E10c | [-1, -0.5, 0, 0.5, 1] | 5 | 18181 |
+| E10d | [-1, -0.5, 0, 0.25, 0.5, 0.75, 1] | 7 | 18439 |
+
+Random utilise les actions disponibles pour chaque
+configuration. Cash, Short et BuyAndHold restent
+des references historiques communes.
+
+### Robustesse temporelle
+
+Rendements historiques arrondis par l'environnement.
+
+| Agent | Moyenne (%) | Ecart-type (pts) | Minimum (%) | Maximum (%) | Gain vs E5d (pts) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| E5d | 0.2842 | 9.7478 | -23.00 | 17.88 | 0.0000 |
+| E10a | -4.5875 | 7.2438 | -15.75 | 6.93 | -4.8717 |
+| E10b | -2.7725 | 4.1027 | -8.10 | 2.51 | -3.0567 |
+| E10c | -2.1008 | 5.6474 | -15.63 | 5.33 | -2.3850 |
+| E10d | 1.3092 | 3.7116 | -6.48 | 9.74 | 1.0250 |
+
+### Rendements nets exacts par fenetre (%)
+
+| Agent | V1 | V2 | V3 | V4 |
+| --- | ---: | ---: | ---: | ---: |
+| E5d | 0.4614 | -3.9957 | 2.6064 | 2.0673 |
+| E10a | -4.5109 | -10.5008 | 1.9392 | -5.2739 |
+| E10b | 0.5371 | -4.1099 | -4.7258 | -2.7903 |
+| E10c | -0.2134 | -6.7874 | 0.6074 | -2.0052 |
+| E10d | 2.0673 | 2.0792 | 0.7062 | 0.3883 |
+
+### Rendement et risque financiers
+
+| Agent | Rendement (%) | Drawdown (%) | Volatilite horaire (%) | Sharpe | Sortino |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| E5d | 0.2849 | 10.9383 | 0.3721 | 0.002348 | 0.004452 |
+| E10a | -4.5866 | 11.9302 | 0.3284 | -0.020579 | -0.026951 |
+| E10b | -2.7722 | 7.4688 | 0.2581 | -0.010494 | -0.013689 |
+| E10c | -2.0996 | 7.7111 | 0.2369 | -0.012441 | -0.016020 |
+| E10d | 1.3103 | 6.3146 | 0.2400 | 0.005783 | 0.009504 |
+
+Ratios horaires non annualises, taux sans risque nul.
+E10a V2 seed42 reste en Cash. Ses ratios sont
+indefinis et conserves en NaN.
+Moyennes Sharpe/Sortino : 11 observations pour E10a,
+12 pour les autres agents.
+
+### Decomposition du P&L
+
+Moyennes en USDT, capital initial de 1 000 USDT.
+
+| Agent | Holding P&L | Commissions | Interets nets | P&L net |
+| --- | ---: | ---: | ---: | ---: |
+| E5d | 15.7225 | 12.8361 | -0.0375 | 2.8489 |
+| E10a | -25.0931 | 20.6204 | -0.1525 | -45.8661 |
+| E10b | -16.1114 | 11.6108 | 0.0000 | -27.7222 |
+| E10c | -10.2856 | 10.7038 | -0.0069 | -20.9963 |
+| E10d | 19.5530 | 6.4488 | -0.0014 | 13.1028 |
+
+P&L net = Holding P&L - commissions + interets nets.
+La decomposition est comptable, non contrefactuelle.
+
+### Activite et exposition
+
+| Agent | Turnover | Changements (%) | Cible signee (%) | Cible absolue (%) | Exposition reelle absolue (%) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| E5d | 141.7608 | 12.1602 | -5.0481 | 93.3819 | 93.3721 |
+| E10a | 214.8175 | 24.1517 | -16.8322 | 78.5581 | 79.7033 |
+| E10b | 118.5807 | 25.0164 | 55.3083 | 55.3083 | 55.2346 |
+| E10c | 109.1307 | 17.3858 | 18.1012 | 56.6801 | 56.2780 |
+| E10d | 62.9266 | 15.0572 | 18.1695 | 62.5168 | 61.7009 |
+
+E10d utilise les sept positions disponibles.
+Les positions longues 0.25, 0.5 et 0.75
+representent 59.48 % de ses 8 772 decisions.
+
+### Conclusions et limites
+
+E10d est la meilleure configuration de E10.
+Elle depasse E5d de 1.025 point en moyenne historique
+et de 1.0254 point selon les valorisations exactes.
+
+Elle reduit les commissions d'environ 49.76 %,
+le drawdown moyen de 42.27 % et le turnover de 55.61 %.
+Les changements plus frequents ne se traduisent
+donc pas necessairement par des couts superieurs.
+
+E10d obtient huit validations positives sur douze,
+bat le marche neuf fois et E5d six fois.
+Elle presente une moyenne positive sur les quatre
+fenetres, mais ne bat pas E5d sur chacune.
+
+E9d conserve un rendement moyen superieur (1.5815 %).
+E10d presente un meilleur compromis empirique
+rendement-risque-couts.
+
+La granularite, les limites de position et la taille
+de la couche de sortie changent simultanement.
+La superiorite statistique n'est pas demontree.
+
+E9d et E10d restent des candidats exploratoires.
+Une combinaison ulterieure pourra etre testee
+separement sur les validations internes.
+E5d officiel reste fige.
+
+### Reproduction des analyses
+
+    uv run python -m src.analyze_action_space --scope v4
+    uv run python -m src.analyze_action_space --scope all
+    uv run python -m src.analyze_action_space_diagnostics
+    uv run python -m src.plot_action_space_diagnostics
+
+Les scripts refusent d'ecraser les sorties existantes.
+
+- [Resultats V4](results/action_space_v4/)
+- [Robustesse](results/action_space_robustness/)
+- [Diagnostics financiers](results/action_space_diagnostics/)
+- [Graphiques V4](figures/action_space_v4/)
+- [Graphiques de robustesse](figures/action_space_robustness/)
+- [Graphiques financiers](figures/action_space_diagnostics/)
+
+### Validation technique
+
+- Quatre smoke tests E10.
+- 48 entrainements complets E10.
+- 60 modeles controles.
+- 43 860 transitions financieres reconciliees.
+- 18 CSV de synthese et diagnostic E10.
+- 23 graphiques E10.
+- Ruff conforme.
+- 122 tests reussis.
+- Poids, configuration et CSV officiels inchanges.
+
+### Etat actuel du projet
+
+- 31 configurations experimentales.
+- 247 entrainements complets hors smoke tests.
+- 19 760 000 interactions d'apprentissage.
+- 82 graphiques.
+- 122 tests reussis.
+- E8, E9 et E10 terminees experimentalement.
+- E5d officiel inchange.
+- Prochain jalon : E11, replay, batch, cible et frequence.
+
+E11 repartira du controle historique E5d pour
+isoler les effets des nouveaux hyperparametres.

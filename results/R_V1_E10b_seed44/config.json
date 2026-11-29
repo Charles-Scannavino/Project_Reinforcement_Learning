@@ -1,0 +1,28 @@
+{
+  "hidden_size": 128,
+  "lr": 0.0001,
+  "gamma": 0.99,
+  "batch_size": 64,
+  "buffer_size": 50000,
+  "target_update_freq": 250,
+  "algorithm": "ddqn",
+  "feature_set": "base",
+  "seed": 44,
+  "steps": 80000,
+  "device": "cpu",
+  "learning_starts": 1000,
+  "train_freq": 4,
+  "epsilon_decay_steps": 40000,
+  "epsilon_min": 0.1,
+  "turnover_penalty": 0.0,
+  "window": "V1",
+  "train_start": "2025-08-17",
+  "train_end_exclusive": "2026-04-17",
+  "validation_start": "2026-04-17",
+  "validation_end_exclusive": "2026-05-17",
+  "positions": [
+    0.0,
+    0.5,
+    1.0
+  ]
+}
