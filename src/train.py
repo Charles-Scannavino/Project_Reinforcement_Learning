@@ -45,6 +45,22 @@ EPSILON_DECAY_STEPS = 40000
 EPSILON_MIN = 0.05
 
 
+def planned_updates(
+    steps,
+    train_freq,
+    batch_size=CONFIG["batch_size"],
+):
+    if train_freq <= 0 or batch_size <= 0:
+        raise ValueError("Invalid update schedule")
+
+    first_step = max(LEARNING_STARTS, batch_size)
+
+    return max(
+        0,
+        steps // train_freq - (first_step - 1) // train_freq,
+    )
+
+
 def epsilon_at(
     step,
     decay_steps=EPSILON_DECAY_STEPS,
@@ -91,6 +107,14 @@ def main(argv=None, *, final_training=False):
     )
     parser.add_argument("--lr", type=float, default=CONFIG["lr"])
     parser.add_argument("--gamma", type=float, default=CONFIG["gamma"])
+    parser.add_argument("--buffer-size", type=int, default=CONFIG["buffer_size"])
+    parser.add_argument("--batch-size", type=int, default=CONFIG["batch_size"])
+    parser.add_argument(
+        "--target-update-freq",
+        type=int,
+        default=CONFIG["target_update_freq"],
+    )
+    parser.add_argument("--train-freq", type=int, default=TRAIN_FREQ)
     parser.add_argument(
         "--positions", help="Comma-separated target positions; use --positions=-1,0,1"
     )
@@ -174,11 +198,47 @@ def main(argv=None, *, final_training=False):
     if args.hidden_size <= 0:
         raise ValueError("Invalid hidden size")
 
+    hyperparameters = {
+        "buffer_size": args.buffer_size,
+        "batch_size": args.batch_size,
+        "target_update_freq": args.target_update_freq,
+        "train_freq": args.train_freq,
+    }
+
+    if any(value <= 0 for value in hyperparameters.values()):
+        raise ValueError("Invalid training hyperparameters")
+
+    if args.batch_size > args.buffer_size:
+        raise ValueError("Batch size exceeds buffer capacity")
+
+    if final_training:
+        historical = {
+            "buffer_size": CONFIG["buffer_size"],
+            "batch_size": CONFIG["batch_size"],
+            "target_update_freq": CONFIG["target_update_freq"],
+            "train_freq": TRAIN_FREQ,
+        }
+
+        if hyperparameters != historical:
+            raise ValueError("Final training requires historical hyperparameters")
+
+    updates_budget = planned_updates(
+        args.steps,
+        args.train_freq,
+        args.batch_size,
+    )
+
+    if updates_budget < 1:
+        raise ValueError("Training budget permits no optimizer updates")
+
     agent_config = {
         **CONFIG,
         "lr": args.lr,
         "gamma": args.gamma,
         "hidden_size": args.hidden_size,
+        "buffer_size": args.buffer_size,
+        "batch_size": args.batch_size,
+        "target_update_freq": args.target_update_freq,
     }
 
     if args.steps <= LEARNING_STARTS:
@@ -213,7 +273,7 @@ def main(argv=None, *, final_training=False):
         "steps": args.steps,
         "device": args.device,
         "learning_starts": LEARNING_STARTS,
-        "train_freq": TRAIN_FREQ,
+        "train_freq": args.train_freq,
         "epsilon_decay_steps": args.epsilon_decay_steps,
         "epsilon_min": args.epsilon_min,
         "turnover_penalty": args.turnover_penalty,
@@ -241,8 +301,7 @@ def main(argv=None, *, final_training=False):
             "per_alpha": args.per_alpha,
             "per_beta_start": args.per_beta_start,
             "per_beta_end": 1.0,
-            "per_updates": args.steps // TRAIN_FREQ
-            - (LEARNING_STARTS - 1) // TRAIN_FREQ,
+            "per_updates": updates_budget,
         }
         config.update({"replay": "per", **per_config})
 
@@ -342,7 +401,7 @@ def main(argv=None, *, final_training=False):
                 done,
             )
 
-            if step >= LEARNING_STARTS and step % TRAIN_FREQ == 0:
+            if step >= LEARNING_STARTS and step % args.train_freq == 0:
                 loss = agent.train_step()
 
                 if loss is not None:
@@ -406,6 +465,11 @@ def main(argv=None, *, final_training=False):
 
     finally:
         env.close()
+
+    if agent.updates != updates_budget:
+        raise RuntimeError(
+            f"Unexpected optimizer updates: {agent.updates} != {updates_budget}"
+        )
 
     elapsed = time.perf_counter() - start
 
