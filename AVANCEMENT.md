@@ -1,6 +1,6 @@
 # Avancement du projet de Deep Reinforcement Learning
 
-**29 novembre 2026 · Version 2.10 · Reproductibilité validée, E8 en préparation**  
+**29 novembre 2026 · Version 2.11 · E8 validée sur V4, robustesse à réaliser**  
 **Équipe** — Binôme constitué. Charles Scannavino a ajouté son binôme au dépôt privé. Le nom du second membre reste à renseigner pour la remise.  
 **Échéance** — Code et `evaluation_results.csv` à remettre avant le passage du binôme, à la dernière séance. Date et heure à confirmer.  
 **Repères** — [Consignes et protocole](./CONTEXT.md) · [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning)
@@ -514,3 +514,75 @@ Validation locale à partir de `a321899` : clone neuf, environnement virtuel neu
 Branche `phase-8-prioritized-replay`, commit `4dc1bd7` : nouveau `src/agents/per.py`, `tests/test_per.py`, options de `src/train.py` réservées au DDQN exploratoire. Le chemin uniforme historique et le modèle de remise sont inchangés. PER proportionnel avec arbres somme/minimum, tirages indépendants avec remise, priorité brute |TD|+1e-6, insertion au maximum historique, mises à jour des indices répétés par maximum, pondération IS normalisée par le maximum global, beta linéaire de 0,4 à 1 sur les mises à jour planifiées. MSE pondérée et cible Double DQN inchangée. Alpha nul est uniforme **avec remise**, et non identique au ReplayBuffer historique sans remise. Sept cas de tests nouveaux prévus (72 tests attendus). Aucun test ni entraînement E8 encore exécuté.
 
 Protocole : E5d contrôle (lr=1e-4, largeur 128, gamma=0,99, epsilon min 0,10, décroissance 40000, pénalité nulle, 80000 interactions, CPU), variantes E8a/b/c alpha 0,3/0,6/1. Contrôle supplémentaire E8u alpha=0, pour distinguer l'effet de l'échantillonnage avec remise. Smoke tests V4, puis trois graines 42/43/44 par variante sur V4 et comparaison avec E5d historique ; extension aux fenêtres V1–V3 après validation des résultats. Beta évolue sur les mises à jour (19751 pour 80000 interactions). Aucune consultation du test officiel pour la sélection ; comparaisons rétrospectives exclusivement internes. Les résultats historiques et les poids/CSV de remise restent figés. Mesures de risque et coût des nouveaux agents à instrumenter avant comparaison finale.
+
+## E8 — Résultats V4 validés et publiés (v2.11)
+
+**Date :** 29 novembre 2026.
+**Commit expérimental :** `921b2a5`.
+**Branche :** `phase-8-prioritized-replay`.
+
+### Validation technique
+
+- 72 tests unitaires réussis, Ruff conforme.
+- 4 smoke tests réussis.
+- 12 entraînements complets de 80 000 interactions.
+- 19 751 mises à jour par entraînement.
+- 743 transitions de validation par agent.
+- 57 fichiers publiés et contrôlés.
+- 12 configurations distantes vérifiées.
+
+### Résultats sur V4
+
+| Configuration | Alpha | Moyenne (%) | Écart-type (pts) | Gain vs E5d (pts) | Changements moyens |
+|---|---:|---:|---:|---:|---:|
+| E5d | - | 2,0633 | 4,6140 | 0 | 53,67 |
+| E8a | 0,3 | -0,6467 | 3,9127 | -2,7100 | 305,33 |
+| E8c | 1,0 | -2,1733 | 3,2486 | -4,2367 | 174,67 |
+| E8b | 0,6 | -2,7367 | 1,1951 | -4,8000 | 50,00 |
+| E8u | 0 | -7,9567 | 9,7768 | -10,0200 | 152,67 |
+
+### Conclusion scientifique
+
+Aucune variante PER ne dépasse E5d en rendement
+moyen sur V4. E8a est la meilleure variante PER.
+E8b réduit la dispersion entre graines et légèrement
+les changements de position, mais reste déficitaire.
+
+Les variantes avec priorisation dépassent E8u en
+moyenne, sans démontrer une supériorité sur E5d.
+
+La dispersion entre graines ne mesure pas la
+volatilité financière. Les changements de position
+ne mesurent pas directement les commissions.
+
+Les pertes MSE pondérées et non pondérées ne sont
+pas directement comparables.
+
+### Avancement cumulé
+
+- 23 configurations expérimentales.
+- 115 entraînements complets.
+- 9 200 000 interactions hors smoke tests.
+- 72 tests unitaires réussis.
+- 25 graphiques.
+
+### Résultats et visualisations
+
+- [Comparaison](results/E8_comparison.csv)
+- [Synthèse](results/E8_summary.csv)
+- [Gains appariés](results/E8_gains_vs_E5d.csv)
+- [Graphiques](figures/per/)
+
+### Prochaine étape
+
+Réaliser 36 entraînements complémentaires sur
+V1, V2 et V3 avec E8u, E8a, E8b et E8c,
+graines 42, 43 et 44.
+
+Comparer aux résultats historiques E5d, puis
+instrumenter les risques et les coûts réels.
+
+Le modèle officiel E5d et le CSV de remise restent
+figés. Ces expériences sont exploratoires et ne
+doivent pas utiliser la période officielle pour
+sélectionner une nouvelle configuration.
