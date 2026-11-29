@@ -1,6 +1,6 @@
 # Contexte du projet de Deep Reinforcement Learning
 
-**29 novembre 2026 - Version 2.14.1 - E11 V4 validee**
+**29 novembre 2026 - Version 2.15 - E11 validee**
 **Sujet de l’enseignant** — *Deep Reinforcement Learning in Trading Environment*  
 **Binôme** — Le binôme de Charles Scannavino est constitué. Le nom du second membre reste à renseigner pour la remise.  
 **Repères** — [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning) · [Suivi des travaux](./AVANCEMENT.md)
@@ -1205,3 +1205,153 @@ Etat du projet au jalon E11 V4 :
 Prochain jalon : 99 entrainements complementaires
 sur V1, V2 et V3, puis analyse des 144 modeles
 et diagnostics financiers E11.
+
+## E11 - Bilan complet des hyperparametres (v2.15)
+
+### Protocole
+
+- Controle historique E5d, DDQN avec replay uniforme.
+- Quatre fenetres internes V1-V4 et trois graines.
+- 80 000 interactions par entrainement, CPU.
+- Gamma 0.99 et espace d'actions historique.
+- Un seul hyperparametre explicite modifie par variante.
+- 132 nouveaux entrainements complets E11.
+- 144 modeles analyses, dont 12 controles E5d.
+- Aucun nouvel usage du test officiel.
+
+### Resultats financiers exacts
+
+Moyennes sur 12 validations par configuration.
+Capital initial : 1000 USDT.
+Sharpe et Sortino horaires, non annualises, taux sans risque nul.
+
+| Agent | Net return (%) | MDD (%) | Volatility (%) | Fees (USDT) | Turnover | Sharpe | Sortino |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| E5d | +0.2849 | 10.9383 | 0.3721 | 12.8361 | 141.7608 | 0.002348 | 0.004452 |
+| E11i | -0.1319 | 10.4012 | 0.3559 | 4.3952 | 43.7481 | -0.001840 | -0.000389 |
+| E11h | -0.7919 | 9.7296 | 0.3683 | 18.2315 | 191.9265 | 0.001134 | 0.012429 |
+| E11d | -2.7676 | 11.9594 | 0.4379 | 48.4662 | 502.2567 | -0.006615 | -0.007779 |
+| E11f | -2.9907 | 13.6113 | 0.4773 | 8.1334 | 84.1902 | -0.006495 | -0.006954 |
+| E11b | -3.5847 | 12.6075 | 0.3983 | 26.0046 | 272.5750 | -0.011616 | -0.015612 |
+| E11c | -4.2263 | 12.3529 | 0.3738 | 12.4323 | 122.8727 | -0.013673 | -0.015432 |
+| E11k | -5.4616 | 13.4911 | 0.4397 | 13.9104 | 146.7877 | -0.014147 | -0.018112 |
+| E11e | -5.8858 | 14.9618 | 0.5050 | 16.4644 | 167.7900 | -0.014622 | -0.019835 |
+| E11j | -6.3713 | 14.8215 | 0.4397 | 33.9444 | 361.9006 | -0.011495 | -0.011880 |
+| E11a | -7.4512 | 14.3904 | 0.4495 | 32.1984 | 354.6596 | -0.019380 | -0.026223 |
+| E11g | -8.7605 | 16.7263 | 0.4170 | 52.8180 | 572.1772 | -0.026261 | -0.035279 |
+
+### Conclusions scientifiques
+
+E5d conserve le meilleur rendement moyen de E11.
+Les valeurs historiques restent preferees pour le
+rendement parmi les configurations testees :
+
+- Replay buffer : 50 000.
+- Batch size : 64.
+- Target update frequency : 250.
+- Training frequency : 4.
+
+E11i (cible 1000) est la meilleure nouvelle variante
+en rendement moyen, mais ne depasse pas E5d.
+Elle reduit les commissions de 65.76 % environ
+et le turnover de 69.14 % environ.
+
+E11i gagne 6 validations sur 12 en rendement positif,
+bat le marche 5 fois et E5d 5 fois.
+Elle reste un candidat exploratoire secondaire.
+
+E11h (cible 500) obtient le plus faible drawdown moyen
+de E11 et le meilleur Sortino moyen de E11.
+
+E11d (batch 32) obtient un holding P&L moyen
+de +20.8024 USDT, mais paie 48.4662 USDT de commissions.
+La decomposition comptable ne constitue pas
+une simulation contrefactuelle sans frais.
+
+E11g (cible 100) obtient le pire rendement moyen,
+les commissions et le drawdown moyens les plus eleves.
+
+E11j effectue 79 001 mises a jour par entrainement,
+contre 19 751 pour E5d.
+Sa loss finale moyenne est la plus faible,
+mais son rendement net est de -6.3713 % environ.
+La loss ne constitue pas une mesure directe
+de la qualite financiere de la politique.
+
+### Limites experimentales
+
+- Les fenetres sont des validations internes reutilisees.
+- Les trois graines ne constituent pas trois marches independants.
+- Aucune superiorite statistique n'est demontree.
+- Le budget d'interactions est constant, pas le budget de calcul.
+- Modifier train_freq change aussi le nombre de mises a jour
+  et de synchronisations du reseau cible.
+- Le buffer de 100 000 ne contient que 80 000 transitions au maximum.
+- Les transitions echantillonnees incluent leur reutilisation.
+- E11g V4 seed42, E11h V2 seed44 et E11k V4 seed42
+  restent integralement en cash.
+- Les ratios de risque indefinis sont conserves manquants.
+  Pour E11g, E11h et E11k, leurs moyennes reposent sur 11 runs.
+
+### Comparaison avec E9 et E10
+
+E9d : rendement net moyen +1.5815 %.
+E10d : rendement net moyen +1.3103 %, drawdown 6.3146 %,
+commissions 6.4488 USDT.
+E11i : commissions 4.3952 USDT, rendement -0.1319 %.
+
+E9d et E10d restent les candidats exploratoires prioritaires.
+E11i est un candidat secondaire pour une combinaison
+ulterieure separee, eventuellement E14.
+
+E5d officiel reste fige et ses six artefacts sont inchanges.
+Aucune nouvelle selection sur le test officiel.
+
+### Reproduction
+
+    uv run python -m src.analyze_training_hyperparameters --scope v4
+    uv run python -m src.analyze_training_hyperparameters --scope all
+    uv run python -m src.analyze_training_hyperparameters_diagnostics
+    uv run python -m src.plot_training_hyperparameters_diagnostics
+
+Les scripts refusent d'ecraser les sorties existantes.
+Le rejeu financier requiert les poids experimentaux locaux.
+
+- [Resultats V4](results/training_hyperparameters_v4/)
+- [Robustesse](results/training_hyperparameters_robustness/)
+- [Diagnostics financiers](results/training_hyperparameters_diagnostics/)
+- [Graphiques V4](figures/training_hyperparameters_v4/)
+- [Graphiques robustesse](figures/training_hyperparameters_robustness/)
+- [Graphiques financiers](figures/training_hyperparameters_diagnostics/)
+
+### Validation technique
+
+- 11 smoke tests E11, exclus du bilan des entrainements.
+- 132 nouveaux entrainements complets.
+- 10 560 000 nouvelles interactions.
+- 3 199 632 nouvelles mises a jour de l'optimiseur.
+- 99 entrainements V1-V3 : 35 min 50 s.
+- 144 modeles rejoues en 30.58 s.
+- 105 264 transitions financieres reconciliees.
+- Erreur maximale de reconciliation : 0.0.
+- 18 CSV de synthese et diagnostic E11.
+- 27 graphiques E11.
+- Ruff conforme et 172 tests reussis.
+
+### Etat du projet
+
+- 42 configurations experimentales.
+- 379 entrainements complets, dont 378 experimentaux et 1 final.
+- 30 320 000 interactions hors smoke tests.
+- 109 graphiques.
+- 172 tests reussis.
+- E8 a E11 terminees experimentalement.
+
+### Prochain jalon
+
+E12 : feature engineering causal, controle E5d
+et comparaison avec le momentum E2.
+
+Verifier les indicateurs, la causalite, le warm-up,
+les dimensions des observations et l'absence de fuite temporelle.
+Conserver la separation officielle et le protocole V1-V4.
