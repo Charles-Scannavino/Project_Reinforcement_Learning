@@ -1,4 +1,20 @@
-"""Core shared utilities for RL trading configuration, I/O, preprocessing, and stats."""
+"""Shared utilities for RL trading config, I/O, preprocessing, stats, and analytics.
+
+Re-exports lightweight core modules eagerly (:mod:`src.rl_trading.config`,
+:mod:`src.rl_trading.io`, :mod:`src.rl_trading.preprocessing`,
+:mod:`src.rl_trading.stats`, and :mod:`src.rl_trading.stress_test`).
+
+Unified analytics submodules with heavier optional runtime dependencies
+(``torch``, ``matplotlib``, ``gym-trading-env``) are imported directly on demand
+to avoid eager backend initialization and circular imports:
+
+- :mod:`src.rl_trading.experiments`: study registries, schema-tolerant run
+  loaders, paired multi-seed aggregation, and CLI output helpers.
+- :mod:`src.rl_trading.diagnostics`: unified transaction-level financial
+  diagnostics replay engine for E8-E11 studies.
+- :mod:`src.rl_trading.plotting`: headless Matplotlib plotting primitives and
+  the 10-figure financial diagnostics report suite.
+"""
 
 from __future__ import annotations
 

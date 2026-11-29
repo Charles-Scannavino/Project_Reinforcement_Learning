@@ -1,20 +1,19 @@
-"""Shared constants, validation, I/O, and aggregation utilities for RL experiments.
+"""Shared experiment registries, run validation, and aggregation utilities.
 
-This module serves as the single source of truth for validation window schedules,
-canonical hyperparameters, schema-tolerant run loading, atomic output writing,
-artifact SHA-256 verification, and paired multi-seed experiment aggregation.
+Re-exports canonical repository paths, seeds, and atomic I/O helpers from
+:mod:`src.rl_trading.config` and :mod:`src.rl_trading.io`, derives the
+step-indexed validation window schedule and baseline DDQN hyperparameters from
+those single sources of truth, and provides schema-tolerant run loaders,
+numerical reconciliation guards, CLI output helpers, and paired multi-seed
+aggregation for the E8-E11 studies.
 """
 
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import logging
-import shutil
-import tempfile
-from collections.abc import Iterable, Iterator, Mapping, Sequence
-from contextlib import contextmanager
+from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -22,17 +21,31 @@ import numpy as np
 import pandas as pd
 import torch
 
+from src.rl_trading.config import (
+    DEFAULT_CONFIG,
+    EPSILON_DECAY_STEPS,
+    FIGURES,
+    LEARNING_STARTS,
+    MODELS,
+    POSITIONS,
+    RESULTS,
+    ROOT,
+    SEEDS,
+    TRAIN_FREQ,
+    TRAIN_START,
+)
+from src.rl_trading.config import WINDOWS as _WINDOW_SPECS
+from src.rl_trading.io import (
+    atomic_output_dir,
+    read_json,
+    require,
+    sha256_file,
+    verify_protected_files,
+)
+
 logger = logging.getLogger(__name__)
 
-ROOT: Path = Path(__file__).resolve().parents[2]
-RESULTS: Path = ROOT / "results"
-MODELS: Path = ROOT / "models"
-FIGURES: Path = ROOT / "figures"
-
-SEEDS: tuple[int, ...] = (42, 43, 44)
-TRAIN_START: str = "2025-08-17"
-
-HISTORICAL_POSITIONS: tuple[float, ...] = (-1, 0, 0.5, 1, 2)
+HISTORICAL_POSITIONS: tuple[float, ...] = tuple(POSITIONS)
 DEFAULT_ACTION_LABELS: tuple[str, ...] = (
     "Short",
     "Cash",
@@ -60,53 +73,34 @@ VALIDATION_NUMERIC_METRICS: tuple[str, ...] = (
     "total_reward",
 )
 
-# Validation windows: (start_utc_date, end_utc_date_exclusive, expected_hourly_steps).
+# Validation windows derived from config.WINDOWS:
+# (validation_start_utc, validation_end_utc_exclusive, expected_hourly_transitions).
+# An episode spanning N hourly candles executes exactly N - 1 environment steps.
 WINDOWS: dict[str, tuple[str, str, int]] = {
-    "V1": ("2026-04-17", "2026-05-17", 719),
-    "V2": ("2026-05-17", "2026-06-17", 743),
-    "V3": ("2026-06-17", "2026-07-17", 719),
-    "V4": ("2026-07-17", "2026-08-17", 743),
+    name: (
+        spec.validation_start,
+        spec.validation_end_exclusive,
+        spec.validation_steps - 1,
+    )
+    for name, spec in _WINDOW_SPECS.items()
 }
 
-# Frozen baseline DDQN hyperparameters shared across E5d, E8, E9, E10, and E11.
+# Frozen E5d baseline DDQN hyperparameters shared across E8, E9, E10, and E11.
+# Uses E5d's epsilon_min=0.10 (versus config.EPSILON_MIN=0.05 for earlier E1-E4 runs).
 COMMON_CONFIG: dict[str, Any] = {
     "algorithm": "ddqn",
     "feature_set": "base",
     "device": "cpu",
     "steps": 80000,
-    "lr": 0.0001,
-    "gamma": 0.99,
-    "hidden_size": 128,
-    "buffer_size": 50000,
-    "batch_size": 64,
-    "target_update_freq": 250,
-    "learning_starts": 1000,
-    "train_freq": 4,
-    "epsilon_decay_steps": 40000,
+    **DEFAULT_CONFIG,
+    "learning_starts": LEARNING_STARTS,
+    "train_freq": TRAIN_FREQ,
+    "epsilon_decay_steps": EPSILON_DECAY_STEPS,
     "epsilon_min": 0.1,
 }
 
 DEFAULT_EXPECTED_UPDATES: int = 19751
 STATE_SIZE_BASE: int = 7
-
-
-def require(
-    condition: Any,
-    message: str,
-    exc_type: type[Exception] = ValueError,
-) -> None:
-    """Raise ``exc_type`` with ``message`` when ``condition`` is falsy.
-
-    Replaces runtime ``assert`` statements so validation remains active even
-    under ``python -O``.
-
-    Args:
-        condition: Boolean-convertible invariant to verify.
-        message: Error description raised on failure.
-        exc_type: Exception class to raise (defaults to ``ValueError``).
-    """
-    if not bool(condition):
-        raise exc_type(message)
 
 
 def require_allclose(
@@ -210,71 +204,23 @@ def require_frames_close(
             )
 
 
-def sha256_file(path: Path) -> str:
-    """Return the lowercase hexadecimal SHA-256 digest of ``path``."""
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def snapshot_hashes(paths: Iterable[Path]) -> dict[Path, str]:
+def snapshot_hashes(paths: Iterable[Path | str]) -> dict[Path, str]:
     """Compute SHA-256 digests for all protected artifact paths before a run."""
-    return {path: sha256_file(path) for path in paths}
+    return verify_protected_files(list(paths))
 
 
-def verify_hashes(hashes: Mapping[Path, str]) -> None:
+def verify_hashes(hashes: Mapping[Path | str, str]) -> None:
     """Verify every snapshotted file still matches its original SHA-256 digest."""
-    for path, original in hashes.items():
-        if sha256_file(path) != original:
-            raise RuntimeError(f"Protected file changed: {path}")
+    verify_protected_files(hashes)
 
 
-def read_json(path: Path) -> dict[str, Any]:
-    """Load a UTF-8 JSON object from ``path``."""
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-def check_output_target(target: Path, *, overwrite: bool = False) -> None:
+def check_output_target(target: Path | str, *, overwrite: bool = False) -> None:
     """Fail fast if ``target`` exists and ``overwrite`` is disabled."""
-    if target.exists() and not overwrite:
+    dest = Path(target)
+    if dest.exists() and not overwrite:
         raise FileExistsError(
-            f"Output already exists (pass --overwrite or --output-dir): {target}"
+            f"Output already exists (pass --overwrite or --output-dir): {dest}"
         )
-
-
-@contextmanager
-def atomic_output_dir(
-    target: Path,
-    *,
-    overwrite: bool = False,
-) -> Iterator[Path]:
-    """Stage directory outputs in a sibling temp folder and publish atomically.
-
-    All writes occur inside a temporary sibling directory created via
-    ``Path(temp) / "staging"`` so partial outputs are never left behind on
-    failure. On clean exit, the staging directory is renamed into ``target``.
-
-    Args:
-        target: Final destination directory path.
-        overwrite: Replace an existing ``target`` directory when ``True``.
-
-    Yields:
-        Path to the writable temporary staging directory.
-    """
-    check_output_target(target, overwrite=overwrite)
-    target.parent.mkdir(parents=True, exist_ok=True)
-
-    with tempfile.TemporaryDirectory(dir=target.parent) as temp:
-        staging = Path(temp) / "staging"
-        staging.mkdir()
-        yield staging
-
-        if target.exists():
-            if not overwrite:
-                raise FileExistsError(target)
-            if target.is_dir():
-                shutil.rmtree(target)
-            else:
-                target.unlink()
-        staging.rename(target)
 
 
 def run_name(
@@ -1184,3 +1130,57 @@ def load_hyperparam_run(
         "final_loss": float(training.iloc[-1]["mean_loss"]),
         "random_pct": 100.0 * float(validation.loc["Random", "portfolio_return"]),
     }
+
+
+__all__ = [
+    "ACTION_COLUMNS_5",
+    "ACTION_SPACE_ALL_POSITIONS",
+    "ACTION_SPACE_EXPERIMENTS",
+    "BASELINES",
+    "COMMON_CONFIG",
+    "DEFAULT_ACTION_LABELS",
+    "DEFAULT_EXPECTED_UPDATES",
+    "FIGURES",
+    "GAMMA_EXPERIMENTS",
+    "HISTORICAL_POSITIONS",
+    "HYPERPARAM_BUDGET_KEYS",
+    "HYPERPARAM_EXPERIMENTS",
+    "HYPERPARAM_KEYS",
+    "MODELS",
+    "PER_EXPERIMENTS",
+    "POSITION_LABELS",
+    "RESULTS",
+    "ROOT",
+    "SEEDS",
+    "STATE_SIZE_BASE",
+    "TRAIN_START",
+    "VALIDATION_NUMERIC_METRICS",
+    "WINDOWS",
+    "add_output_args",
+    "add_paired_control_columns",
+    "atomic_output_dir",
+    "check_output_target",
+    "compute_paired_gains",
+    "expected_mlp_parameters",
+    "load_action_space_run",
+    "load_and_validate_training",
+    "load_gamma_run",
+    "load_hyperparam_run",
+    "load_per_run",
+    "planned_updates",
+    "read_json",
+    "require",
+    "require_allclose",
+    "require_array_equal",
+    "require_frames_close",
+    "resolve_dual_outputs",
+    "run_name",
+    "sha256_file",
+    "snapshot_hashes",
+    "summarize_runs",
+    "validate_experiment_panel",
+    "validate_run_config",
+    "validate_validation_row",
+    "verify_checkpoint_weights",
+    "verify_hashes",
+]
