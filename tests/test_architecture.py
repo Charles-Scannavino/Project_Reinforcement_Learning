@@ -7,7 +7,7 @@ from src.agents.dqn import DoubleDQNAgent
 
 
 @pytest.mark.parametrize(
-    "hidden_size, expected_parameters",
+    ("hidden_size", "expected_parameters"),
     [
         (32, 1477),
         (64, 4997),
