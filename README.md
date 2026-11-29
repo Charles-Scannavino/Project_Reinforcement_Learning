@@ -2,7 +2,7 @@
 
 Projet académique en binôme — Albert School · MSA-DAT07-07.
 
-**État au 28 novembre 2026 — version 2.8 — travaux complémentaires :** phases 1 à 6 exécutées ; 103 entraînements, 8 240 000 interactions hors smoke tests, 58/58 tests locaux (dont 6 nouveaux en phase 6E). E5d final : +8,927 % sur le test officiel, marché +21,12 %, excès -12,193 points. Modèle, évaluateur et [CSV officiel](eval/evaluation_results.csv) publiés et contrôlés ; diagnostics V4 et officiel publiés ; analyse des coûts, extensions exploratoires, soutenance et remise restantes.
+**État au 29 novembre 2026 — version 2.9 — travaux complémentaires :** phases 1 à 6 exécutées ; 103 entraînements, 8 240 000 interactions hors smoke tests, 65/65 tests locaux (dont 13 nouveaux en phase 6E). E5d final : +8,927 % sur le test officiel, marché +21,12 %, excès -12,193 points. Modèle, évaluateur et [CSV officiel](eval/evaluation_results.csv) publiés et contrôlés ; diagnostics et coûts V4 et officiels publiés ; reproductibilité, extensions exploratoires, soutenance et remise restantes.
 
 - [Contexte, consignes et protocole](CONTEXT.md)
 - [Avancement et journal expérimental](AVANCEMENT.md)
@@ -495,7 +495,7 @@ Statistiques recalculées indépendamment à partir des dix lignes du [CSV offic
 
 ## Phase 6E — Diagnostic approfondi du modèle figé (28 novembre 2026)
 
-**Statut : diagnostics V4 et officiel réalisés, publiés et contrôlés ; analyse des coûts à implémenter.** Branche `phase-6e-deep-analysis` issue du commit officiel `10ce550`. Le modèle E5d, sa configuration, les poids et le CSV officiel restent inchangés. Les scripts `src/analyze_final.py`, `src/plot_experiments.py` et `tests/test_analysis.py` sont publiés au jalon `6ee3ac6` ; formatage local réussi, Ruff conforme, 58 tests réussis en 2,27 s au dernier contrôle (52 historiques + 6 nouveaux). Aucun nouvel entraînement ; cumul inchangé de 103 entraînements et 8 240 000 interactions hors smoke tests.
+**Statut : diagnostics et analyse des coûts V4 et officielle réalisés et publiés ; reproductibilité à vérifier.** Branche `phase-6e-deep-analysis` issue du commit officiel `10ce550`. Le modèle E5d, sa configuration, les poids et le CSV officiel restent inchangés. Les scripts `src/analyze_final.py`, `src/plot_experiments.py` et `tests/test_analysis.py` sont publiés au jalon `6ee3ac6` ; formatage local réussi, Ruff conforme, 58 tests réussis en 2,27 s au dernier contrôle (52 historiques + 6 nouveaux). Aucun nouvel entraînement ; cumul inchangé de 103 entraînements et 8 240 000 interactions hors smoke tests.
 
 La reproduction V4 correspond au CSV du contrôle technique initial, avec dix épisodes complets de 743 décisions, soit 7 430 décisions et 7 440 observations de trajectoire vérifiées localement (reset inclus). Les contrôles du script confirment les poids et le CSV source inchangés. Cinq CSV et 14 PNG V4 sont publiés au commit `5edf754` : dix graphiques expérimentaux et quatre graphiques V4. Le diagnostic officiel est publié au commit `0b96f40`.
 
@@ -555,7 +555,7 @@ Les variations de position cible ne mesurent pas le volume monétaire. L'agent n
 
 **Résultats et graphiques :** [diagnostic V4](results/analysis/V4/), [diagnostic officiel](results/analysis/official/), [graphiques expérimentaux](figures/experiments/), [graphiques V4](figures/V4/), [graphiques officiels](figures/official/). Le CSV officiel de remise, la configuration et les poids restent ceux de `10ce550`. Les travaux ultérieurs sont des diagnostics ou des expériences exploratoires post-test, non une nouvelle sélection officielle.
 
-### Phase 6E.5 — Inspection des coûts (préparation validée, instrumentation à faire)
+### Phase 6E.5 — Inspection des coûts (historique de préparation, 28 novembre)
 
 Le journal du 28 novembre confirme l'inspection du code installé de Gym Trading Env 0.3.5. Le portefeuille initial vaut 1 000 unités de devise. `TradingEnv._take_action` ne déclenche une transaction que si la position cible change. La transaction intervient au prix courant, puis l'environnement avance d'une heure, traite les éventuels ordres limites (non utilisés par notre agent), met à jour les intérêts et valorise le portefeuille. `Portfolio.valorisation(p)` vaut `(asset - interest_asset) * p + fiat - interest_fiat`. Les actifs et la monnaie peuvent être négatifs pour représenter les emprunts.
 
@@ -564,7 +564,33 @@ Le journal du 28 novembre confirme l'inspection du code installé de Gym Trading
 - Prochaine implémentation : instrumenter les opérations réelles du portefeuille sans modifier ses règles. Pour chaque heure, mesurer la commission par différence de valorisation au prix de transaction, puis le P&L de détention avec les quantités nettes après transaction au changement de prix, enfin l'effet de la mise à jour des intérêts au nouveau prix. Réconcilier ces composantes avec la variation exacte de valorisation, avec tolérance numérique. Le turnover sera défini comme le notionnel brut échangé rapporté à la valorisation avant trade (somme par épisode), en distinguant remboursements et trades. Tester achat, vente, short, levier, absence de transaction, réduction de dette, mise à jour répétée et cas de frais nuls.
 - Prévoir `src/analyze_costs.py`, `tests/test_costs.py`, historiques de transactions, réconciliation et graphiques dans un dossier séparé. Vérifier d'abord V4 puis rejouer seulement le modèle officiel figé ; ne pas modifier le modèle, l'évaluateur ou le CSV de remise. Aucune mesure chiffrée des frais/turnover exacts n'est encore disponible. Ne pas attribuer la sous-performance aux seuls coûts avant réconciliation.
 
-**Reprise :** phase 6E.5 (instrumentation et tests des coûts), puis 6E.6 (reproductibilité), E8 PER, E9 gamma, E10 positions, E11 replay/cible, E12 features, E13 entraînement, puis autres algorithmes. Soutenance et remise à préparer. Aucun nouvel entraînement depuis le modèle final ; 103 entraînements, 8 240 000 interactions hors smoke tests.
+### Phase 6E.5 — Coûts et turnover : analyse réalisée et publiée (29 novembre 2026)
+
+Reconstruction déterministe des opérations de `TargetPortfolio` (Gym Trading Env 0.3.5), à partir des trajectoires déjà publiées, sans réentraîner ni relancer l'agent. `src/analyze_costs.py` mesure la commission au prix d'exécution, le notionnel brut hors remboursement, le P&L de détention et l'effet de la mise à jour des passifs ; `tests/test_costs.py` couvre sept cas (achats, ventes, short, levier, détention, frais nuls, remplacement et remboursement des intérêts). Chaque transition vérifie valorisation, position réelle et récompense historique. Identité comptable : variation de valeur = P&L de détention - commissions + effet net des intérêts. Contrôles locaux : 14 860 transitions, 20 épisodes, 10 410 changements, erreur de réconciliation affichée nulle. Poids, configuration et CSV de remise inchangés. Dernier contrôle Ruff conforme, 65 tests réussis en 2,28 s.
+
+| Moyenne par épisode (USDT simulés, sauf indication) | V4 | Officielle |
+|---|---:|---:|
+| Capital initial | 1000 | 1000 |
+| Capital final | 859,472722 | 1089,294398 |
+| Rendement non arrondi (%) | -14,052728 | +8,929440 |
+| Commissions | 126,478217 | 121,165131 |
+| Commissions / capital initial (%) | 12,647822 | 12,116513 |
+| Notionnel brut cumulé | 1264782,169141 | 1211651,305972 |
+| Turnover cumulé (sans unité) | 1335,441337 | 1093,712632 |
+| Intérêts remboursés mesurés | 0 | 0 |
+| Effet net des intérêts | -0,002518494 | -0,003124112 |
+| P&L de détention | -14,046542 | +210,462653 |
+| P&L net | -140,527278 | +89,294398 |
+| Changements de position | 566,1 | 474,9 |
+| Erreur maximale de réconciliation | 0 | 0 |
+
+Statistiques recalculées sur les deux CSV de synthèse distants (10 lignes chacun). Les deux grands historiques et quatre PNG sont présents ; leurs tailles sont vérifiées, pas leur contenu binaire intégral à distance. Les commissions représentent 90,0 % de la perte nette V4, 57,57 % des gains de détention officiels et environ 99,39 % de l'écart comptable au marché officiel non arrondi (+21,120454 %). Le turnover diminue de 18,1 % entre les périodes mais reste élevé. Le P&L de détention est calculé sur la trajectoire réellement soumise aux coûts ; ce n'est pas un scénario sans frais ni une démonstration causale. Les intérêts nuls remboursés ne signifient pas absence d'emprunt ; la bibliothèque remplace les passifs. Le CSV enseignant conserve +8,927 %, marché +21,12 %, écart -12,193 points. V4 est in-sample pour le modèle final ; dix épisodes d'une période ne sont pas dix marchés indépendants.
+
+Publication : V4 `adfd75b` (quatre fichiers), officiel et graphiques `f39020e` (sept fichiers). Incident : le script graphique n'avait pas été créé lors du premier essai (os error 2 / No module named src.plot_costs) ; création, formatage, génération des quatre PNG puis publication réussis. Les 480 fichiers historiques sont inchangés avant la mise à jour documentaire. Les graphiques transmis ont été examinés visuellement ; le sixième épisode est moins performant dans les deux périodes, les commissions progressent presque continuellement. Les axes des graphiques par épisode diffèrent entre périodes, et les intérêts nets très faibles ne sont pas affichés séparément dans ce graphique ; la cascade les inclut.
+
+**Livrables :** [coûts V4](results/cost_analysis/V4/), [coûts officiels](results/cost_analysis/official/), [quatre graphiques](figures/cost_analysis/). Total : 14 CSV de diagnostic et 22 PNG, 65 tests, 103 entraînements et 8 240 000 interactions hors smoke tests.
+
+**Prochain jalon — 6E.6 :** installation propre avec dépendances verrouillées et données préparées, contrôle des 65 tests, reproduction du CSV figé dans un espace distinct sans écraser le livrable. Vérifier la procédure de préparation des données et signaler toute dépendance réseau ou plateforme. Ensuite E8 PER, E9 gamma, E10 positions, E11 replay/cible, E12 features, E13 entraînement et autres algorithmes : travaux exploratoires, sans nouvelle sélection sur la période officielle. Les diagnostics motivent aussi une étude ciblée de la maîtrise des coûts, sans garantir qu'une pénalité ou PER améliore les rendements. Soutenance et remise restent à préparer.
 
 ## 8. Phase 7 — Soutenance et remise (prévue)
 
@@ -582,6 +608,8 @@ Présenter la problématique, les données, le choix de DQN, les premiers résul
 ├── pyproject.toml
 ├── uv.lock
 ├── src/
+│   ├── analyze_costs.py
+│   ├── plot_costs.py
 │   ├── analyze_final.py
 │   ├── plot_experiments.py
 │   ├── evaluate_final.py
@@ -673,7 +701,8 @@ Présenter la problématique, les données, le choix de DQN, les premiers résul
     ├── test_windows.py
     ├── test_final.py
     ├── test_final_evaluation.py
-    └── test_analysis.py
+    ├── test_analysis.py
+    └── test_costs.py
 ```
 
 Les dossiers de données et de modèles sont générés localement. Les notebooks de référence de l'enseignant ne sont pas inclus. Ne versionner ni les environnements virtuels ni les secrets.
@@ -688,7 +717,7 @@ Les dossiers de données et de modèles sont générés localement. Les notebook
 | 4. Entraînement | Terminée, résultats B0 publiés et vérifiés |
 | 5. Optimisation | E1 à E7 et robustesse publiées |
 | 6. Évaluation officielle | Réalisée et publiée (`eb7836f`) |
-| 6E. Analyse approfondie | Diagnostics V4 et officiel publiés ; analyse des coûts à réaliser |
+| 6E. Analyse approfondie | Diagnostics et coûts V4 et officiels publiés ; reproductibilité à vérifier |
 | 7. Soutenance et remise | À faire |
 | 8–9. Extensions exploratoires | Plan E8–E13 et autres modèles documenté ; non implémentés |
 
