@@ -1,6 +1,6 @@
 # Avancement du projet de Deep Reinforcement Learning
 
-**29 novembre 2026 · Version 2.9 · Diagnostics et coûts publiés**  
+**29 novembre 2026 · Version 2.10 · Reproductibilité validée, E8 en préparation**  
 **Équipe** — Binôme constitué. Charles Scannavino a ajouté son binôme au dépôt privé. Le nom du second membre reste à renseigner pour la remise.  
 **Échéance** — Code et `evaluation_results.csv` à remettre avant le passage du binôme, à la dernière séance. Date et heure à confirmer.  
 **Repères** — [Consignes et protocole](./CONTEXT.md) · [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning)
@@ -31,7 +31,8 @@
 - [x] Publier V4 et le diagnostic officiel du modèle figé ; 10 CSV et 18 PNG.
 - [x] Inspecter la version installée de Gym Trading Env 0.3.5 pour préparer l'analyse des coûts.
 - [x] Mesurer frais et turnover monétaire : 14 860 transitions réconciliées, quatre graphiques et quatre CSV publiés, 65 tests.
-- [ ] Vérifier reproductibilité, réaliser extensions exploratoires E8–E13 et autres modèles.
+- [x] Vérifier la reproductibilité sur clone neuf (cache brut, six datasets identiques, 65 tests, CSV officiel reproduit).
+- [ ] Valider E8 puis réaliser les extensions exploratoires E8–E13 et autres modèles.
 - [ ] Préparer la soutenance et réaliser la remise.
 
 - [x] E1 Double DQN : 16/16 tests, Ruff conforme, smoke test et trois entraînements terminés ; commit `1c2e7ce` et résultats vérifiés.
@@ -52,7 +53,7 @@
 - [x] Phase 5B : fenêtres configurables, 44 tests, contrôle V4, quatre smoke tests, 45 entraînements locaux.
 - [x] Contrôler et agréger les CSV originaux, publier code et résultats (`1a8b29c`).
 
-**Prochain jalon.** Phase 6E.6 : vérifier la reproductibilité sur installation propre, puis E8 PER.
+**Prochain jalon.** E8 : tester le PER, exécuter les smoke tests internes avant les entraînements complets.
 
 ### Bilan consolidé des phases 1 à 5 — 28 novembre 2026
 
@@ -503,3 +504,13 @@ Publication : V4 `adfd75b` (quatre fichiers), officiel et graphiques `f39020e` (
 | 28 novembre 2026 | V4 publiée `5edf754` ; diagnostic officiel publié `0b96f40`, 58 tests en 2,27 s, 10 CSV et 18 PNG ; résultats reproduits, poids inchangés. | Diagnostic comparatif terminé, coûts exacts non mesurés. |
 | 28 novembre 2026 | Inspection de TradingEnv et Portfolio 0.3.5 réussie ; intérêts affectés à chaque pas, non cumulés par addition. | Reprise phase 6E.5 : instrumentation, tests et réconciliation des coûts. |
 | 29 novembre 2026 | Coûts V4 `adfd75b`, officiels et figures `f39020e` ; 65 tests en 2,28 s, Ruff conforme ; erreur de script manquant résolue. | Phase 6E.5 publiée ; reproductibilité puis PER. |
+
+## Phase 6E.6 — Reproductibilité sur clone indépendant (29 novembre 2026)
+
+Validation locale à partir de `a321899` : clone neuf, environnement virtuel neuf, `uv sync --locked` réussi (134 paquets installés), Python 3.12.16, PyTorch 2.9.1+cu128, NumPy 2.2.6, pandas 2.3.3, Gymnasium 1.2.1, Gym Trading Env 0.3.5, Matplotlib 3.10.7, pytest 9.2.0 et Ruff 0.17.6. L'avertissement de hardlink de uv a entraîné une copie des fichiers, sans échec d'installation. Le fichier brut de confiance a été copié, les scripts de préparation/split/momentum ont été réexécutés ; égalité exacte des six DataFrames (8760×11, 744×11, 8016×11, 744×11, 8016×14, 744×14). Ruff conforme, 65 tests en 11,86 s. Le CSV de référence a été préservé dans le clone ; l'évaluation officielle du modèle figé a reproduit ses dix lignes et six colonnes (atol=1e-12, rtol=1e-9), +8,927 % vs +21,12 %, excès -12,193 points, 743 transitions par épisode. SHA256 des poids conforme. Aucun réentraînement, téléchargement neuf des données ni validation multiplateforme ; ne pas pousser depuis le clone de reproduction.
+
+## E8 — Prioritized Experience Replay (implémentation initiale, à valider)
+
+Branche `phase-8-prioritized-replay`, commit `4dc1bd7` : nouveau `src/agents/per.py`, `tests/test_per.py`, options de `src/train.py` réservées au DDQN exploratoire. Le chemin uniforme historique et le modèle de remise sont inchangés. PER proportionnel avec arbres somme/minimum, tirages indépendants avec remise, priorité brute |TD|+1e-6, insertion au maximum historique, mises à jour des indices répétés par maximum, pondération IS normalisée par le maximum global, beta linéaire de 0,4 à 1 sur les mises à jour planifiées. MSE pondérée et cible Double DQN inchangée. Alpha nul est uniforme **avec remise**, et non identique au ReplayBuffer historique sans remise. Sept cas de tests nouveaux prévus (72 tests attendus). Aucun test ni entraînement E8 encore exécuté.
+
+Protocole : E5d contrôle (lr=1e-4, largeur 128, gamma=0,99, epsilon min 0,10, décroissance 40000, pénalité nulle, 80000 interactions, CPU), variantes E8a/b/c alpha 0,3/0,6/1. Contrôle supplémentaire E8u alpha=0, pour distinguer l'effet de l'échantillonnage avec remise. Smoke tests V4, puis trois graines 42/43/44 par variante sur V4 et comparaison avec E5d historique ; extension aux fenêtres V1–V3 après validation des résultats. Beta évolue sur les mises à jour (19751 pour 80000 interactions). Aucune consultation du test officiel pour la sélection ; comparaisons rétrospectives exclusivement internes. Les résultats historiques et les poids/CSV de remise restent figés. Mesures de risque et coût des nouveaux agents à instrumenter avant comparaison finale.

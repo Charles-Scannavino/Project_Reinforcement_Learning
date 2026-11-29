@@ -2,7 +2,7 @@
 
 Projet académique en binôme — Albert School · MSA-DAT07-07.
 
-**État au 29 novembre 2026 — version 2.9 — travaux complémentaires :** phases 1 à 6 exécutées ; 103 entraînements, 8 240 000 interactions hors smoke tests, 65/65 tests locaux (dont 13 nouveaux en phase 6E). E5d final : +8,927 % sur le test officiel, marché +21,12 %, excès -12,193 points. Modèle, évaluateur et [CSV officiel](eval/evaluation_results.csv) publiés et contrôlés ; diagnostics et coûts V4 et officiels publiés ; reproductibilité, extensions exploratoires, soutenance et remise restantes.
+**État au 29 novembre 2026 — version 2.10 — travaux complémentaires :** phases 1 à 6 exécutées ; 103 entraînements, 8 240 000 interactions hors smoke tests, 65/65 tests locaux (dont 13 nouveaux en phase 6E). E5d final : +8,927 % sur le test officiel, marché +21,12 %, excès -12,193 points. Modèle, évaluateur et [CSV officiel](eval/evaluation_results.csv) publiés et contrôlés ; diagnostics et coûts V4 et officiels publiés ; reproductibilité validée sur clone neuf avec cache brut ; extensions exploratoires, soutenance et remise restantes.
 
 - [Contexte, consignes et protocole](CONTEXT.md)
 - [Avancement et journal expérimental](AVANCEMENT.md)
@@ -717,7 +717,7 @@ Les dossiers de données et de modèles sont générés localement. Les notebook
 | 4. Entraînement | Terminée, résultats B0 publiés et vérifiés |
 | 5. Optimisation | E1 à E7 et robustesse publiées |
 | 6. Évaluation officielle | Réalisée et publiée (`eb7836f`) |
-| 6E. Analyse approfondie | Diagnostics et coûts V4 et officiels publiés ; reproductibilité à vérifier |
+| 6E. Analyse approfondie | Diagnostics et coûts V4 et officiels publiés ; reproductibilité validée |
 | 7. Soutenance et remise | À faire |
 | 8–9. Extensions exploratoires | Plan E8–E13 et autres modèles documenté ; non implémentés |
 
@@ -729,3 +729,13 @@ Actualiser ce README avec les commandes vérifiées, les configurations effectiv
 - Cours et corrigé TD3 (DQN et Double DQN).
 - [Documentation Gym Trading Env](https://gym-trading-env.readthedocs.io/en/latest/).
 - [API Binance — Klines](https://developers.binance.com/docs/binance-spot-api-docs/rest-api/market-data-endpoints#klinecandlestick-data).
+
+## Phase 6E.6 — Reproductibilité sur clone indépendant (29 novembre 2026)
+
+Validation locale à partir de `a321899` : clone neuf, environnement virtuel neuf, `uv sync --locked` réussi (134 paquets installés), Python 3.12.16, PyTorch 2.9.1+cu128, NumPy 2.2.6, pandas 2.3.3, Gymnasium 1.2.1, Gym Trading Env 0.3.5, Matplotlib 3.10.7, pytest 9.2.0 et Ruff 0.17.6. L'avertissement de hardlink de uv a entraîné une copie des fichiers, sans échec d'installation. Le fichier brut de confiance a été copié, les scripts de préparation/split/momentum ont été réexécutés ; égalité exacte des six DataFrames (8760×11, 744×11, 8016×11, 744×11, 8016×14, 744×14). Ruff conforme, 65 tests en 11,86 s. Le CSV de référence a été préservé dans le clone ; l'évaluation officielle du modèle figé a reproduit ses dix lignes et six colonnes (atol=1e-12, rtol=1e-9), +8,927 % vs +21,12 %, excès -12,193 points, 743 transitions par épisode. SHA256 des poids conforme. Aucun réentraînement, téléchargement neuf des données ni validation multiplateforme ; ne pas pousser depuis le clone de reproduction.
+
+## E8 — Prioritized Experience Replay (implémentation initiale, à valider)
+
+Branche `phase-8-prioritized-replay`, commit `4dc1bd7` : nouveau `src/agents/per.py`, `tests/test_per.py`, options de `src/train.py` réservées au DDQN exploratoire. Le chemin uniforme historique et le modèle de remise sont inchangés. PER proportionnel avec arbres somme/minimum, tirages indépendants avec remise, priorité brute |TD|+1e-6, insertion au maximum historique, mises à jour des indices répétés par maximum, pondération IS normalisée par le maximum global, beta linéaire de 0,4 à 1 sur les mises à jour planifiées. MSE pondérée et cible Double DQN inchangée. Alpha nul est uniforme **avec remise**, et non identique au ReplayBuffer historique sans remise. Sept cas de tests nouveaux prévus (72 tests attendus). Aucun test ni entraînement E8 encore exécuté.
+
+Protocole : E5d contrôle (lr=1e-4, largeur 128, gamma=0,99, epsilon min 0,10, décroissance 40000, pénalité nulle, 80000 interactions, CPU), variantes E8a/b/c alpha 0,3/0,6/1. Contrôle supplémentaire E8u alpha=0, pour distinguer l'effet de l'échantillonnage avec remise. Smoke tests V4, puis trois graines 42/43/44 par variante sur V4 et comparaison avec E5d historique ; extension aux fenêtres V1–V3 après validation des résultats. Beta évolue sur les mises à jour (19751 pour 80000 interactions). Aucune consultation du test officiel pour la sélection ; comparaisons rétrospectives exclusivement internes. Les résultats historiques et les poids/CSV de remise restent figés. Mesures de risque et coût des nouveaux agents à instrumenter avant comparaison finale.
