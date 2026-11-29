@@ -149,8 +149,8 @@ uv run pytest -q
 # Entraînement exploratoire standard (ex. DDQN V4)
 uv run python -m src.train --algorithm ddqn --run-id demo_smoke_seed42 --steps 1200 --seed 42
 
-# Entraînement avec améliorations RL V2 (opt-in, interdit en mode --final)
-uv run python -m src.train --algorithm ddqn --run-id demo_v2_seed42 --steps 1200 --seed 42 \
+# Entraînement avec améliorations RL V2 (opt-in, interdit en mode final_training=True via src.train_final)
+uv run python -m src.train --algorithm ddqn --replay per --run-id demo_v2_seed42 --steps 1200 --seed 42 \
   --bootstrap-on-truncation --loss huber --grad-clip 10.0 --layer-norm \
   --per-stratified --per-is-norm batch --output-dir /tmp/demo_v2
 

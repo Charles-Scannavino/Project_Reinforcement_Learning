@@ -125,10 +125,10 @@ uv run python -m src.plot_costs --output-dir /tmp/cost_plots
 uv run python -m src.stress_test_costs --output-dir /tmp/stress_test
 ```
 
-Les améliorations **RL V2** sont disponibles sur `src.train` en mode **opt-in** (inactives par défaut pour préserver la reproductibilité bit-à-bit de `B0–E11` et interdites avec `--final`) :
+Les améliorations **RL V2** sont disponibles sur `src.train` en mode **opt-in** (inactives par défaut pour préserver la reproductibilité bit-à-bit de `B0–E11` et interdites en mode `final_training=True` via `src.train_final`) :
 
 ```bash
-uv run python -m src.train --algorithm ddqn --run-id demo_v2_seed42 --steps 1200 --seed 42 \
+uv run python -m src.train --algorithm ddqn --replay per --run-id demo_v2_seed42 --steps 1200 --seed 42 \
   --bootstrap-on-truncation --loss huber --grad-clip 10.0 --layer-norm \
   --per-stratified --per-is-norm batch --output-dir /tmp/demo_v2
 ```
