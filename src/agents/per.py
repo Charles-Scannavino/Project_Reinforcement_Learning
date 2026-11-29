@@ -89,8 +89,13 @@ class PrioritizedReplayBuffer(ReplayBuffer):
 
 class PrioritizedDoubleDQNAgent(DoubleDQNAgent):
     def __init__(
-        self, *, per_alpha=0.6, per_beta_start=0.4, per_beta_end=1.0,
-        per_updates=19751, **kwargs
+        self,
+        *,
+        per_alpha=0.6,
+        per_beta_start=0.4,
+        per_beta_end=1.0,
+        per_updates=19751,
+        **kwargs,
     ):
         if not 0 <= per_beta_start <= per_beta_end <= 1 or per_updates < 1:
             raise ValueError("Invalid beta schedule")
