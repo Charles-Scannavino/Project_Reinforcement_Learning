@@ -1,5 +1,7 @@
 # Analyse complémentaire plan
 
+**Équipe du projet : Charles Scannavino et Jonathan Bouniol.**
+
 **État consolidé au 30 novembre 2026 — v2.17.1 — E13 V4 validée localement.**
 
 > Ces documents conservent l'historique scientifique complet v2.16 et le suivi consolidé du projet. Les sections antérieures sont des états historiques datés, et non le statut courant. La réorganisation RL V2 et la PR n°8 sont intégrées dans le dépôt principal (commit `cb06707`). La documentation structurée dans `docs/` est conservée sur les branches intégrées. Les résultats de la campagne E13 V4 sont validés localement mais pas encore publiés ; le contenu et les résultats effectivement disponibles dépendent de la branche consultée.
@@ -10,7 +12,7 @@
 - 313 tests sur le socle intégré ; 293 réussis et 20 ignorés sans données locales ; 53 tests E12 hors ligne réussis.
 - Contrôle E5d V4 graine 42 : 80 000 interactions, 19 751 updates, 18 181 paramètres reproduits exactement ; aucun écart de poids. Cette preuve ne couvre pas toutes les graines et fenêtres.
 - E13 V4 : 24/24 entraînements, 2 760 000 interactions, 684 024 updates, 27 modèles contrôlés avec E5d et 20 061 décisions ; durée 11 min 05,408 s. Ruff conforme, 313 tests en 4,36 s. Artefacts historiques et officiels préservés.
-- Moyennes V4 (rendements arrondis des CSV, trois graines) : E5d et E13g +2,063333 %, E13b -0,900000 %, E13h -2,446667 %, E13c -3,696667 %, E13d -3,866667 %, E13f -4,643333 %, E13a -6,003333 %, E13e -6,630000 %. Marché -1,54 %. E13g et E5d ont des rendements et comptes d'actions identiques ; l'égalité des poids et l'activité réelle du clipping restent à vérifier.
+- Moyennes V4 (rendements arrondis des CSV, trois graines) : E5d et E13g +2,063333 %, E13b -0,900000 %, E13h -2,446667 %, E13c -3,696667 %, E13d -3,866667 %, E13f -4,643333 %, E13a -6,003333 %, E13e -6,630000 %. Marché -1,54 %. E13g et E5d ont des rendements, comptes d'actions et tenseurs de poids finaux exactement identiques pour les trois graines V4 (écart maximal nul). L'activité réelle du clipping reste inconnue. Analyse V4 terminée en 2,284 s ; 7 graphiques générés. Correction Ruff E501 et nouveaux tests de régression à effectuer avant publication.
 - Cumul local hors smoke tests et réentraînements techniques : 59 configurations, 511 entraînements complets (510 expérimentaux + 1 officiel), 41 720 000 interactions.
 - Prochaines étapes : analyse V4 reproductible, publication, 72 entraînements V1–V3 (8 280 000 interactions, 2 052 072 updates), analyse globale, diagnostics financiers. Conserver les huit configurations E13a–h ; E13i (checkpoints indépendants), E13j (six mois), E13k (historique étendu sous réserve des consignes) restent à préparer.
 - Le modèle officiel E5d graine 42 et `eval/evaluation_results.csv` restent figés au commit scientifique `10ce550`. Aucun nouvel usage du test officiel.

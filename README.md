@@ -1,10 +1,15 @@
 # Deep Reinforcement Learning in Trading Environment
 
+**Équipe du projet : Charles Scannavino et Jonathan Bouniol.**
+
 **Albert School · MSA-DAT07-07 · Version 2.17 · BTC/USDT horaire (`gym-trading-env==0.3.5`)**
 
 Agent de trading horaire sur **BTC/USDT** entraîné par apprentissage par renforcement profond (*DQN*, *Double DQN*, *Prioritized Experience Replay*) dans le cadre du projet de cours basé sur le **TD n° 3 du cours (DQN / Double DQN)**.
 Le dépôt consolide **51 configurations expérimentales**, **487 entraînements complets** (`38,96 M` d'interactions hors *smoke tests*) et **134 graphiques** reproductibles.
 Le modèle officiel **`E5d`** (gelé avant toute mesure finale) atteint **`+8,93 %`** sur la fenêtre officielle contre **`+21,12 %`** pour le marché, et fait l'objet d'un diagnostic comptable complet.
+
+
+[Contexte](CONTEXT.md) · [Avancement](AVANCEMENT.md) · [Analyse complémentaire](Analyse%20compl%C3%A9mentaire%20plan.md)
 
 ---
 

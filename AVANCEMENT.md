@@ -10,7 +10,7 @@
 - 313 tests sur le socle intégré ; 293 réussis et 20 ignorés sans données locales ; 53 tests E12 hors ligne réussis.
 - Contrôle E5d V4 graine 42 : 80 000 interactions, 19 751 updates, 18 181 paramètres reproduits exactement ; aucun écart de poids. Cette preuve ne couvre pas toutes les graines et fenêtres.
 - E13 V4 : 24/24 entraînements, 2 760 000 interactions, 684 024 updates, 27 modèles contrôlés avec E5d et 20 061 décisions ; durée 11 min 05,408 s. Ruff conforme, 313 tests en 4,36 s. Artefacts historiques et officiels préservés.
-- Moyennes V4 (rendements arrondis des CSV, trois graines) : E5d et E13g +2,063333 %, E13b -0,900000 %, E13h -2,446667 %, E13c -3,696667 %, E13d -3,866667 %, E13f -4,643333 %, E13a -6,003333 %, E13e -6,630000 %. Marché -1,54 %. E13g et E5d ont des rendements et comptes d'actions identiques ; l'égalité des poids et l'activité réelle du clipping restent à vérifier.
+- Moyennes V4 (rendements arrondis des CSV, trois graines) : E5d et E13g +2,063333 %, E13b -0,900000 %, E13h -2,446667 %, E13c -3,696667 %, E13d -3,866667 %, E13f -4,643333 %, E13a -6,003333 %, E13e -6,630000 %. Marché -1,54 %. E13g et E5d ont des rendements, comptes d'actions et tenseurs de poids finaux exactement identiques pour les trois graines V4 (écart maximal nul). L'activité réelle du clipping reste inconnue. Analyse V4 terminée en 2,284 s ; 7 graphiques générés. Correction Ruff E501 et nouveaux tests de régression à effectuer avant publication.
 - Cumul local hors smoke tests et réentraînements techniques : 59 configurations, 511 entraînements complets (510 expérimentaux + 1 officiel), 41 720 000 interactions.
 - Prochaines étapes : analyse V4 reproductible, publication, 72 entraînements V1–V3 (8 280 000 interactions, 2 052 072 updates), analyse globale, diagnostics financiers. Conserver les huit configurations E13a–h ; E13i (checkpoints indépendants), E13j (six mois), E13k (historique étendu sous réserve des consignes) restent à préparer.
 - Le modèle officiel E5d graine 42 et `eval/evaluation_results.csv` restent figés au commit scientifique `10ce550`. Aucun nouvel usage du test officiel.
@@ -18,7 +18,7 @@
 ---
 
 **30 novembre 2026 - Version 2.16 - E12 terminee**
-**Équipe** — Binôme constitué. Charles Scannavino a ajouté son binôme au dépôt privé. Le nom du second membre reste à renseigner pour la remise.  
+**Équipe** — Charles Scannavino et Jonathan Bouniol.  
 **Échéance** — Code et `evaluation_results.csv` à remettre avant le passage du binôme, à la dernière séance. Date et heure à confirmer.  
 **Repères** — [Consignes et protocole](./CONTEXT.md) · [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning)
 
@@ -28,7 +28,8 @@
 - [x] Retenu `Project_Instruction_New_Class.ipynb` comme référence pour toutes les exigences du projet. Relevé le barème, les livrables, la fenêtre de test et le format exact de sortie de `evaluate_agent`.
 - [x] Préparé `CONTEXT.md` et ce journal à partir des modèles fournis, puis ajouté les deux documents à la racine du dépôt privé.
 - [x] Vérifié l’accès au dépôt depuis l’installation GitHub autorisée. Il était vide avant l’ajout de ces deux documents.
-- [ ] Consigner le nom du second membre pour la remise et répartir les tâches. Le DQN B0 est implémenté et entraîné ; Double DQN E1 est implémentée, entraînée et publiée.
+- [x] Consigner les deux noms : Charles Scannavino et Jonathan Bouniol.
+- [ ] Répartir les tâches. Le DQN B0 est implémenté et entraîné ; Double DQN E1 est implémentée, entraînée et publiée.
 - [x] Environnement Python 3.12 et dépendances verrouillées installés ; importations PyTorch et TradingEnv validées. Configuration publiée au commit `78eac03` sur la branche de développement.
 - [x] Notebook officiel : 22 cellules relues, copie locale vérifiée par SHA256.
 - [x] Téléchargement Binance et contrôles exécutés : 9 672 bougies brutes, 8 760 pour l’historique d’entraînement, 744 pour le test officiel ; aucune heure manquante ni doublon, OHLCV cohérents.
@@ -155,7 +156,7 @@ L'analyse relit les CSV historiques, sans réentraîner les agents. Les agrégat
 
 | Attente officielle | État | Preuve à joindre ou à référencer |
 |---|---|---|
-| Travail en binôme, une remise commune | Binôme constitué. Remise à préparer. | Deux noms et une version de remise identifiée |
+| Travail en binôme, une remise commune | Charles Scannavino et Jonathan Bouniol. Remise à préparer. | Version de remise identifiée |
 | Un ou deux algorithmes de DRL du cours, implémentés et justifiés | DQN et Double DQN implémentés, entraînés et testés | Notebook ou scripts, choix expliqué et agent initial entraîné |
 | Analyser la première version, optimiser sur preuves, comparer les essais | Diagnostic B0 et expériences E1 à E7 publiés ; robustesse validée et publiée | Configuration initiale, observation, hypothèse, résultats comparables et interprétation des échecs comme des réussites |
 | Entraînement strictement antérieur au test fixe BTC/USDT horaire | Séparation des données vérifiée ; respect à contrôler dans le futur entraînement | Bornes UTC, journal de `validate_hourly`, 744 bougies attendues sur `[2026-08-17, 2026-09-17[`, absence de recouvrement |
@@ -498,7 +499,7 @@ Publication : V4 `adfd75b` (quatre fichiers), officiel et graphiques `f39020e` (
 
 | Date | Fait vérifié | Suite |
 |---|---|---|
-| 26 novembre 2026 | Consignes et supports analysés. Cadrage et suivi publiés à la racine du dépôt privé. Charles confirme la constitution du binôme et le choix du notebook de la classe comme énoncé de référence. | Convenir du premier algorithme, préparer les données et mesurer B0. |
+| 26 novembre 2026 | Consignes et supports analysés. Cadrage et suivi publiés à la racine du dépôt privé. Charles confirme la constitution du binôme avec Jonathan Bouniol et le choix du notebook de la classe comme énoncé de référence. | Convenir du premier algorithme, préparer les données et mesurer B0. |
 | 27 novembre 2026 | Configuration publiée (`78eac03`). Pipeline de données et séparation exécutés localement ; 10/10 tests Pytest réussis. Ruff : deux alertes de style dans le test TradingEnv ; scripts de préparation déjà conformes. | Corriger le lint, relancer les tests, publier les scripts et tests sur la branche de développement. Puis choisir les paramètres B0 en binôme. |
 | 27 novembre 2026 | Corrections Ruff terminées ; `uv run ruff check src tests` : aucune erreur ; `uv run pytest -v` : 10/10 en 0,35 s. | Publier les quatre fichiers locaux validés (`src/prepare_data.py`, `src/split_data.py`, `tests/test_data.py`, `tests/test_trading_env.py`) puis vérifier `main`. Aucun entraînement DRL exécuté. |
 | 27 novembre 2026 | Phase 2 clôturée : commit `3dda73b` publié sur `main` et `phase-2-data-preparation`. Présence des quatre scripts et tests vérifiée. Dernière exécution locale : 10/10 tests réussis et Ruff sans erreur. | Choisir et implémenter la baseline DRL B0 ; comparer les performances sur la validation interne. Aucun entraînement ni test de performance officiel encore effectué. |
