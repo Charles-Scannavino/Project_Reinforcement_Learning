@@ -59,3 +59,101 @@ Ce document trace l'historique chronologique du projet, ses commits majeurs, l'Ã
 
 Cumul : 51 configurations, 487 entrainements complets,
 38 960 000 interactions hors smoke tests et 134 graphiques.
+
+## E13 - Training strategy, campagne A (v2.18)
+
+Date : 30 novembre 2026.
+
+Equipe : Charles Scannavino et Jonathan Bouniol.
+
+- 8 nouvelles configurations : E13a-h.
+- 96 nouveaux entrainements complets.
+- 11 040 000 interactions nouvelles.
+- 2 736 096 mises a jour de l'optimiseur.
+- 108 modeles compares sur V1-V4.
+- 78 948 transitions financieres rejouees.
+- 14.9209222 secondes de diagnostic financier.
+- Erreur maximale de reconciliation : 0.0.
+- 7 CSV de robustesse et 4 CSV financiers.
+- 8 figures de robustesse et 10 figures financieres.
+
+### Resultats financiers exacts
+
+| Agent | Return (%) | MDD (%) | Vol. horaire (%) | Fees (USDT) | Turnover | Sharpe | Sortino |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| E5d | +0.284889 | 10.938322 | 0.372077 | 12.836119 | 141.760782 | 0.002348 | 0.004452 |
+| E13g | +0.284889 | 10.938322 | 0.372077 | 12.836119 | 141.760782 | 0.002348 | 0.004452 |
+| E13a | -1.141671 | 11.762970 | 0.355247 | 37.904200 | 396.296885 | -0.012670 | -0.010751 |
+| E13e | -3.401731 | 15.041988 | 0.489909 | 35.489846 | 352.791347 | -0.008568 | -0.010689 |
+| E13c | -3.433674 | 11.201571 | 0.362479 | 15.756441 | 159.319139 | -0.019296 | -0.025081 |
+| E13h | -3.713272 | 10.458265 | 0.327599 | 23.839016 | 238.961288 | -0.012187 | -0.015398 |
+| E13f | -3.933167 | 14.239078 | 0.444884 | 22.456507 | 233.986015 | -0.008421 | -0.010004 |
+| E13b | -4.758346 | 12.192263 | 0.365921 | 24.844207 | 274.514061 | -0.012573 | -0.016529 |
+| E13d | -6.141418 | 13.873073 | 0.435100 | 21.057698 | 217.292351 | -0.015950 | -0.020670 |
+
+### Decomposition comptable
+
+| Agent | Holding P&L | Fees | Interest | Net P&L |
+|---|---:|---:|---:|---:|
+| E5d | 15.722464 | 12.836119 | -0.037453 | 2.848893 |
+| E13g | 15.722464 | 12.836119 | -0.037453 | 2.848893 |
+| E13a | 26.504500 | 37.904200 | -0.017010 | -11.416710 |
+| E13e | 1.556613 | 35.489846 | -0.084074 | -34.017307 |
+| E13c | -18.523887 | 15.756441 | -0.056415 | -34.336744 |
+| E13h | -13.268516 | 23.839016 | -0.025190 | -37.132723 |
+| E13f | -16.762137 | 22.456507 | -0.113030 | -39.331674 |
+| E13b | -22.657215 | 24.844207 | -0.082034 | -47.583456 |
+| E13d | -40.281866 | 21.057698 | -0.074614 | -61.414177 |
+
+### Rendements exacts par fenetre (%)
+
+| Agent | V1 | V2 | V3 | V4 |
+|---|---:|---:|---:|---:|
+| E13a | +2.920440 | +11.548481 | -13.033093 | -6.002511 |
+| E13b | -11.792935 | -4.804480 | -1.532338 | -0.903629 |
+| E13c | +4.001985 | -11.035160 | -3.006561 | -3.694961 |
+| E13d | +0.597621 | -15.453517 | -5.843886 | -3.865889 |
+| E13e | -0.318731 | -13.570375 | +6.914295 | -6.632112 |
+| E13f | +0.628727 | -11.855436 | +0.136234 | -4.642194 |
+| E13g | +0.461437 | -3.995670 | +2.606448 | +2.067342 |
+| E13h | -6.006265 | -6.395671 | -0.006763 | -2.444390 |
+| E5d | +0.461437 | -3.995670 | +2.606448 | +2.067342 |
+
+### Conclusions
+
+- E13g reproduit exactement E5d pour les 12 paires.
+- Aucun gain strict de rendement moyen sur E5d.
+- L'activite effective du gradient clipping reste inconnue.
+- 80 000 interactions : meilleur budget teste.
+- E13a produit un holding P&L positif, mais des frais superieurs au gain de detention.
+- E13e presente le drawdown et l'exposition absolue moyenne les plus eleves de la campagne E13.
+- E13h reduit la volatilite et le drawdown, mais son rendement net moyen reste negatif.
+- E13h : Sharpe et Sortino sur 11/12 runs valides (V3 seed44, portefeuille Cash).
+- E9d et E10d restent prioritaires pour E14.
+- E12d et E11i restent des candidats complementaires.
+- E13a peut etre teste secondairement avec un espace d'actions moins couteux.
+- La decomposition comptable ne constitue pas un contre-factuel sans frais.
+
+### Etat consolide
+
+- 59 configurations experimentales.
+- 583 entrainements complets : 582 experimentaux et 1 officiel.
+- 50 000 000 interactions hors smoke tests et reentrainements techniques.
+- 313 tests de regression sur le socle integre.
+- 159 graphiques.
+
+### Protection du protocole
+
+- Modele officiel E5d : +8.927 %.
+- Marche sur le test officiel : +21.12 %.
+- Aucun nouvel usage de la periode officielle.
+- Artefacts officiels figes au commit 10ce550.
+- V1-V4 restent des fenetres de developpement reutilisees.
+- Les resultats sont descriptifs, sans preuve de superiorite statistique generale.
+
+### Prochaines etapes
+
+- E13i : selection de checkpoints sur une periode distincte.
+- E13j : historique d'entrainement de six mois.
+- E13k : historique etendu sous reserve des donnees autorisees.
+- E14 : combinaisons controlees des meilleures optimisations.
