@@ -1,202 +1,33 @@
+"""Generate the 10 financial diagnostic figures for the E8 PER study."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
 from pathlib import Path
 
-import matplotlib.pyplot as plt
-import pandas as pd
+from src.rl_trading.experiments import FIGURES, RESULTS, ROOT
+from src.rl_trading.plotting import DiagnosticPlotSpec, run_diagnostic_plot_cli
 
-ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "results" / "per_diagnostics"
-OUTPUT = ROOT / "figures" / "per_diagnostics"
+SOURCE: Path = RESULTS / "per_diagnostics"
+OUTPUT: Path = FIGURES / "per_diagnostics"
+ORDER: list[str] = ["E5d", "E8u", "E8a", "E8b", "E8c"]
 
-ORDER = ["E5d", "E8u", "E8a", "E8b", "E8c"]
+SPEC = DiagnosticPlotSpec(
+    study_label="E8",
+    source_dir=SOURCE,
+    default_output_dir=OUTPUT,
+    order=tuple(ORDER),
+    expected_runs=60,
+    expected_windows=20,
+    expected_transitions=43860,
+)
+
+__all__ = ["ORDER", "OUTPUT", "ROOT", "SOURCE", "SPEC", "main"]
 
 
-def save(ax, title, ylabel, filename):
-    ax.set_title(title)
-    ax.set_ylabel(ylabel)
-    ax.axhline(0, color="black", linewidth=0.8)
-    ax.figure.tight_layout()
-    ax.figure.savefig(OUTPUT / filename, dpi=200)
-    plt.close(ax.figure)
-
-
-def main():
-    summary = pd.read_csv(SOURCE / "run_summary.csv")
-    global_metrics = pd.read_csv(SOURCE / "summary_global.csv")
-    windows = pd.read_csv(SOURCE / "summary_by_window.csv")
-    history = pd.read_csv(SOURCE / "transaction_history.csv")
-
-    assert len(summary) == 60
-    assert len(global_metrics) == 5
-    assert len(windows) == 20
-    assert len(history) == 43860
-
-    overall = global_metrics.set_index("experiment").reindex(ORDER)
-
-    if OUTPUT.exists():
-        raise FileExistsError(OUTPUT)
-
-    OUTPUT.mkdir(parents=True)
-
-    # 1. Commissions.
-    ax = overall["commissions"].plot.bar(figsize=(10, 6))
-    save(
-        ax,
-        "Mean trading commissions",
-        "USDT",
-        "commissions.png",
-    )
-
-    # 2. Turnover by window.
-    turnover = windows.pivot(
-        index="window",
-        columns="experiment",
-        values="cumulative_turnover",
-    ).reindex(columns=ORDER)
-
-    ax = turnover.plot.bar(figsize=(12, 6))
-    save(
-        ax,
-        "Cumulative turnover by window",
-        "Turnover",
-        "turnover_by_window.png",
-    )
-
-    # 3. Maximum drawdown.
-    ax = (100 * overall["max_drawdown"]).plot.bar(figsize=(10, 6))
-    save(
-        ax,
-        "Mean maximum drawdown",
-        "Drawdown (%)",
-        "max_drawdown.png",
-    )
-
-    # 4. Hourly volatility.
-    ax = (100 * overall["hourly_volatility"]).plot.bar(figsize=(10, 6))
-    save(
-        ax,
-        "Mean hourly volatility",
-        "Volatility (%)",
-        "hourly_volatility.png",
-    )
-
-    # 5. Risk-adjusted returns.
-    ratios = overall[["hourly_sharpe_rf0", "hourly_sortino_rf0"]].rename(
-        columns={
-            "hourly_sharpe_rf0": "Sharpe",
-            "hourly_sortino_rf0": "Sortino",
-        }
-    )
-
-    ax = ratios.plot.bar(figsize=(11, 6))
-    save(
-        ax,
-        "Hourly risk-adjusted returns",
-        "Ratio",
-        "risk_adjusted_returns.png",
-    )
-
-    # 6. P&L decomposition.
-    pnl = pd.DataFrame(
-        {
-            "Holding P&L": overall["holding_pnl"],
-            "Commissions": -overall["commissions"],
-            "Net interest": overall["net_interest_effect"],
-            "Net P&L": 1000 * overall["total_return"],
-        }
-    )
-
-    ax = pnl.plot.bar(figsize=(12, 6))
-    save(
-        ax,
-        "Portfolio P&L decomposition",
-        "USDT",
-        "pnl_decomposition.png",
-    )
-
-    # 7. Return versus commissions.
-    _, ax = plt.subplots(figsize=(10, 6))
-
-    for experiment in ORDER:
-        group = summary.loc[summary["experiment"] == experiment]
-
-        ax.scatter(
-            group["commissions"],
-            100 * group["total_return"],
-            label=experiment,
-            alpha=0.8,
-        )
-
-    ax.set_xlabel("Commissions (USDT)")
-    ax.legend()
-
-    save(
-        ax,
-        "Portfolio returns versus commissions",
-        "Return (%)",
-        "returns_vs_commissions.png",
-    )
-
-    # 8. Distribution of actions.
-    columns = [f"action_{i}_count" for i in range(5)]
-
-    actions = summary.groupby("experiment")[columns].sum().reindex(ORDER)
-
-    actions = actions.div(actions.sum(axis=1), axis=0) * 100
-    actions.columns = ["Short", "Cash", "Long 0.5", "Long 1", "Long 2"]
-
-    ax = actions.plot.bar(stacked=True, figsize=(11, 6))
-    save(
-        ax,
-        "Action distribution",
-        "Action share (%)",
-        "action_distribution.png",
-    )
-
-    # 9. Exposure.
-    exposure = 100 * overall[["mean_target_position", "mean_absolute_real_position"]]
-
-    exposure.columns = ["Target position", "Absolute real position"]
-
-    ax = exposure.plot.bar(figsize=(11, 6))
-    save(
-        ax,
-        "Mean portfolio exposure",
-        "Exposure (%)",
-        "exposure.png",
-    )
-
-    # 10. Mean portfolio trajectories.
-    fig, axes = plt.subplots(2, 2, figsize=(14, 10))
-
-    for window, ax in zip(
-        ["V1", "V2", "V3", "V4"],
-        axes.flat,
-        strict=True,
-    ):
-        for experiment in ORDER:
-            group = history.loc[
-                (history["window"] == window) & (history["experiment"] == experiment)
-            ]
-
-            curve = group.groupby("step")["value_after"].mean()
-            curve.loc[0] = 1000.0
-            curve = curve.sort_index()
-
-            ax.plot(curve.index, curve.values, label=experiment)
-
-        ax.axhline(1000, color="black", linestyle="--")
-        ax.set_title(window)
-        ax.set_xlabel("Hourly step")
-        ax.set_ylabel("Portfolio value (USDT)")
-        ax.legend()
-
-    fig.suptitle("Mean portfolio trajectories by validation window")
-    fig.tight_layout()
-    fig.savefig(OUTPUT / "portfolio_trajectories.png", dpi=200)
-    plt.close(fig)
-
-    print("E8 FINANCIAL FIGURES OK")
-    print("Figures:", len(list(OUTPUT.glob("*.png"))))
+def main(argv: Sequence[str] | None = None) -> Path:
+    """Render E8 financial diagnostic PNGs from published or custom CSVs."""
+    return run_diagnostic_plot_cli(SPEC, __doc__ or "Plot E8 diagnostics.", argv)
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@ from src.train import position_change_penalty
 
 
 @pytest.mark.parametrize(
-    "previous, current, coefficient, expected",
+    ("previous", "current", "coefficient", "expected"),
     [
         (1, 1, 0.001, 0.0),
         (1, 0, 0.001, 0.001),

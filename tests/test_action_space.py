@@ -1,15 +1,19 @@
-"""Action-space configuration and compatibility tests."""
+"""Action-space configuration, validation, and cash-benchmark tests."""
+
+from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import numpy as np
 import pytest
 import torch
 
-from src import train
+from src import trading_env, train
 from src.agents.dqn import DoubleDQNAgent
 from src.trading_env import POSITIONS, make_env, validate_positions
 from src.validation import evaluate_validation
+from tests.conftest import requires_data
 
 SETS = [
     [-1, 0, 0.5, 1, 2],
@@ -20,8 +24,43 @@ SETS = [
 ]
 
 
+def _assert_environment_and_cash_validation(
+    positions: list[float],
+    expected_steps: int,
+) -> None:
+    """Verify environment dimensions and zero-return cash rollout for ``positions``."""
+    env = make_env("validation", positions=positions)
+    try:
+        state, _ = env.reset(seed=42)
+        assert env.observation_space.shape == (7,)
+        assert env.action_space.n == len(positions)
+        assert np.isfinite(state).all()
+        state, reward, _, _, _ = env.step(positions.index(0))
+        assert np.isfinite(state).all()
+        assert np.isfinite(reward)
+    finally:
+        env.close()
+
+    class AlwaysCash:
+        def choose_action_eval(self, state: np.ndarray) -> int:
+            return positions.index(0)
+
+    result = evaluate_validation(AlwaysCash(), positions=positions)
+    assert result["steps"] == expected_steps
+    assert result["action_changes"] == 0
+    assert result[f"action_{positions.index(0)}_count"] == expected_steps
+    assert (
+        sum(result[f"action_{i}_count"] for i in range(len(positions)))
+        == expected_steps
+    )
+    assert result["portfolio_return"] == pytest.approx(0)
+    assert result["truncated"]
+    assert not result["terminated"]
+
+
 @pytest.mark.parametrize("positions", SETS)
-def test_positions_parser(positions):
+def test_positions_parser(positions: list[float]) -> None:
+    """Verify comma-separated position parsing and default validation."""
     assert train.parse_positions(",".join(map(str, positions))) == positions
     assert validate_positions() == POSITIONS
 
@@ -42,13 +81,15 @@ def test_positions_parser(positions):
         "a,0,1",
     ],
 )
-def test_invalid_positions(value):
+def test_invalid_positions(value: str) -> None:
+    """Verify malformed or out-of-range action spaces are rejected."""
     with pytest.raises(ValueError, match="Invalid positions"):
         train.parse_positions(value)
 
 
 @pytest.mark.parametrize("positions", SETS[1:])
-def test_final_positions_protection(positions):
+def test_final_positions_protection(positions: list[float]) -> None:
+    """Verify final training rejects non-historical position sets."""
     with pytest.raises(
         ValueError, match="Final training requires historical positions"
     ):
@@ -63,13 +104,19 @@ def test_final_positions_protection(positions):
 
 
 @pytest.mark.parametrize("positions", SETS)
-def test_positions_config(monkeypatch, tmp_path, positions):
+def test_positions_config(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    positions: list[float],
+) -> None:
+    """Verify custom positions are persisted while default positions stay omitted."""
+
     class StopBeforeEnvironment(Exception):
         pass
 
-    captured = {}
+    captured: dict[str, object] = {}
 
-    def stop_environment(*args, **kwargs):
+    def stop_environment(*args: object, **kwargs: object) -> None:
         captured.update(kwargs)
         raise StopBeforeEnvironment
 
@@ -95,35 +142,28 @@ def test_positions_config(monkeypatch, tmp_path, positions):
         assert config["positions"] == captured["positions"] == positions
 
 
+@pytest.mark.data
+@requires_data
 @pytest.mark.parametrize("positions", SETS)
-def test_environment_and_cash_validation(positions):
-    env = make_env("validation", positions=positions)
-    try:
-        state, _ = env.reset(seed=42)
-        assert env.observation_space.shape == (7,)
-        assert env.action_space.n == len(positions)
-        assert np.isfinite(state).all()
-        state, reward, _, _, _ = env.step(positions.index(0))
-        assert np.isfinite(state).all()
-        assert np.isfinite(reward)
-    finally:
-        env.close()
-
-    class AlwaysCash:
-        def choose_action_eval(self, state):
-            return positions.index(0)
-
-    result = evaluate_validation(AlwaysCash(), positions=positions)
-    assert result["steps"] == 743
-    assert result["action_changes"] == 0
-    assert result[f"action_{positions.index(0)}_count"] == 743
-    assert sum(result[f"action_{i}_count"] for i in range(len(positions))) == 743
-    assert result["portfolio_return"] == pytest.approx(0)
-    assert result["truncated"] and not result["terminated"]
+def test_environment_and_cash_validation(positions: list[float]) -> None:
+    """Validate action spaces and cash rollout on local validation pickles."""
+    _assert_environment_and_cash_validation(positions, expected_steps=743)
 
 
 @pytest.mark.parametrize("positions", SETS)
-def test_network_dimensions_and_penalty(positions):
+def test_environment_and_cash_validation_synthetic(
+    monkeypatch: pytest.MonkeyPatch,
+    synthetic_processed_dir: Path,
+    positions: list[float],
+) -> None:
+    """Hermetic offline validation of all action spaces and zero-return cash rollout."""
+    monkeypatch.setattr(trading_env, "DATA", synthetic_processed_dir)
+    _assert_environment_and_cash_validation(positions, expected_steps=743)
+
+
+@pytest.mark.parametrize("positions", SETS)
+def test_network_dimensions_and_penalty(positions: list[float]) -> None:
+    """Verify DDQN output shape, parameter count, and turnover penalty scaling."""
     n = len(positions)
     agent = DoubleDQNAgent(state_size=7, n_actions=n, hidden_size=128)
     assert agent.q_network(torch.zeros((2, 7))).shape == (2, n)

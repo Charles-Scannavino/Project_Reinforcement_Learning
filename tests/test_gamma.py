@@ -44,7 +44,7 @@ def test_final_gamma_protection(gamma):
 
 
 @pytest.mark.parametrize(
-    "gamma, expected",
+    ("gamma", "expected"),
     [
         (None, 0.99),
         (0.90, 0.90),

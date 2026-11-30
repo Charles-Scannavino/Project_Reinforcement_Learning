@@ -88,5 +88,5 @@ def test_evaluation_action():
 
 
 def test_official_evaluation_is_not_accessible():
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Unsupported dataset"):
         make_env("evaluation")

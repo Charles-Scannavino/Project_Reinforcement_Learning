@@ -11,7 +11,7 @@ dependencies = [
     "pandas==2.3.3",
     "matplotlib==3.10.7",
     "certifi==2025.10.5",
-    "pyecharts==2.0.9",
+    "pyecharts==2.0.9",  # Required by gym-trading-env when render=True in the course evaluator
     "torch==2.9.1",
 ]
 
@@ -22,6 +22,25 @@ dev = [
     "pytest",
     "ruff",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+markers = [
+    "data: tests requiring local data/processed/*.pkl files",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "C90", "PT", "PERF", "RUF"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 12
+
+[tool.ruff.lint.per-file-ignores]
+"src/teacher_evaluator.py" = ["E", "F", "I", "B", "UP", "SIM", "C90", "PT", "PERF", "RUF"]
 
 [tool.uv.sources]
 torch = [

@@ -1,4 +1,9 @@
-"""Evaluation function supplied in the project notebook."""
+"""Official course evaluation function preserved verbatim from the project notebook.
+
+DO NOT MODIFY ``evaluate_agent`` below: the grading protocol requires running
+the exact instructor-supplied evaluator without altering its control flow,
+metric parsing, or CSV serialization.
+"""
 
 import time
 

@@ -30,7 +30,9 @@ def test_risk_metrics_constant():
 
 @pytest.mark.parametrize("values", [[100, 0, 100], [100, np.nan, 100], [100, 101]])
 def test_invalid_valuations(values):
-    with pytest.raises(ValueError):
+    with pytest.raises(
+        ValueError, match="Expected at least three positive finite valuations"
+    ):
         risk_metrics(values)
 
 
