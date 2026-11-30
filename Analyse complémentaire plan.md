@@ -1,11 +1,142 @@
 # Analyse complémentaire plan
 
-**Etat consolide au 30 novembre 2026 - v2.18 - E13 campagne A.**
+**Etat consolide au 30 novembre 2026 - v2.19 - E13i valide.**
 
 **Equipe : Charles Scannavino et Jonathan Bouniol.**
 
 Les sections suivantes conservent les etats historiques du projet.
 Le dernier etat scientifique est presente ci-dessous.
+
+## E13i - Checkpoint selection (v2.19)
+
+Date : 30 novembre 2026.
+
+**Equipe : Charles Scannavino et Jonathan Bouniol.**
+
+### Protocole et validation
+
+- 12 nouveaux entrainements complets.
+- 960 000 interactions d'apprentissage.
+- 237 012 mises a jour de l'optimiseur.
+- 96 checkpoints candidats.
+- 24 politiques Best/Last comparees.
+- 17 544 decisions de validation.
+- Duree totale : 229.0929412 secondes.
+- 321 tests de regression reussis.
+- Ruff : aucune erreur.
+- Empreintes SHA-256 et poids controles.
+- Reproductibilite exacte du smoke test V4.
+- Separation chronologique stricte des periodes.
+- Aucun nouvel usage du test officiel.
+
+### Resultats globaux
+
+| Indicateur | Best | Last |
+|---|---:|---:|
+| Rendement moyen (%) | -9.198331 | -6.163329 |
+| Ecart-type (%) | 13.218242 | 9.963967 |
+| Pire rendement (%) | -34.713919 | -28.828443 |
+| Meilleur rendement (%) | 2.396800 | 2.131841 |
+| Maximum drawdown (%) | 17.235200 | 12.558732 |
+| Checkpoint moyen | 48333.333333 | 80000.000000 |
+| Changements d'action (%) | 16.470850 | 19.803797 |
+| Turnover moyen | 251.667519 | 242.245287 |
+
+### Gains apparies
+
+- Victoires Best : 3/12.
+- Victoires Last : 6/12.
+- Egalites : 3/12.
+- Gain moyen Best - Last : -3.035003 pp.
+
+| Fenetre | Seed | Best (%) | Last (%) | Gain (pp) |
+|---|---:|---:|---:|---:|
+| V1 | 42 | -3.745947 | -3.745947 | +0.000000 |
+| V1 | 43 | -1.306340 | +2.131841 | -3.438180 |
+| V1 | 44 | -2.205068 | +1.491350 | -3.696417 |
+| V2 | 42 | -34.713919 | -7.817537 | -26.896382 |
+| V2 | 43 | -31.930139 | -16.110009 | -15.820130 |
+| V2 | 44 | -22.649481 | -28.828443 | +6.178961 |
+| V3 | 42 | -1.369584 | -1.531724 | +0.162140 |
+| V3 | 43 | +0.243518 | +0.243518 | +0.000000 |
+| V3 | 44 | +2.396800 | -18.662648 | +21.059449 |
+| V4 | 42 | -12.234861 | +1.532925 | -13.767787 |
+| V4 | 43 | -4.397881 | -4.397881 | +0.000000 |
+| V4 | 44 | +1.532925 | +1.734610 | -0.201684 |
+
+### Rendements moyens par fenetre
+
+| Fenetre | Best (%) | Last (%) |
+|---|---:|---:|
+| V1 | -2.419118 | -0.040919 |
+| V2 | -29.764513 | -17.585330 |
+| V3 | +0.423578 | -6.650285 |
+| V4 | -5.033272 | -0.376782 |
+
+### Frequence de selection
+
+| Checkpoint | Nombre de selections |
+|---:|---:|
+| 10000 | 0 |
+| 20000 | 2 |
+| 30000 | 3 |
+| 40000 | 2 |
+| 50000 | 0 |
+| 60000 | 1 |
+| 70000 | 1 |
+| 80000 | 3 |
+
+### Conclusions scientifiques
+
+- Best degrade le rendement moyen et le drawdown.
+- La selection sur un mois ne garantit pas la generalisation sur le mois suivant.
+- Conserver Last a 80 000 interactions pour E14.
+- E13i utilise un historique raccourci d'un mois.
+- Ne pas confondre effet de selection et effet de la duree de l'historique.
+- Le protocole realise toujours 80 000 interactions : il ne s'agit pas d'un early stopping effectif.
+- Les conclusions restent descriptives.
+
+### Etat consolide du projet
+
+- 60 configurations et protocoles experimentaux.
+- 595 entrainements complets.
+- 594 entrainements experimentaux et 1 officiel.
+- 50 960 000 interactions hors smoke tests.
+- 321 tests reussis.
+- 159 graphiques publies.
+- E13i compte comme un protocole, pas deux entrainements.
+
+### Performances de reference
+
+- E5d officiel : +8.927 %.
+- Marche officiel : +21.12 %.
+- E5d V1-V4 : +0.284889 %.
+- E9d : +1.581481 %.
+- E10d : +1.310276 %.
+- E12d : +1.295719 %.
+- E9d reste le meilleur rendement exploratoire parmi les candidats E8-E13 testes.
+- E10d reste le meilleur compromis empirique parmi les candidats identifies.
+- Les artefacts officiels restent figes.
+
+### Point de reprise - 1er decembre 2026
+
+- E13a-h : experiences et diagnostics termines.
+- E13i : entrainements et controles termines.
+- E13i : diagnostics financiers, CSV de synthese et graphiques encore a produire.
+- Comparer les poids Last avec E5d de la fenetre precedente pour V2-V4.
+- E13j : historique de six mois.
+- E13k : historique etendu si les donnees et les consignes l'autorisent.
+- E14 : combinaisons controlees de gamma, espace d'actions, volatilite et reseau cible.
+- E13a : bootstrap sur troncature, piste secondaire.
+- Ne pas reutiliser la periode officielle pour selectionner les agents.
+
+### Reproductibilite
+
+Les poids experimentaux restent locaux dans models/.
+Ils doivent etre conserves pour les diagnostics.
+Les notebooks, donnees brutes et smoke tests restent exclus des commits.
+
+---
 
 ## E13 - Training strategy, campagne A (v2.18)
 
