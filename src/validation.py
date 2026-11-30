@@ -122,6 +122,17 @@ def evaluate_validation(
         **options,
     )
 
+    return evaluate_env(agent, env, seed=seed, active_positions=active_positions)
+
+
+def evaluate_env(
+    agent: Any,
+    env: Any,
+    *,
+    seed: int,
+    active_positions: list[float],
+) -> dict[str, Any]:
+    """Evaluate a caller-provided environment using the historical rollout."""
     network, was_training = _set_eval_mode(agent)
     reset_fn = getattr(agent, "reset", None)
     if callable(reset_fn):

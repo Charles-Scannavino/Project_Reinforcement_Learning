@@ -16,7 +16,7 @@ import logging
 import random
 import shutil
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -748,8 +748,10 @@ def train_loop(
     output: Path,
     model_dir: Path,
     final_training: bool,
+    checkpoint_evaluator: Callable[..., float] | None = None,
 ) -> None:
     """Execute the fixed-budget interaction, replay, and periodic checkpoint loop."""
+    evaluate_checkpoint = checkpoint_evaluator or _maybe_save_best_checkpoint
     history: list[dict[str, Any]] = []
     episode = 1
     episode_reward = 0.0
@@ -811,7 +813,7 @@ def train_loop(
             and step >= LEARNING_STARTS
             and step % args.eval_freq == 0
         ):
-            best_val_return = _maybe_save_best_checkpoint(
+            best_val_return = evaluate_checkpoint(
                 args,
                 agent,
                 plan,

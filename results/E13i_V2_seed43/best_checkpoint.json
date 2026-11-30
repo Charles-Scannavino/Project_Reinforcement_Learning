@@ -1,0 +1,7 @@
+{
+  "step": 30000,
+  "updates": 7251,
+  "filename": "checkpoint_030000.pt",
+  "sha256": "c8563500a03f3badfc023065940e976b4446e432bed683de58747a005a589d81",
+  "exact_portfolio_return": 0.0852578333182854
+}
