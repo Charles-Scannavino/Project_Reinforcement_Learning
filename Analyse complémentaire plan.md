@@ -1,6 +1,6 @@
 # Analyse complémentaire plan
 
-**29 novembre 2026 - Version 2.15 - E11 validee**
+**30 novembre 2026 - Version 2.15.1 - E12 V4 validee**
 
 ## Statut et séparation scientifique
 
@@ -1094,3 +1094,76 @@ et comparaison avec le momentum E2.
 Verifier les indicateurs, la causalite, le warm-up,
 les dimensions des observations et l'absence de fuite temporelle.
 Conserver la separation officielle et le protocole V1-V4.
+
+## E12 - Validation V4 (30 novembre 2026)
+
+### Protocole
+
+- DDQN, hyperparametres historiques E5d.
+- Gamma 0.99, replay uniforme, cinq actions.
+- 80 000 interactions par modele, CPU.
+- Neuf nouveaux ensembles de features causales.
+- E12m : momentum historique reentraine avec E5d.
+- Neuf jeux de donnees de 8760 lignes.
+- 168 heures de prechauffage.
+- Graines 42, 43 et 44.
+- Aucun usage supplementaire du test officiel.
+
+### Validation technique
+
+- 53 nouveaux tests et 225 tests globaux.
+- 9 smoke tests reussis, exclus des compteurs.
+- 27 nouveaux entrainements V4.
+- 2 160 000 nouvelles interactions.
+- 533 277 mises a jour de l'optimiseur.
+- 30 modeles compares, 22 290 decisions.
+- 7 CSV et 7 graphiques.
+- Artefacts officiels inchanges.
+
+### Resultats V4
+
+| Agent | Features | State dim | Parameters | Mean return (%) | SD | Gain vs E5d (pp) | Action changes (%) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| E5d | base | 7 | 18181 | +2.0633 | 4.6140 | +0.0000 | 7.2230 |
+| E12a | e12_returns | 10 | 18565 | +0.7967 | 2.4150 | -1.2667 | 1.1216 |
+| E12f | e12_volume | 10 | 18565 | -0.2633 | 8.5314 | -2.3267 | 40.8255 |
+| E12g | e12_candles | 11 | 18693 | -0.5933 | 2.1602 | -2.6567 | 0.4486 |
+| E12c | e12_rsi | 9 | 18437 | -3.4133 | 4.3279 | -5.4767 | 15.9713 |
+| E12h | e12_combined | 30 | 21125 | -5.1900 | 6.1933 | -7.2533 | 51.8618 |
+| E12d | e12_volatility | 11 | 18693 | -6.2767 | 7.2580 | -8.3400 | 35.8008 |
+| E12e | e12_macd | 10 | 18565 | -8.8433 | 8.2143 | -10.9067 | 31.7183 |
+| E12m | e12_momentum | 10 | 18565 | -13.5400 | 10.5085 | -15.6033 | 49.9776 |
+| E12b | e12_trend | 11 | 18693 | -16.0500 | 14.6858 | -18.1133 | 65.7694 |
+
+### Conclusions provisoires
+
+E5d conserve le meilleur rendement moyen.
+E12a est la meilleure nouvelle variante.
+E12g presente le plus faible ecart-type entre graines.
+E12a et E12g ont des politiques presque statiques.
+E12b presente une frequence elevee de changements.
+Les couts financiers seront examines separement.
+
+E12h comporte 21 125 parametres contre 18 181
+pour E5d. L'enrichissement des observations modifie
+aussi la capacite du reseau.
+
+Aucune variante n'est eliminee sur la seule fenetre V4.
+Aucune superiorite statistique n'est demontree.
+
+### Reproduction
+
+    uv run python -m src.prepare_features
+    uv run python -m src.analyze_feature_engineering --scope v4
+
+- [Resultats V4](results/feature_engineering_v4/)
+- [Graphiques V4](figures/feature_engineering_v4/)
+
+### Etat du projet
+
+- 51 configurations experimentales.
+- 406 entrainements complets.
+- 32 480 000 interactions hors smoke tests.
+- 225 tests reussis.
+- 116 graphiques.
+- Prochain jalon : 81 entrainements V1-V3.

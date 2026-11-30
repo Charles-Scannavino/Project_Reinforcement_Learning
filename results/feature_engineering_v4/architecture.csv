@@ -1,0 +1,11 @@
+experiment,feature_set,state_dim,parameters
+E5d,base,7,18181
+E12a,e12_returns,10,18565
+E12b,e12_trend,11,18693
+E12c,e12_rsi,9,18437
+E12d,e12_volatility,11,18693
+E12e,e12_macd,10,18565
+E12f,e12_volume,10,18565
+E12g,e12_candles,11,18693
+E12h,e12_combined,30,21125
+E12m,e12_momentum,10,18565
