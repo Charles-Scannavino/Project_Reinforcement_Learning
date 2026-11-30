@@ -47,6 +47,7 @@ from src.rl_trading.config import (
 )
 from src.rl_trading.io import write_json
 from src.trading_env import (
+    SUPPORTED_FEATURE_SETS,
     WINDOWS,
     make_env,
     make_final_train_env,
@@ -135,11 +136,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--feature-set",
-        choices=["base", "momentum", "normalized"],
+        choices=SUPPORTED_FEATURE_SETS,
         default="base",
         help=(
             "Observation feature set: 'base' (5 features), 'momentum' (8 features, "
-            "V4 only), or 'normalized' (7 causal log-spread + vol features) "
+            "V4 only), 'normalized', or one of the nine E12 feature sets "
             "(default: base)."
         ),
     )

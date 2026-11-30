@@ -42,3 +42,20 @@ Ce document trace l'historique chronologique du projet, ses commits majeurs, l'�
 | Phase 6E.5 | Bug `TargetPortfolio.update_interest()` dans `gym-trading-env==0.3.5` (écrasement `=` au lieu d'accumulation `+=`). | Documenté sans altérer l'évaluateur enseignant ; corrigé dans l'évaluateur réaliste séparé `src/stress_test_costs.py`. | Contourné & documenté |
 | `v2.12.1` → `v2.16` | Micro-coquille d'arrondi sur la part `E8b Long +2` et absence de colonne explicite pour les runs `100 %` Cash (`NaN` sur `E9d`, `E10a`, `E11g/h/k`). | Corrigé à `12,90 %` (`12,9047 %` dans `results/per_diagnostics/run_summary.csv`) dans [`docs/experiments.md`](experiments.md) ; ajout des colonnes `n_valid_sharpe` / `n_valid_sortino` dans le socle DRY et divulgation systématique (`n = 11/12`). | Résolu |
 | `v2.15` → `v2.16` | Duplication de `~367 Ko` sur 4 fichiers Markdown racine (`README.md`, `AVANCEMENT.md`, `CONTEXT.md`, `Analyse complémentaire plan.md`) et échec de 20 tests sur clone neuf sans `data/processed/*.pkl`. | Consolidation SSOT dans `README.md` + 5 fichiers `docs/*.md`, suppression des 3 doublons racine, tests hermétiques hors-ligne et marqueur `@pytest.mark.data`. | Résolu |
+
+
+## E12 et integration RL V2 - v2.17
+
+- 30 novembre 2026 : implementation E12 (`5c3085b`).
+- Publication V4 (`562c08f`).
+- Publication complete E12 (`d1fb5c8`).
+- Reconciliation avec la PR #7 (`a2d9ab6`).
+- 6 conflits de fusion resolus par integration controlee.
+- 8 erreurs Ruff corrigees.
+- 313 tests reussis sur les donnees locales.
+- Rejeu financier des 120 modeles : 16.8475801 secondes.
+- 87 720 transitions et 4 CSV reproduits.
+- Historique documentaire disponible dans `d1fb5c8`.
+
+Cumul : 51 configurations, 487 entrainements complets,
+38 960 000 interactions hors smoke tests et 134 graphiques.

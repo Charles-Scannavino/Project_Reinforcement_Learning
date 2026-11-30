@@ -209,3 +209,28 @@ uv run python -m src.plot_training_hyperparameters_diagnostics --output-dir /tmp
 ```
 
 > **Note sur les poids intermédiaires** : les scripts `analyze_*_diagnostics` rejouent les modèles entraînés localement sous `models/` (non versionnés dans Git pour garder le dépôt léger). En cas de réentraînement sur une autre plateforme matérielle, ajoutez `--recompute` pour tolérer les écarts flottants inter-plateformes tout en maintenant la réconciliation comptable exacte (`err = 0,0`).
+
+
+## Diagnostics E12 et integration RL V2
+
+Les 120 modeles E5d/E12 sont rejoues sans reentrainement.
+Les quatre CSV financiers historiques ont ete reproduits
+sur 87 720 transitions avec les tolerances rtol=1e-10
+et atol=1e-8, les colonnes entieres et booleennes exactes.
+
+Les fichiers historiques conservent leurs empreintes.
+
+Scripts E12 :
+
+    uv run python -m src.analyze_feature_engineering --scope all
+    uv run python -m src.analyze_feature_engineering_diagnostics
+    uv run python -m src.plot_feature_engineering_diagnostics
+
+Ces scripts E12 utilisent leurs dossiers de sortie fixes.
+Ils refusent les ecrasements : utiliser une copie isolee
+pour regenerer les resultats.
+
+Les poids experimentaux locaux restent necessaires.
+
+Voir [le bilan E12](experiments.md) et
+[les diagnostics publies](../results/feature_engineering_diagnostics/).

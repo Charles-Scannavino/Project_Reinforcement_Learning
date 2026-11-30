@@ -1,9 +1,9 @@
 # Deep Reinforcement Learning in Trading Environment
 
-**Albert School · MSA-DAT07-07 · Version 2.15+ · BTC/USDT horaire (`gym-trading-env==0.3.5`)**
+**Albert School · MSA-DAT07-07 · Version 2.17 · BTC/USDT horaire (`gym-trading-env==0.3.5`)**
 
 Agent de trading horaire sur **BTC/USDT** entraîné par apprentissage par renforcement profond (*DQN*, *Double DQN*, *Prioritized Experience Replay*) dans le cadre du projet de cours basé sur le **TD n° 3 du cours (DQN / Double DQN)**.
-Le dépôt consolide **42 configurations expérimentales**, **379 entraînements complets** (`30,32 M` d'interactions hors *smoke tests*) et **109 graphiques** reproductibles.
+Le dépôt consolide **51 configurations expérimentales**, **487 entraînements complets** (`38,96 M` d'interactions hors *smoke tests*) et **134 graphiques** reproductibles.
 Le modèle officiel **`E5d`** (gelé avant toute mesure finale) atteint **`+8,93 %`** sur la fenêtre officielle contre **`+21,12 %`** pour le marché, et fait l'objet d'un diagnostic comptable complet.
 
 ---
@@ -38,11 +38,12 @@ Moyennes arithmétiques sur `12` validations par configuration (`4` fenêtres ×
 | **E9d** | Discount factor `gamma = 0,995` | **`+1,58`** | `8,40` | `9,34` | `20,68` | Exploratoire prioritaire¹ |
 | **E10d** | 7 positions sans levier `[-1..+1]` | **`+1,31`** | **`3,71`** | **`6,31`** | `6,45` | Exploratoire prioritaire |
 | **E11i** | Synchronisation cible `1 000` | `-0,13` | `10,02` | `10,40` | **`4,40`** | Exploratoire secondaire |
+| **E12d** | Features de volatilite | **`+1,30`** | `9,17` | `11,68` | `52,91` | Exploratoire prioritaire |
 | *Short (-100 %)* | Exposition courte constante | `+3,96` | `7,63` | — | — | Repère non apprenant |
 | *Cash (0 %)* | Exposition nulle | `0,00` | `0,00` | — | — | Repère non apprenant |
 | *Buy & Hold (+100 %)* | Exposition longue constante | `-3,98` | `7,63` | — | — | Repère non apprenant |
 
-> ¹ *Transparence statistique* : sur `E9d`, un run (`R_V3_E9d_seed44`) reste `100 %` en Cash (volatilité horaire nulle), si bien que ses moyennes de Sharpe et Sortino reposent sur `n = 11/12` runs valides (même phénomène sur `E10a` et `E11g/h/k`). Le rendement moyen du marché sur `V1–V4` est de `-3,97 %`. Le détail des 42 configurations figure dans [`docs/experiments.md`](docs/experiments.md).
+> ¹ *Transparence statistique* : sur `E9d`, un run (`R_V3_E9d_seed44`) reste `100 %` en Cash (volatilité horaire nulle), si bien que ses moyennes de Sharpe et Sortino reposent sur `n = 11/12` runs valides (même phénomène sur `E10a` et `E11g/h/k`). Le rendement moyen du marché sur `V1–V4` est de `-3,97 %`. Le détail des 51 configurations figure dans [`docs/experiments.md`](docs/experiments.md).
 
 ### Test officiel gelé (`E5d`, 17 août – 17 septembre 2026)
 
@@ -55,14 +56,19 @@ Moyennes arithmétiques sur `12` validations par configuration (`4` fenêtres ×
 
 > **Nuance scientifique** : aucune supériorité statistique des agents DRL sur des règles simples n'est démontrée (`Short` domine les fenêtres baissières `V1–V4`, `Buy & Hold` domine le mois officiel haussier). En outre, `gym-trading-env==0.3.5` simule des frais bas (`1 bps`), n'intègre pas de *slippage* et écrase les passifs d'intérêts d'emprunt au lieu de les cumuler — limites quantifiées dans [`docs/diagnostics.md`](docs/diagnostics.md).
 
-### Synthèse des campagnes exploratoires (`E8–E11`)
+### Synthèse des campagnes exploratoires (`E8–E12`)
 
-Conduites **après gel du modèle officiel** sur `V1–V4` (`276` entraînements supplémentaires, sans accès au test officiel) :
+Conduites **après gel du modèle officiel** sur `V1–V4` (`384` entraînements supplémentaires, sans accès au test officiel) :
 
 - **`E8` (PER)** : aucune variante PER ne dépasse `E5d` (`-4,86 %` à `-7,01 %`) ; `E8a` multiplie les commissions par `4,14×`.
 - **`E9` (Gamma)** : `E9d` ($\gamma = 0,995$) porte le rendement moyen à **`+1,58 %`** (`10/12` > marché, MaxDD `9,34 %`), au prix de commissions accrues (`+61,1 %`).
 - **`E10` (Actions)** : `E10d` (`7` positions sans levier `[-1..+1]`) obtient le meilleur compromis empirique (**`+1,31 %`**, MaxDD **`-42,3 %`**, commissions **`-49,8 %`**, `4/4` fenêtres positives).
 - **`E11` (Hyperparamètres)** : `E5d` conserve le meilleur rendement moyen ; `E11i` (`target_update = 1 000`) réduit les commissions de **`65,8 %`** (`4,40 USDT`) et le turnover de `69,1 %`.
+
+- **`E12` (Features)** : `E12d` obtient un rendement net moyen
+  de **`+1,296 %`**, avec un drawdown de `11,68 %` et
+  `52,91 USDT` de commissions. E10d conserve le meilleur
+  compromis empirique rendement-risque-couts.
 
 ### Intégrité des artefacts officiels gelés
 
@@ -90,6 +96,7 @@ uv python install 3.12 && uv sync --locked
 
 ```bash
 uv run python -m src.prepare_data && uv run python -m src.split_data && uv run python -m src.prepare_momentum
+uv run python -m src.prepare_features
 ```
 
 ### 3. Lancer la suite de tests
@@ -125,7 +132,7 @@ uv run python -m src.plot_costs --output-dir /tmp/cost_plots
 uv run python -m src.stress_test_costs --output-dir /tmp/stress_test
 ```
 
-Les améliorations **RL V2** sont disponibles sur `src.train` en mode **opt-in** (inactives par défaut pour préserver la reproductibilité bit-à-bit de `B0–E11` et interdites en mode `final_training=True` via `src.train_final`) :
+Les améliorations **RL V2** sont disponibles sur `src.train` en mode **opt-in** (inactives par défaut pour préserver la compatibilité historique de `B0–E12` et interdites en mode `final_training=True` via `src.train_final`) :
 
 ```bash
 uv run python -m src.train --algorithm ddqn --replay per --run-id demo_v2_seed42 --steps 1200 --seed 42 \
@@ -150,7 +157,7 @@ Le catalogue complet des commandes CLI (E8–E11, évaluation officielle, régé
 |---|---|
 | [`src/rl_trading/`](src/rl_trading/) | Socle partagé DRY : configuration, I/O atomiques, normalisation causale, statistiques, moteur de diagnostics, graphiques headless, *stress-test* coûts |
 | [`src/agents/`](src/agents/) | Implémentations `DQNAgent`, `DoubleDQNAgent`, `PrioritizedDoubleDQNAgent` (PER) et baselines (`BuyAndHold`, `Short`, `Cash`, `Random`, `EMACrossover`, `MomentumSign`) |
-| [`src/train.py`](src/train.py) · [`src/train_final.py`](src/train_final.py) | Boucle d'entraînement configurable (historique `B0–E11` + drapeaux RL V2 opt-in) et réentraînement final protégé |
+| [`src/train.py`](src/train.py) · [`src/train_final.py`](src/train_final.py) | Boucle d'entraînement configurable (historique `B0–E12` + drapeaux RL V2 opt-in) et réentraînement final protégé |
 | [`src/trading_env.py`](src/trading_env.py) · [`src/validation.py`](src/validation.py) | Construction causale des fenêtres `V1–V4`, gestion des features et évaluation interne *greedy* |
 | [`src/teacher_evaluator.py`](src/teacher_evaluator.py) · [`src/evaluate_final.py`](src/evaluate_final.py) | Évaluateur enseignant conservé *verbatim* et script vérifiant l'intégrité SHA-256 avant export officiel |
 | [`src/analyze_v4_experiments.py`](src/analyze_v4_experiments.py) · [`src/stress_test_costs.py`](src/stress_test_costs.py) | Régénération déterministe des synthèses `B0–E7` et évaluateur de *stress-test* coûts réalistes |
@@ -158,7 +165,7 @@ Le catalogue complet des commandes CLI (E8–E11, évaluation officielle, régé
 | [`tests/`](tests/) | Suite Pytest hermétique hors-ligne (`@pytest.mark.data` pour les contrôles sur données locales), invariants Bellman/PER et réconciliation comptable |
 | [`docs/`](docs/) | Documentation scientifique structurée (source unique de vérité sans duplication) |
 | [`eval/evaluation_results.csv`](eval/evaluation_results.csv) | Livrable officiel figé produit par `evaluate_agent` (`10` épisodes, `6` colonnes) |
-| [`results/`](results/) · [`figures/`](figures/) | Résultats CSV publiés (`B0–E11`, modèle gelé `results/final/`) et `109` graphiques PNG |
+| [`results/`](results/) · [`figures/`](figures/) | Résultats CSV publiés (`B0–E12`, modèle gelé `results/final/`) et `134` graphiques PNG |
 
 ---
 
@@ -167,7 +174,7 @@ Le catalogue complet des commandes CLI (E8–E11, évaluation officielle, régé
 | Document | Contenu |
 |---|---|
 | [`docs/protocol.md`](docs/protocol.md) | Consignes Albert School, barème, formulation MDP, pipeline OHLCV causal, splits `V1–V4` et règles anti-fuite |
-| [`docs/experiments.md`](docs/experiments.md) | Synthèse complète des 42 configurations (`B0`, `E1–E11`), robustesse `V1–V4`, E8–E11 et limites statistiques |
+| [`docs/experiments.md`](docs/experiments.md) | Synthèse complète des 51 configurations (`B0`, `E1–E11`), robustesse `V1–V4`, E8–E11 et limites statistiques |
 | [`docs/diagnostics.md`](docs/diagnostics.md) | Modèle figé `E5d`, évaluation officielle, cycle `-1 <-> +2`, réconciliation comptable (`err = 0.0`), bug `update_interest`, sensibilité frais et guide CLI |
 | [`docs/exploratory-roadmap.md`](docs/exploratory-roadmap.md) | Améliorations RL V2 opt-in, feuille de route `E12–E14` et extensions algorithmiques (Phase 9) |
 | [`docs/changelog.md`](docs/changelog.md) | Journal chronologique `v1.0 -> v2.15+`, jalons Git et registre des incidents résolus |
@@ -183,3 +190,18 @@ uv run pytest
 
 - Enseignement : *Deep Reinforcement Learning in Trading Environment* (Albert School, `Project_Instruction_New_Class.ipynb`, **TD n° 3 du cours (DQN / Double DQN)**).
 - Environnement & données : [Gym Trading Env](https://gym-trading-env.readthedocs.io/en/latest/) · [API Binance Spot — Klines](https://developers.binance.com/docs/binance-spot-api-docs/rest-api/market-data-endpoints#klinecandlestick-data).
+
+
+## Integration E12 et RL V2
+
+- 313 tests reussis sur les donnees locales.
+- 120 modeles historiques rejoues sur V1-V4.
+- 87 720 transitions financieres reproduites.
+- 4 CSV financiers reproduits (rtol=1e-10, atol=1e-8).
+- 4 CSV historiques inchanges par empreinte.
+- Aucune nouvelle evaluation officielle.
+- Reproductibilite des inferences verifiee dans cet environnement,
+  sans preuve de reproductibilite des nouveaux entrainements.
+
+Resultats detailles : [experiences](docs/experiments.md).
+Historique documentaire complet : commit `d1fb5c8`.

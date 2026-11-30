@@ -73,3 +73,27 @@ L'énoncé évalué requiert un ou deux algorithmes du cours ; ces extensions co
 | **TD n° 5** | A2C (Acteur-Critique, GAE, entropie) | Politique stochastique sur les positions discrètes ; régularisation d'entropie pour éviter l'effondrement prématuré vers une position constante. |
 | **TD n° 6** | PPO discret (objectif *clipped*, GAE) | Mises à jour sur *rollouts* frais avec plusieurs *epochs* ; adapter la comparaison de budget entre *on-policy* et *off-policy*. |
 | **TD n° 7** | RL hors ligne (*Behavioral Cloning*, IQL, CQL) | Les bougies OHLCV seules ne forment **pas** un dataset *offline RL*. Nécessite un jeu figé de transitions $(s, a, r, s')$ collecté uniquement sur le train avec une politique comportementale connue (sans oracle futur), même dataset et même budget d'updates pour BC, IQL et CQL, et contrôle de couverture des actions. |
+
+
+## Etat actualise apres E12
+
+E12 est terminee experimentalement :
+
+- 9 nouvelles configurations, 108 entrainements complets.
+- 120 modeles compares, 87 720 transitions.
+- E12d est la seule variante E12 a depasser E5d en rendement moyen.
+- E12d : +1.295719%, commissions 52.908760 USDT.
+- E9d et E10d restent prioritaires pour les combinaisons E14.
+- La normalisation RL V2 reste un axe exploratoire distinct.
+
+Prochain chantier : E13, protocole d'apprentissage et stabilisation.
+
+Les options RL V2 doivent etre activees individuellement
+pour les comparaisons controlees. La reference E5d conserve
+ses hyperparametres historiques, dont epsilon_min=0.10.
+
+Les checkpoints doivent etre selectionnes sur une periode
+distincte de leur evaluation. Toute extension historique
+necessite un audit des donnees autorisees.
+
+Les artefacts officiels restent figes.

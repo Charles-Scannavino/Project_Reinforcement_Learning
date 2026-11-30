@@ -25,6 +25,7 @@ import gymnasium as gym
 import numpy as np
 import pandas as pd
 
+from src.prepare_features import E12_FEATURE_SETS
 from src.rl_trading.config import (
     BORROW_INTEREST_RATE,
     FINAL_TRAIN_END_EXCLUSIVE,
@@ -55,7 +56,12 @@ WINDOWS: dict[str, tuple[str, str]] = {
     for name, spec in _WINDOW_SPECS.items()
 }
 
-SUPPORTED_FEATURE_SETS: tuple[str, ...] = ("base", "momentum", "normalized")
+SUPPORTED_FEATURE_SETS: tuple[str, ...] = (
+    "base",
+    "momentum",
+    "normalized",
+    *E12_FEATURE_SETS,
+)
 SUPPORTED_REWARD_MODES: tuple[str, ...] = ("raw", "risk_adjusted")
 
 
@@ -163,6 +169,48 @@ def _load_base_window_frame(split: str, window: str) -> pd.DataFrame:
     return frame
 
 
+def _load_e12_window_frame(
+    split: str,
+    feature_set: str,
+    window: str,
+) -> pd.DataFrame:
+    """Load historical E12 features with strict chronology."""
+    dates = window_dates(window)
+
+    start, end = (
+        (dates["train_start"], dates["train_end_exclusive"])
+        if split == "train"
+        else (
+            dates["validation_start"],
+            dates["validation_end_exclusive"],
+        )
+    )
+
+    expected = pd.date_range(
+        start,
+        end,
+        freq="h",
+        tz="UTC",
+        inclusive="left",
+    )
+
+    path = DATA / f"train_{feature_set}.pkl"
+
+    if not path.is_file():
+        raise FileNotFoundError(path)
+
+    frame = pd.read_pickle(path)
+
+    frame = frame.loc[
+        (frame.index >= expected[0]) & (frame.index <= expected[-1])
+    ].copy()
+
+    if not frame.index.equals(expected):
+        raise ValueError(f"Invalid chronology: {window}/{split}")
+
+    return frame
+
+
 def load_window_data(
     split: str,
     feature_set: str = "base",
@@ -187,6 +235,9 @@ def load_window_data(
     dates = window_dates(window)
     if window != "V4" and feature_set == "momentum":
         raise ValueError("Additional windows support base features only")
+
+    if feature_set in E12_FEATURE_SETS:
+        return _load_e12_window_frame(split, feature_set, window)
 
     if feature_set == "base":
         return _load_base_window_frame(split, window)
