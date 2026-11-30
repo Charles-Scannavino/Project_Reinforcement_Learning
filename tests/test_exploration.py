@@ -7,7 +7,7 @@ from src.train import LEARNING_STARTS, epsilon_at
 
 
 @pytest.mark.parametrize(
-    "decay_steps, epsilon_min",
+    ("decay_steps", "epsilon_min"),
     [
         (40000, 0.05),
         (20000, 0.05),

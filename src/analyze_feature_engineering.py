@@ -85,18 +85,19 @@ def load_run(window, experiment, seed):
     training = pd.read_csv(folder / "training.csv")
     validation = pd.read_csv(folder / "validation.csv")
     last = training.iloc[-1]
-    assert last["global_step"] == 80000 and last["updates"] == 19751, run
+    assert last["global_step"] == 80000, run
+    assert last["updates"] == 19751, run
     assert np.isclose(last["epsilon"], 0.1), run
     assert training["episode_steps"].sum() == 80000, run
     assert np.isfinite(last["mean_loss"]), run
-    assert len(validation) == 5 and set(validation["agent"]) == {"DDQN", *BASELINES}, (
-        run
-    )
+    assert len(validation) == 5, run
+    assert set(validation["agent"]) == {"DDQN", *BASELINES}, run
     assert validation["seed"].eq(seed).all(), run
     assert validation["steps"].eq(steps).all(), run
     assert np.isfinite(validation[METRICS].to_numpy()).all(), run
     counts = validation[COUNTS].to_numpy()
-    assert (counts >= 0).all() and (counts == np.floor(counts)).all(), run
+    assert (counts >= 0).all(), run
+    assert (counts == np.floor(counts)).all(), run
     assert (counts.sum(axis=1) == steps).all(), run
     assert validation["action_changes"].between(0, steps).all(), run
     np.testing.assert_allclose(
@@ -278,7 +279,8 @@ def analyze(scope):
     label = "v4" if scope == "v4" else "robustness"
     results = ROOT / "results" / f"feature_engineering_{label}"
     figures = ROOT / "figures" / f"feature_engineering_{label}"
-    assert not results.exists() and not figures.exists(), "Output already exists"
+    assert not results.exists(), "Output already exists"
+    assert not figures.exists(), "Output already exists"
     rows = [load_run(w, e, s) for w in windows for e in EXPERIMENTS for s in SEEDS]
     frame = pd.DataFrame(rows)
     assert len(frame) == 30 * len(windows)

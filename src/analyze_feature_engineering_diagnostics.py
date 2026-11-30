@@ -318,15 +318,8 @@ def diagnose(window, experiment, seed):
         env.close()
 
 
-def main():
-    if version("gym-trading-env") != "0.3.5":
-        raise ValueError("Unexpected environment version")
-
-    if OUTPUT.exists():
-        raise FileExistsError(OUTPUT)
-
-    torch.set_num_threads(1)
-
+def protected_files():
+    """Collect frozen artifacts and experimental inputs."""
     protected = [
         FINAL / "dqn.pt",
         FINAL / "config.json",
@@ -343,12 +336,28 @@ def main():
 
                 protected.append(ROOT / "models" / run / "dqn.pt")
 
-                for name in (
-                    "config.json",
-                    "training.csv",
-                    "validation.csv",
-                ):
-                    protected.append(ROOT / "results" / run / name)
+                protected.extend(
+                    ROOT / "results" / run / name
+                    for name in (
+                        "config.json",
+                        "training.csv",
+                        "validation.csv",
+                    )
+                )
+
+    return protected
+
+
+def main():
+    if version("gym-trading-env") != "0.3.5":
+        raise ValueError("Unexpected environment version")
+
+    if OUTPUT.exists():
+        raise FileExistsError(OUTPUT)
+
+    torch.set_num_threads(1)
+
+    protected = protected_files()
 
     hashes = {path: digest(path) for path in protected}
 

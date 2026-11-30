@@ -12,7 +12,7 @@ class StopBeforeEnvironment(Exception):
 
 
 @pytest.mark.parametrize(
-    "flag,value",
+    ("flag", "value"),
     [
         ("--buffer-size", "0"),
         ("--buffer-size", "-1"),
@@ -65,7 +65,7 @@ def test_no_optimizer_updates():
 
 
 @pytest.mark.parametrize(
-    "flag,value",
+    ("flag", "value"),
     [
         ("--buffer-size", "10000"),
         ("--buffer-size", "25000"),
@@ -92,7 +92,7 @@ def test_final_hyperparameter_protection(flag, value):
 
 
 @pytest.mark.parametrize(
-    "steps,freq,batch,expected",
+    ("steps", "freq", "batch", "expected"),
     [
         (80000, 1, 64, 79001),
         (80000, 4, 64, 19751),
@@ -110,7 +110,7 @@ def test_planned_updates(steps, freq, batch, expected):
 
 
 @pytest.mark.parametrize(
-    "freq,batch",
+    ("freq", "batch"),
     [(0, 64), (-1, 64), (4, 0), (4, -1)],
 )
 def test_invalid_update_schedule(freq, batch):
@@ -119,7 +119,7 @@ def test_invalid_update_schedule(freq, batch):
 
 
 @pytest.mark.parametrize(
-    "flag,key,value",
+    ("flag", "key", "value"),
     [
         ("--buffer-size", "buffer_size", 10000),
         ("--buffer-size", "buffer_size", 25000),
@@ -205,7 +205,7 @@ def test_historical_defaults(monkeypatch, tmp_path, final_training):
 
 
 @pytest.mark.parametrize(
-    "frequency,expected",
+    ("frequency", "expected"),
     [(1, 201), (4, 51), (8, 26)],
 )
 def test_per_schedule(monkeypatch, tmp_path, frequency, expected):

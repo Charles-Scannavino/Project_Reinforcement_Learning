@@ -1,66 +1,108 @@
-"""Test the official TradingEnv configuration."""
+"""Unit tests for the real ``src.trading_env`` environment builders and helpers."""
 
-import gym_trading_env  # noqa: F401
-import gymnasium as gym
+from __future__ import annotations
+
 import numpy as np
-import pandas as pd
 import pytest
 
+from src.trading_env import (
+    POSITIONS,
+    WINDOWS,
+    _make_env,
+    prepare_env_data,
+    window_dates,
+)
 
-@pytest.mark.parametrize("action", range(5))
-def test_trading_environment(action):
-    rng = np.random.default_rng(42)
-    n = 250
 
-    close = 100_000 * np.exp(np.cumsum(rng.normal(0, 0.001, n)))
+def test_prepare_env_data_strips_timezone_without_mutating_input(
+    make_synthetic_ohlcv,
+) -> None:
+    """Verify ``prepare_env_data`` localizes UTC timestamps on a defensive copy."""
+    raw = make_synthetic_ohlcv(n_hours=32, start="2026-01-01", seed=7)
+    assert raw.index.tz is not None
+    assert raw["date_close"].dt.tz is not None
 
-    df = pd.DataFrame(
-        {
-            "open": close,
-            "high": close * 1.001,
-            "low": close * 0.999,
-            "close": close,
-            "volume": rng.uniform(10, 100, n),
-        },
-        index=pd.date_range(
-            "2025-08-17",
-            periods=n,
-            freq="h",
-        ),
-    )
+    prepared = prepare_env_data(raw)
 
-    df["feature_close"] = df["close"].pct_change()
-    df["feature_open"] = df["open"] / df["close"]
-    df["feature_high"] = df["high"] / df["close"]
-    df["feature_low"] = df["low"] / df["close"]
+    assert prepared is not raw
+    assert prepared.index.tz is None
+    assert prepared["date_close"].dt.tz is None
+    # Input DataFrame must remain untouched with UTC timestamps intact.
+    assert raw.index.tz is not None
+    assert raw["date_close"].dt.tz is not None
 
-    df["feature_volume"] = df["volume"] / df["volume"].rolling(168).max()
 
-    df = df.dropna()
-
-    env = gym.make(
-        "TradingEnv",
-        df=df,
-        positions=[-1, 0, 0.5, 1, 2],
-        trading_fees=0.0001,
-        borrow_interest_rate=0.000003,
-        verbose=0,
-    )
+@pytest.mark.parametrize("action", range(len(POSITIONS)))
+def test_trading_environment_multi_step_rollout(
+    make_synthetic_ohlcv,
+    action: int,
+) -> None:
+    """Verify multi-step rollouts through ``src.trading_env._make_env``."""
+    df = make_synthetic_ohlcv(n_hours=48, start="2026-01-01", seed=42)
+    env = _make_env(df)
 
     try:
-        state, _info = env.reset(seed=42)
-
+        state, info = env.reset(seed=42)
         assert state.shape == (7,)
         assert np.isfinite(state).all()
-        assert env.action_space.n == 5
+        assert env.action_space.n == len(POSITIONS)
+        assert info["position"] == 0
 
-        state, reward, terminated, truncated, _info = env.step(action)
+        steps = 0
+        terminated = False
+        truncated = False
+        while not (terminated or truncated):
+            chosen = action if steps % 3 == 0 else POSITIONS.index(0)
+            state, reward, terminated, truncated, info = env.step(chosen)
+            assert state.shape == (7,)
+            assert np.isfinite(state).all()
+            assert np.isfinite(reward)
+            assert info["portfolio_valuation"] > 0
+            steps += 1
 
-        assert state.shape == (7,)
+        assert steps == len(df) - 1
+        assert truncated
+        assert not terminated
+    finally:
+        env.close()
+
+
+def test_trading_environment_momentum_state_dimension(make_synthetic_ohlcv) -> None:
+    """Verify momentum-enriched frames expose 10-dimensional state vectors."""
+    df = make_synthetic_ohlcv(
+        n_hours=40,
+        start="2026-01-01",
+        seed=99,
+        include_features=True,
+        include_momentum=True,
+    )
+    env = _make_env(df)
+
+    try:
+        state, _ = env.reset(seed=42)
+        assert state.shape == (10,)
         assert np.isfinite(state).all()
+
+        next_state, reward, terminated, truncated, _ = env.step(POSITIONS.index(1))
+        assert next_state.shape == (10,)
+        assert np.isfinite(next_state).all()
         assert np.isfinite(reward)
         assert not terminated
         assert not truncated
-
     finally:
         env.close()
+
+
+def test_window_dates_contract() -> None:
+    """Verify chronological window bounds and rejection of unknown windows."""
+    for window, (start, end) in WINDOWS.items():
+        dates = window_dates(window)
+        assert dates == {
+            "train_start": "2025-08-17",
+            "train_end_exclusive": start,
+            "validation_start": start,
+            "validation_end_exclusive": end,
+        }
+
+    with pytest.raises(ValueError, match="Unsupported window"):
+        window_dates("V99")

@@ -69,7 +69,7 @@ def test_partial_buffer_and_determinism():
 
 @pytest.mark.parametrize("errors", [[np.nan], [np.inf]])
 def test_nonfinite_priority(errors):
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Invalid priority update"):
         filled().update_priorities([0], errors)
 
 

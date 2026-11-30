@@ -30,6 +30,65 @@ def synthetic_candles(index):
     )
 
 
+@pytest.fixture(scope="module")
+def e12_processed_dir(tmp_path_factory):
+    """Use real E12 data when available, otherwise generate synthetic data."""
+    from src.prepare_features import END, START, TRAIN_START
+
+    required = [
+        "train.pkl",
+        "train_inner.pkl",
+        "validation.pkl",
+        "train_inner_momentum.pkl",
+        "validation_momentum.pkl",
+        *(f"train_{name}.pkl" for name in FEATURE_COLUMNS),
+    ]
+
+    if all((PROCESSED / name).is_file() for name in required):
+        return PROCESSED
+
+    folder = tmp_path_factory.mktemp("e12_processed")
+
+    raw = synthetic_candles(pd.date_range(START, END, freq="h", inclusive="left"))
+
+    base = raw.loc[raw.index >= TRAIN_START].copy()
+
+    for column in BASE_FEATURES:
+        base[column] = 0.1
+
+    datasets = build_datasets(raw, base)
+
+    validation_start = pd.Timestamp("2026-07-17", tz="UTC")
+
+    inner = base.loc[base.index < validation_start]
+    validation = base.loc[base.index >= validation_start]
+
+    base.to_pickle(folder / "train.pkl")
+    inner.to_pickle(folder / "train_inner.pkl")
+    validation.to_pickle(folder / "validation.pkl")
+
+    for name, frame in datasets.items():
+        frame.to_pickle(folder / f"train_{name}.pkl")
+
+    momentum = datasets["e12_momentum"]
+
+    momentum.loc[inner.index].to_pickle(folder / "train_inner_momentum.pkl")
+
+    momentum.loc[validation.index].to_pickle(folder / "validation_momentum.pkl")
+
+    return folder
+
+
+@pytest.fixture
+def e12_data(e12_processed_dir, monkeypatch):
+    """Redirect only the current test environment."""
+    from src import trading_env
+
+    monkeypatch.setattr(trading_env, "DATA", e12_processed_dir)
+
+    return e12_processed_dir
+
+
 @pytest.mark.parametrize("cut", [168, 250, 399])
 def test_causal_prefix(cut):
     raw = synthetic_candles(pd.date_range("2025-01-01", periods=500, freq="h"))
@@ -120,7 +179,7 @@ def test_build_synthetic():
 
 @pytest.mark.parametrize("name", FEATURE_COLUMNS)
 @pytest.mark.parametrize("window", ["V1", "V2", "V3", "V4"])
-def test_e12_environments(name, window):
+def test_e12_environments(name, window, e12_data):
     from src.trading_env import load_window_data, make_env
 
     for split in ("train", "validation"):
@@ -142,10 +201,10 @@ def test_e12_environments(name, window):
             env.close()
 
 
-def test_e12_momentum_preserved():
-    new = pd.read_pickle(PROCESSED / "train_e12_momentum.pkl")
+def test_e12_momentum_preserved(e12_data):
+    new = pd.read_pickle(e12_data / "train_e12_momentum.pkl")
     for split in ("train_inner", "validation"):
-        old = pd.read_pickle(PROCESSED / f"{split}_momentum.pkl")
+        old = pd.read_pickle(e12_data / f"{split}_momentum.pkl")
         pd.testing.assert_frame_equal(new.loc[old.index], old)
 
 

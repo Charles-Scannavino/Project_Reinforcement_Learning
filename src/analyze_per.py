@@ -1,83 +1,67 @@
-import json
+"""E8: compare Prioritized Experience Replay (PER) experiments on V4."""
+
+from __future__ import annotations
+
+import argparse
+import logging
+from collections.abc import Sequence
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
-RESULTS = ROOT / "results"
-FIGURES = ROOT / "figures" / "per"
+from src.rl_trading.experiments import (
+    FIGURES as FIGURES_ROOT,
+)
+from src.rl_trading.experiments import (
+    PER_EXPERIMENTS as EXPERIMENTS,
+)
+from src.rl_trading.experiments import (
+    RESULTS,
+    ROOT,
+    SEEDS,
+    add_output_args,
+    check_output_target,
+    load_per_run,
+    resolve_dual_outputs,
+)
+from src.rl_trading.plotting import save_axes
 
-EXPERIMENTS = {
-    "E5d": None,
-    "E8u": 0.0,
-    "E8a": 0.3,
-    "E8b": 0.6,
-    "E8c": 1.0,
-}
+logger = logging.getLogger(__name__)
 
-SEEDS = (42, 43, 44)
+FIGURES: Path = FIGURES_ROOT / "per"
 
 
-def main():
-    rows = []
+def main(argv: Sequence[str] | None = None) -> tuple[Path, Path]:
+    """Aggregate E8 V4 PER results, compute paired gains vs. E5d, and plot charts."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    add_output_args(parser, include_figures_dir=True)
+    args = parser.parse_args(argv)
 
-    for experiment, alpha in EXPERIMENTS.items():
-        for seed in SEEDS:
-            if experiment == "E5d":
-                run = f"E5d_exploration_seed{seed}"
-            else:
-                run = f"{experiment}_per_seed{seed}"
+    results_dir, figures_dir = resolve_dual_outputs(
+        args,
+        default_results=RESULTS,
+        default_figures=FIGURES,
+    )
 
-            folder = RESULTS / run
+    csv_paths = (
+        results_dir / "E8_comparison.csv",
+        results_dir / "E8_summary.csv",
+        results_dir / "E8_gains_vs_E5d.csv",
+    )
+    fig_paths = (
+        figures_dir / "returns_by_seed.png",
+        figures_dir / "mean_returns.png",
+        figures_dir / "action_changes.png",
+    )
+    for path in (*csv_paths, *fig_paths):
+        check_output_target(path, overwrite=args.overwrite)
 
-            config = json.loads((folder / "config.json").read_text())
-            training = pd.read_csv(folder / "training.csv")
-            validation = pd.read_csv(folder / "validation.csv")
-
-            assert config["seed"] == seed
-            assert config["steps"] == 80000
-            assert config["algorithm"] == "ddqn"
-            assert config["device"] == "cpu"
-            assert config["feature_set"] == "base"
-            assert config["lr"] == 0.0001
-            assert config["epsilon_min"] == 0.1
-
-            assert training.iloc[-1]["global_step"] == 80000
-            assert training.iloc[-1]["updates"] == 19751
-
-            if alpha is not None:
-                assert config["replay"] == "per"
-                assert config["per_alpha"] == alpha
-                assert config["per_beta_start"] == 0.4
-                assert config["per_beta_end"] == 1.0
-                assert config["window"] == "V4"
-
-            agent = validation.loc[validation["agent"] == "DDQN"]
-
-            assert len(agent) == 1
-            row = agent.iloc[0].to_dict()
-
-            assert row["seed"] == seed
-            assert row["steps"] == 743
-
-            assert sum(row[f"action_{i}_count"] for i in range(5)) == 743
-
-            rows.append(
-                {
-                    "experiment": experiment,
-                    "alpha": alpha,
-                    "run": run,
-                    **row,
-                    "training_reward": training["total_reward"].sum(),
-                    "final_episode_loss": training.iloc[-1]["mean_loss"],
-                }
-            )
-
+    rows = [
+        load_per_run("V4", experiment, seed, include_training_stats=True)
+        for experiment in EXPERIMENTS
+        for seed in SEEDS
+    ]
     comparison = pd.DataFrame(rows)
-
-    comparison["return_pct"] = comparison["portfolio_return"] * 100
-    comparison["excess_pct"] = comparison["excess_return"] * 100
 
     summary = (
         comparison.groupby("experiment")
@@ -99,62 +83,53 @@ def main():
         columns="seed",
         values="return_pct",
     )
-
     gains = paired.subtract(paired.loc["E5d"], axis=1)
     gains["mean_gain"] = gains.mean(axis=1)
 
-    outputs = [
-        RESULTS / "E8_comparison.csv",
-        RESULTS / "E8_summary.csv",
-        RESULTS / "E8_gains_vs_E5d.csv",
-        FIGURES / "returns_by_seed.png",
-        FIGURES / "mean_returns.png",
-        FIGURES / "action_changes.png",
-    ]
+    results_dir.mkdir(parents=True, exist_ok=True)
+    figures_dir.mkdir(parents=True, exist_ok=True)
 
-    if any(path.exists() for path in outputs):
-        raise FileExistsError("E8 output already exists")
+    comparison.to_csv(csv_paths[0], index=False)
+    summary.to_csv(csv_paths[1], index=False)
+    gains.to_csv(csv_paths[2])
 
-    FIGURES.mkdir(parents=True, exist_ok=True)
-
-    comparison.to_csv(outputs[0], index=False)
-    summary.to_csv(outputs[1], index=False)
-    gains.to_csv(outputs[2])
-
-    ax = paired.reindex(EXPERIMENTS).plot.bar(figsize=(10, 6))
-    ax.axhline(0, color="black", linewidth=0.8)
-    ax.set_ylabel("Portfolio return (%)")
-    ax.set_title("E8 - Returns by seed on V4")
-    plt.tight_layout()
-    plt.savefig(outputs[3], dpi=200)
-    plt.close()
+    ax = paired.reindex(list(EXPERIMENTS)).plot.bar(figsize=(10, 6))
+    save_axes(
+        ax,
+        fig_paths[0],
+        title="E8 - Returns by seed on V4",
+        ylabel="Portfolio return (%)",
+    )
 
     ax = summary.set_index("experiment")["mean_return_pct"].plot.bar(figsize=(10, 6))
-
-    ax.axhline(0, color="black", linewidth=0.8)
-    ax.set_ylabel("Mean return (%)")
-    ax.set_title("E8 - Mean portfolio return on V4")
-    plt.tight_layout()
-    plt.savefig(outputs[4], dpi=200)
-    plt.close()
+    save_axes(
+        ax,
+        fig_paths[1],
+        title="E8 - Mean portfolio return on V4",
+        ylabel="Mean return (%)",
+    )
 
     ax = summary.set_index("experiment")["mean_action_changes"].plot.bar(
         figsize=(10, 6)
     )
+    save_axes(
+        ax,
+        fig_paths[2],
+        title="E8 - Trading activity on V4",
+        ylabel="Mean action changes",
+        zero_line=False,
+    )
 
-    ax.set_ylabel("Mean action changes")
-    ax.set_title("E8 - Trading activity on V4")
-    plt.tight_layout()
-    plt.savefig(outputs[5], dpi=200)
-    plt.close()
-
+    logger.info("E8 V4 analysis written to %s and %s", results_dir, figures_dir)
     print("\n===== E8 SUMMARY =====")
     print(summary.to_string(index=False))
-
     print("\n===== PAIRED GAINS VS E5d =====")
     print(gains.to_string())
-
     print("\nE8 ANALYSIS OK")
+    return results_dir, figures_dir
+
+
+__all__ = ["EXPERIMENTS", "FIGURES", "RESULTS", "ROOT", "SEEDS", "main"]
 
 
 if __name__ == "__main__":

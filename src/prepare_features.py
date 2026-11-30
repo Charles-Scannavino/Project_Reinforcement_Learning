@@ -128,7 +128,7 @@ def build_datasets(raw, base):
     ):
         raise ValueError("Invalid OHLCV")
     pd.testing.assert_frame_equal(
-        base[OHLCV + ["date_close"]], raw.loc[base.index, OHLCV + ["date_close"]]
+        base[[*OHLCV, "date_close"]], raw.loc[base.index, [*OHLCV, "date_close"]]
     )
     if list(base.filter(like="feature_").columns) != BASE_FEATURES:
         raise ValueError("Unexpected base features")
