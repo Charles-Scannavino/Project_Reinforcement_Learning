@@ -18,6 +18,7 @@ from src.agents.baselines import (
 )
 from src.agents.dqn import DoubleDQNAgent, DQNAgent
 from src.agents.per import PrioritizedDoubleDQNAgent
+from src.prepare_features import E12_FEATURE_SETS
 from src.trading_env import (
     POSITIONS,
     WINDOWS,
@@ -102,7 +103,7 @@ def main(argv=None, *, final_training=False):
     )
     parser.add_argument(
         "--feature-set",
-        choices=["base", "momentum"],
+        choices=["base", "momentum", *E12_FEATURE_SETS],
         default="base",
     )
     parser.add_argument("--lr", type=float, default=CONFIG["lr"])
@@ -180,7 +181,7 @@ def main(argv=None, *, final_training=False):
     if final_training and args.feature_set != "base":
         raise ValueError("Final training requires base features")
 
-    if args.window != "V4" and args.feature_set != "base":
+    if args.window != "V4" and args.feature_set == "momentum":
         raise ValueError("Additional windows require base features")
 
     if not np.isfinite(args.turnover_penalty) or args.turnover_penalty < 0:

@@ -7,6 +7,8 @@ import gymnasium as gym
 import numpy as np
 import pandas as pd
 
+from src.prepare_features import E12_FEATURE_SETS
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "processed"
 
@@ -74,12 +76,12 @@ def load_window_data(split, feature_set="base", window="V4"):
     if split not in DATASETS:
         raise ValueError(f"Unsupported dataset: {split}")
 
-    if feature_set not in ("base", "momentum"):
+    if feature_set not in ("base", "momentum", *E12_FEATURE_SETS):
         raise ValueError(f"Unsupported feature set: {feature_set}")
 
     dates = window_dates(window)
 
-    if window != "V4" and feature_set != "base":
+    if window != "V4" and feature_set == "momentum":
         raise ValueError("Additional windows support base features only")
 
     if split == "train":
@@ -101,6 +103,8 @@ def load_window_data(split, feature_set="base", window="V4"):
 
     if feature_set == "momentum":
         filename = filename.replace(".pkl", "_momentum.pkl")
+    elif feature_set in E12_FEATURE_SETS:
+        filename = f"train_{feature_set}.pkl"
 
     path = DATA / filename
 
@@ -109,7 +113,7 @@ def load_window_data(split, feature_set="base", window="V4"):
 
     frame = pd.read_pickle(path)
 
-    if window != "V4":
+    if window != "V4" or feature_set in E12_FEATURE_SETS:
         frame = frame.loc[
             (frame.index >= expected[0]) & (frame.index <= expected[-1])
         ].copy()
