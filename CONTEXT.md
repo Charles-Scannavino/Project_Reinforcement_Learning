@@ -1,6 +1,6 @@
 # Contexte du projet de Deep Reinforcement Learning
 
-**30 novembre 2026 - Version 2.15.1 - E12 V4 validee**
+**30 novembre 2026 - Version 2.16 - E12 terminee**
 **Sujet de l’enseignant** — *Deep Reinforcement Learning in Trading Environment*  
 **Binôme** — Le binôme de Charles Scannavino est constitué. Le nom du second membre reste à renseigner pour la remise.  
 **Repères** — [Dépôt GitHub](https://github.com/Charles-Scannavino/Project_Reinforcement_Learning) · [Suivi des travaux](./AVANCEMENT.md)
@@ -1428,3 +1428,148 @@ Aucune superiorite statistique n'est demontree.
 - 225 tests reussis.
 - 116 graphiques.
 - Prochain jalon : 81 entrainements V1-V3.
+
+## E12 - Robustesse et diagnostics financiers (30 novembre 2026)
+
+### Protocole et validation
+
+- 9 nouvelles configurations de features causales.
+- 4 fenetres chronologiques V1-V4.
+- 3 graines : 42, 43 et 44.
+- 108 nouveaux entrainements complets.
+- 27 entrainements V4 et 81 entrainements V1-V3.
+- 80 000 interactions par entrainement.
+- 8 640 000 nouvelles interactions.
+- 2 133 108 mises a jour de l'optimiseur.
+- 120 modeles compares, dont 12 controles E5d.
+- 87 720 decisions et transitions financieres.
+- 225 tests reussis et Ruff conforme.
+- Artefacts officiels strictement inchanges.
+- Aucun nouvel usage de la periode officielle.
+
+### Temps mesures
+
+- 81 entrainements : 23 min 43.639 s.
+- Analyse globale : 4.302 s.
+- Rejeu financier : 26.248 s.
+
+### Robustesse globale
+
+Les rendements suivants utilisent les valeurs arrondies
+des CSV historiques de validation.
+
+| Agent | Return (%) | SD | Worst (%) | Gain vs E5d (pp) | Positive | Market wins | E5d wins |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| E12d | +1.2950 | 9.1716 | -14.6000 | +1.0108 | 7/12 | 8/12 | 6/12 |
+| E5d | +0.2842 | 9.7478 | -23.0000 | +0.0000 | 7/12 | 7/12 | 0/12 |
+| E12c | -0.3508 | 10.0181 | -22.2800 | -0.6350 | 6/12 | 7/12 | 4/12 |
+| E12g | -0.7683 | 9.5081 | -19.1600 | -1.0525 | 6/12 | 4/12 | 5/12 |
+| E12h | -2.4217 | 12.2022 | -29.8000 | -2.7058 | 5/12 | 7/12 | 5/12 |
+| E12f | -3.2583 | 9.1744 | -24.0100 | -3.5425 | 5/12 | 6/12 | 4/12 |
+| E12m | -4.2917 | 14.8543 | -35.8600 | -4.5758 | 5/12 | 7/12 | 5/12 |
+| E12e | -7.6833 | 8.8505 | -27.9200 | -7.9675 | 2/12 | 3/12 | 2/12 |
+| E12b | -8.5983 | 15.2722 | -39.6600 | -8.8825 | 2/12 | 5/12 | 3/12 |
+| E12a | -9.2833 | 12.7043 | -40.2200 | -9.5675 | 3/12 | 5/12 | 2/12 |
+
+### Diagnostics financiers
+
+Rendements nets exacts, calcules a partir des
+valorisations du portefeuille. Capital initial : 1000 USDT.
+
+| Agent | Net return (%) | MDD (%) | Hourly vol (%) | Fees (USDT) | Turnover | Sharpe | Sortino |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| E12d | +1.2957 | 11.6811 | 0.4619 | 52.9088 | 550.8686 | 0.002535 | 0.009379 |
+| E5d | +0.2849 | 10.9383 | 0.3721 | 12.8361 | 141.7608 | 0.002348 | 0.004452 |
+| E12c | -0.3514 | 10.6055 | 0.3822 | 22.1523 | 225.8845 | -0.005438 | -0.004816 |
+| E12g | -0.7693 | 10.1532 | 0.3481 | 26.5114 | 278.4765 | -0.001178 | 0.002083 |
+| E12h | -2.4222 | 12.7426 | 0.4260 | 38.5236 | 388.0307 | -0.007794 | -0.008213 |
+| E12f | -3.2577 | 14.2352 | 0.4949 | 39.9317 | 412.6853 | -0.006550 | -0.008069 |
+| E12m | -4.2915 | 14.1557 | 0.4268 | 25.7105 | 276.6606 | -0.019846 | -0.022852 |
+| E12e | -7.6830 | 14.5384 | 0.4088 | 16.6933 | 176.0797 | -0.023562 | -0.030496 |
+| E12b | -8.5987 | 18.5104 | 0.4540 | 51.1625 | 567.7511 | -0.022933 | -0.027381 |
+| E12a | -9.2828 | 15.6282 | 0.3922 | 36.4348 | 431.8909 | -0.021991 | -0.021610 |
+
+Les ratios Sharpe et Sortino sont horaires,
+non annualises, avec un taux sans risque nul.
+
+### Rendements nets exacts par fenetre
+
+| Agent | V1 (%) | V2 (%) | V3 (%) | V4 (%) |
+|---|---:|---:|---:|---:|
+| E12d | +5.6551 | +2.7381 | +3.0672 | -6.2775 |
+| E5d | +0.4614 | -3.9957 | +2.6064 | +2.0673 |
+| E12c | -1.1345 | +0.8813 | +2.2603 | -3.4128 |
+| E12g | -2.2607 | +1.9536 | -2.1735 | -0.5967 |
+| E12h | +7.6801 | -7.4017 | -4.7753 | -5.1919 |
+| E12f | +5.4835 | -12.6471 | -5.6056 | -0.2616 |
+| E12m | +6.7731 | -8.4106 | -1.9863 | -13.5424 |
+| E12e | -1.0349 | -18.0666 | -2.7849 | -8.8457 |
+| E12b | -1.9875 | -11.6869 | -4.6694 | -16.0508 |
+| E12a | -8.7586 | -11.0107 | -18.1572 | +0.7953 |
+
+### Analyse scientifique
+
+- E12d est la seule variante E12 a depasser E5d en moyenne : +1.010830 point.
+- E12d gagne 6/12 comparaisons appariees et 8/12 comparaisons au marche.
+- E12d est positif sur 7/12 experiences.
+- E12d depasse E5d en moyenne sur V1, V2 et V3, mais pas sur V4.
+- Le gain apparie de V2 seed44 (+35.16 points) pese fortement sur la moyenne.
+- Commissions E12d : 52.908760 USDT contre 12.836119 pour E5d.
+- Holding P&L E12d : 65.903310 USDT.
+- Interets nets : -0.037362 USDT.
+- P&L net E12d : 12.957188 USDT.
+- Les commissions representent 80.28% du holding P&L.
+- Cette decomposition comptable ne constitue pas un contrefactuel sans frais.
+- E12g presente le plus faible drawdown moyen et la plus faible volatilite horaire de cette phase.
+- E12h montre que davantage de features ne garantissent pas une meilleure performance.
+- Toutes les variantes E12 changent plus souvent de position qu'E5d en moyenne.
+- La variation du nombre de features modifie egalement la capacite du reseau.
+- E12m recontrole le momentum avec les hyperparametres E5d.
+
+### Comparaison inter-phases
+
+- E9d : rendement +1.581481%, MDD 9.341037%, commissions 20.675258 USDT, turnover 199.532917.
+- E10d : rendement +1.310276%, MDD 6.3146%, commissions 6.448782 USDT, turnover 62.926553.
+- E12d : rendement +1.295719%, MDD 11.681058%, commissions 52.908760 USDT.
+- E10d conserve le meilleur compromis empirique entre rendement, risque et couts parmi ces candidats.
+- E12d demeure un candidat exploratoire pour une combinaison ulterieure.
+- Aucune superiorite statistique n'est demontree.
+- Les fenetres internes ont deja servi au developpement.
+- Le modele officiel E5d, seed42, reste fige.
+
+### Reproduction
+
+    uv run python -m src.prepare_features
+    uv run python -m src.analyze_feature_engineering --scope all
+    uv run python -m src.analyze_feature_engineering_diagnostics
+    uv run python -m src.plot_feature_engineering_diagnostics
+    uv run ruff check src tests
+    uv run python -m pytest -q
+
+Ces analyses necessitent les poids experimentaux locaux.
+Utiliser des dossiers de sortie absents pour reproduire les analyses.
+
+- [Robustesse](results/feature_engineering_robustness/)
+- [Graphiques de robustesse](figures/feature_engineering_robustness/)
+- [Diagnostics financiers](results/feature_engineering_diagnostics/)
+- [Graphiques financiers](figures/feature_engineering_diagnostics/)
+
+### Etat consolide du projet
+
+- 51 configurations experimentales.
+- 487 entrainements complets : 486 experimentaux et 1 final.
+- 38 960 000 interactions hors smoke tests.
+- 225 tests reussis.
+- 134 graphiques generes.
+- E12 terminee experimentalement.
+- Prochain jalon : audit d'integration, puis E13.
+
+### E13 - Prochaines investigations
+
+Etudier les budgets d'apprentissage, les conditions
+initiales, les periodes d'entrainement, les checkpoints
+et la distinction terminaison/troncature.
+
+Auditer d'abord les donnees disponibles et le code.
+Conserver le protocole chronologique, le controle E5d
+et la protection du modele officiel.
