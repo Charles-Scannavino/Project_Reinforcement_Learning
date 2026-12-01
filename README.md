@@ -2,18 +2,26 @@
 
 **Équipe du projet : Charles Scannavino et Jonathan Bouniol.**
 
-**Albert School · MSA-DAT07-07 · Version 2.19 · BTC/USDT horaire (`gym-trading-env==0.3.5`)**
+**Albert School · MSA-DAT07-07 · Version 2.21 · BTC/USDT horaire (`gym-trading-env==0.3.5`)**
 
 Agent de trading horaire sur **BTC/USDT** entraîné par apprentissage par renforcement profond (*DQN*, *Double DQN*, *Prioritized Experience Replay*) dans le cadre du projet de cours basé sur le **TD n° 3 du cours (DQN / Double DQN)**.
-Le dépôt consolide **61 configurations et protocoles expérimentaux**, **607 entraînements complets** (`51,92 M` d'interactions hors *smoke tests*) et **186 graphiques** reproductibles.
+Le dépôt consolide **87 configurations et protocoles expérimentaux**, **919 entraînements scientifiques** (76,88 M d’interactions hors essais courts et reproductions de contrôle) et **190 graphiques**.
 Le modèle officiel **`E5d`** (gelé avant toute mesure finale) atteint **`+8,93 %`** sur la fenêtre officielle contre **`+21,12 %`** pour le marché, et fait l'objet d'un diagnostic comptable complet.
 
 
 [Contexte](CONTEXT.md) · [Avancement](AVANCEMENT.md) · [Analyse complémentaire](Analyse%20compl%C3%A9mentaire%20plan.md)
 
+## E14 · Optimisation combinée (v2.21)
+
+Les 384 résultats couvrent 32 configurations, quatre fenêtres internes et trois graines. Sur 1 000 USDT de capital initial, E13j arrive en tête sur le rendement moyen (+3,645 %), avec une dispersion de 15,263 points. E10d (+1,310 %) est positif sur les quatre fenêtres. La meilleure combinaison nouvelle par moyenne, `11010` (+1,824 %), limite le drawdown moyen à 5,145 % et les frais à 4,911 USDT. `10111` (+1,805 %) affiche une médiane supérieure (+2,357 %) et une perte moyenne de 5,956 % en V4.
+
+Le plan réutilise 72 modèles et ajoute 312 entraînements. L’audit des 280 704 transitions réconcilie la valeur du portefeuille, les commissions et l’effet des intérêts. Les comparaisons portent sur des fenêtres de développement déjà exploitées. La suite explorera le filtrage des décisions (E15), les ensembles (E16), puis la confirmation sur de nouvelles graines (E14bis) et la synthèse (E19). [Classement des 32 configurations et protocole](Analyse%20compl%C3%A9mentaire%20plan.md) · [Diagnostics financiers](results/combined_optimization/diagnostics/financial_global.csv) · [Graphiques](results/combined_optimization/diagnostics/figures).
+
+Pour vérifier la grille et ses poids locaux, exécuter `uv run python -c "from studies.combined_audit import audit_e14; print(audit_e14()[1])"`. Pour reproduire les diagnostics et figures, utiliser `uv run python -m studies.analyze_combined --output <nouveau-dossier>` avec les données préparées et les poids expérimentaux locaux.
+
 ## E13i - Checkpoint selection (v2.19)
 
-> Synthese historique au 30 novembre 2026. Les compteurs et prochaines etapes de cette section correspondent a la version v2.19. Voir la synthese v2.20 pour l'etat actuel.
+> Synthèse historique au 30 novembre 2026. Les compteurs et les prochaines étapes de cette section correspondent à la version v2.19.
 
 Date : 30 novembre 2026.
 

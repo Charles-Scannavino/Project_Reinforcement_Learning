@@ -1,15 +1,31 @@
 # Avancement du projet de Deep Reinforcement Learning
 
-**Etat consolide au 1er decembre 2026 - v2.20 - E13a-j valides.**
+**État consolidé au 1er décembre 2026 · v2.21 · E14 clôturée.**
 
 **Equipe : Charles Scannavino et Jonathan Bouniol.**
 
-Les sections suivantes conservent les etats historiques du projet.
-Le dernier etat scientifique est presente ci-dessous.
+Les sections antérieures à la v2.21 conservent les résultats et les décisions de leur époque.
+
+## Clôture E14 · v2.21
+
+| Contrôle | Résultat |
+|---|---|
+| Plan factoriel | 32 configurations × 4 fenêtres × 3 graines, 384 identifiants uniques |
+| Provenance | 72 modèles historiques, 312 nouveaux et six contrôles hors décompte scientifique |
+| Budgets | 24 960 000 nouvelles interactions, 19 751 mises à jour par entraînement |
+| Reprise du 1er décembre | 106 nouveaux entraînements confirmés avant l’incident Windows, un modèle complet récupéré, 205 entraînements après reprise. Fin à 19 h 33 min 57 s, heure de Paris |
+| Intégrité | 63 empreintes vérifiées, 384 poids contrôlés, six égalités de poids de reproduction et six artefacts du gel officiel vérifiés |
+| Comptabilité | 280 704 transitions réconciliées, erreur maximale observée de 0 USDT |
+| Contrôles logiciels E14 | Ruff, formatage et compilation validés, 331 tests réussis |
+| Cumul scientifique | 87 configurations et protocoles, 919 entraînements, 76 880 000 interactions, 190 graphiques selon le périmètre de v2.20 |
+
+Le récapitulatif financier permet de relier chaque modèle à ses résultats par fenêtre et par graine. Les quatre figures couvrent le rendement, le risque et les frais, les effets factoriels, les fenêtres et la dispersion entre graines. [Audit](results/combined_optimization/diagnostics/audit.json) · [Traçabilité de la reprise](results/combined_optimization/recovery_audit.json) · [Figures](results/combined_optimization/diagnostics/figures).
+
+Prochain jalon soumis à autorisation : E15 sur les décisions à poids gelés. E16, E14bis puis E19 suivront.
 
 ## E13i - Checkpoint selection (v2.19)
 
-> Synthese historique au 30 novembre 2026. Les compteurs et prochaines etapes de cette section correspondent a la version v2.19. Voir la synthese v2.20 pour l'etat actuel.
+> Synthèse historique au 30 novembre 2026. Les compteurs et les prochaines étapes de cette section correspondent à la version v2.19.
 
 Date : 30 novembre 2026.
 

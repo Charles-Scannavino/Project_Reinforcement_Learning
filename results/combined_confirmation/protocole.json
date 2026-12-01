@@ -1,0 +1,43 @@
+{
+  "phase": "E14bis",
+  "graines": [
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+  ],
+  "fenetres": [
+    "V1",
+    "V2",
+    "V3",
+    "V4"
+  ],
+  "configurations": {
+    "E5d": "00000",
+    "E10d": "01000",
+    "robuste": "10111",
+    "rendement": "11010"
+  },
+  "comparaison_primaire": [
+    "10111",
+    "00000"
+  ],
+  "critere_primaire": "Gain net moyen appari\u00e9 face \u00e0 E5d sur quatre fen\u00eatres \u00e9quipond\u00e9r\u00e9es. Borne inf\u00e9rieure de l'IC \u00e0 95 % positive, gain moyen positif dans au moins trois fen\u00eatres, drawdown et commissions moyens au plus \u00e9gaux \u00e0 E5d. \u00c0 d\u00e9faut de candidat robuste, confirmer E10d.",
+  "incertitude": "Bootstrap percentile, 10 000 tirages de sept graines avec remise. Chaque graine conserve les quatre mois et tous les agents. RNG 20261201. IC conditionnel aux quatre march\u00e9s exploit\u00e9s.",
+  "secondaires": "M\u00e9dianes, \u00e9carts-types, r\u00e9sultats par graine et fen\u00eatre, comparaison \u00e0 E10d, expositions, frais, drawdowns et turnover.",
+  "arret": "Budget fixe sans arr\u00eat pour performance. Conserver toute faillite. Documenter un \u00e9chec technique et conserver toutes les paires.",
+  "budget": {
+    "entrainements": 112,
+    "interactions": 8960000,
+    "updates": 2212112,
+    "cpu_threads": 1,
+    "heures_estimees": 0.5157860004628998,
+    "heures_scenario_p90": 0.5332129525344611
+  },
+  "source_e14_sha256": "fa039399d367c5e5a11b482f03e728026865381ea56180c6aadfa21c67d60c7f",
+  "manifeste_e14_sha256": "7fe243777362ced66bd35b9b91235ca98f7e2815c63f16ef05ed56c31c09b503",
+  "plan_sha256": "7b35fb12d89a7a0fce486c57772064c3cca645eb2082bc8cfe1f56cbff11330a"
+}

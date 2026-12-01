@@ -1,15 +1,22 @@
 # Contexte du projet de Deep Reinforcement Learning
 
-**Etat consolide au 1er decembre 2026 - v2.20 - E13a-j valides.**
+**État consolidé au 1er décembre 2026 · v2.21 · E14 clôturée.**
 
 **Equipe : Charles Scannavino et Jonathan Bouniol.**
 
-Les sections suivantes conservent les etats historiques du projet.
-Le dernier etat scientifique est presente ci-dessous.
+Les sections antérieures à la v2.21 conservent les résultats et les décisions de leur époque.
+
+## État scientifique · v2.21
+
+E14 croise cinq facteurs binaires entre quatre fenêtres de développement et les graines 42, 43 et 44. Les 384 cellules ont été auditées. Les six références E5d, E9d, E10d, E11i, E12d et E13j apportent 72 modèles historiques. Les 26 combinaisons restantes apportent 312 nouveaux entraînements de 80 000 interactions. Six reproductions hors grille vérifient l’égalité des poids avec les témoins historiques.
+
+E13j obtient la plus forte moyenne (+3,645 %) avec une médiane de +0,161 % et un écart-type de 15,263 points. E10d gagne dans les quatre fenêtres. Parmi les combinaisons nouvelles, `11010` réduit le drawdown et les frais, tandis que `10111` présente la meilleure médiane des deux (+2,357 %). Les fenêtres déjà exploitées servent à la comparaison interne. Le modèle officiel E5d et son périmètre d’évaluation restent gelés à `10ce550`.
+
+L’ordre de travail adopté est E14, E15, E16, E14bis puis E19. Les phases E17 et E18 sont reportées. Les poids gelés et les données de développement serviront au filtrage des décisions et aux ensembles. [Classement complet, critères de sélection et protocoles proposés](Analyse%20compl%C3%A9mentaire%20plan.md).
 
 ## E13i - Checkpoint selection (v2.19)
 
-> Synthese historique au 30 novembre 2026. Les compteurs et prochaines etapes de cette section correspondent a la version v2.19. Voir la synthese v2.20 pour l'etat actuel.
+> Synthèse historique au 30 novembre 2026. Les compteurs et les prochaines étapes de cette section correspondent à la version v2.19.
 
 Date : 30 novembre 2026.
 

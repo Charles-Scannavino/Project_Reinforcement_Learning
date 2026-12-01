@@ -1,0 +1,26 @@
+{
+  "observed_incident": "2026-12-01T08:41:33+01:00",
+  "restart": "2026-12-01T18:37:43+01:00",
+  "finished": "2026-12-01T19:33:57+01:00",
+  "error": "WinError 5 during progress.tmp -> progress.csv",
+  "recovered": "E14_01011_V2_seed43",
+  "weights_sha256": "9ee8739202d6475e81448c70673c317ea6b8f8ecdc04ae1fe67592622f02c397",
+  "historical_cells": 72,
+  "new_before_failure": 106,
+  "complete_models_recovered": 1,
+  "new_after_restart": 205,
+  "backup_files_verified": 839,
+  "backup_files_still_byte_identical_excluding_mutable_state": 835,
+  "old_manifest_sha256": "56c7ec794eef62cadb9d120594966a20d0f9c57751febfd052f57ed05927acde",
+  "new_manifest_sha256": "7fe243777362ced66bd35b9b91235ca98f7e2815c63f16ef05ed56c31c09b503",
+  "unchanged_manifest_entries": 62,
+  "manifest_delta": {
+    "src/run_combined_batch.py": [
+      "4d381b58d9458475a82b1aa14122cde09cae41158a6fb20a56b6f3730d75f1d9",
+      "bc55732aa57db8d2e10db388033324747220974f272f837d99d121a0b010f707"
+    ]
+  },
+  "progress_before_sha256": "e4a0ac64290a65d7857e77688148bb64c3946017653ba1b2534801288629db97",
+  "temporary_before_sha256": "15519005d0f1a76e6948c6ce3bc4bf72ec58065144bc86a01d43fd1e342f70c3",
+  "project_tests_before_restart": 326
+}

@@ -1,0 +1,32 @@
+{
+  "manifest_entries": 63,
+  "grid_cells": 384,
+  "configurations": 32,
+  "windows": [
+    "V1",
+    "V2",
+    "V3",
+    "V4"
+  ],
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "historical": 72,
+  "new": 312,
+  "control_models": 6,
+  "validated_transitions": 280704,
+  "training_interactions_new": 24960000,
+  "seconds_new_models": 5172.596747499367,
+  "official_sha256_worktree": {
+    "results/final/dqn.pt": "a83a1791aa4244b8d1bbe291243dc65f24bf48e8e655af643559ad5e12cec3a6",
+    "results/final/config.json": "24fc03f859bc442f7f5a4a344a18bb5a791bb85450e7d0e164c80c13e7631ca0",
+    "results/final/training.csv": "de6984813946aeb3e4f642d40bb39852d3081c0b2243838b73dc49a75b94030c",
+    "results/final/model_sha256.txt": "57e7e954b641ec4fe16b6602ad304c6e9d0c0cbe55df0ea082f29309bbc15a35",
+    "results/final/evaluation_smoke.csv": "8ff45e631d5483c8a491df83887d6e0c7ba833e5f36b2b548354edbfe9939a24",
+    "eval/evaluation_results.csv": "1b7dc4a64b162ec235923330f982de6dee62fcb9ea4c2fbff6ab90edbdb4d17e",
+    "src/teacher_evaluator.py": "f2d3e300681b3a10e5344ae86d16e8f4e16c0560ec5e99452ee7f85eab5beeab"
+  },
+  "max_accounting_error_usdt": 0.0
+}

@@ -1,15 +1,93 @@
 # Analyse complémentaire plan
 
-**Etat consolide au 1er decembre 2026 - v2.20 - E13a-j valides.**
+**État consolidé au 1er décembre 2026 · v2.21 · E14 clôturée.**
 
 **Equipe : Charles Scannavino et Jonathan Bouniol.**
 
-Les sections suivantes conservent les etats historiques du projet.
-Le dernier etat scientifique est presente ci-dessous.
+Les sections antérieures à la v2.21 conservent les résultats et les décisions de leur époque.
+
+## Classement E14 et compromis financiers · v2.21
+
+Les rangs suivent le rendement net moyen des douze couples fenêtre–graine. Les drawdowns et commissions sont des moyennes par trajectoire sur un portefeuille initial de 1 000 USDT. Le turnover cumule le notionnel échangé divisé à chaque ordre par la valeur du portefeuille avant transaction. La dernière colonne compte les fenêtres dont la moyenne des trois graines est positive.
+
+| Rang | Code ABCDE | Rendement moyen (%) | Médiane (%) | Écart-type (pp) | Drawdown (%) | Frais (USDT) | Turnover | Fenêtres positives |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | `00001` · E13j | 3,645 | 0,161 | 15,263 | 9,029 | 19,405 | 181,663 | 3/4 |
+| 2 | `11010` | 1,824 | 0,490 | 6,659 | 5,145 | 4,911 | 49,541 | 2/4 |
+| 3 | `10111` | 1,805 | 2,357 | 7,467 | 9,230 | 9,911 | 99,890 | 3/4 |
+| 4 | `10000` · E9d | 1,581 | 1,646 | 8,397 | 9,341 | 20,675 | 199,533 | 3/4 |
+| 5 | `01000` · E10d | 1,310 | 1,209 | 3,711 | 6,315 | 6,449 | 62,927 | 4/4 |
+| 6 | `00100` · E12d | 1,296 | 2,352 | 9,173 | 11,681 | 52,909 | 550,869 | 3/4 |
+| 7 | `01001` | 1,262 | 0,523 | 8,278 | 8,626 | 3,066 | 30,154 | 1/4 |
+| 8 | `01110` | 0,620 | 0,168 | 11,658 | 9,180 | 10,930 | 117,032 | 2/4 |
+| 9 | `11000` | 0,288 | -0,538 | 4,072 | 5,464 | 19,263 | 195,396 | 2/4 |
+| 10 | `00000` · E5d | 0,285 | 2,421 | 9,748 | 10,938 | 12,836 | 141,761 | 3/4 |
+| 11 | `01010` | 0,109 | 0,006 | 4,425 | 5,985 | 14,275 | 144,369 | 3/4 |
+| 12 | `00010` · E11i | -0,132 | -0,582 | 10,015 | 10,401 | 4,395 | 43,748 | 2/4 |
+| 13 | `01100` | -0,134 | 0,022 | 4,742 | 6,662 | 6,084 | 60,713 | 2/4 |
+| 14 | `00101` | -0,280 | -0,550 | 7,570 | 10,921 | 34,575 | 351,839 | 2/4 |
+| 15 | `11100` | -0,450 | -0,060 | 6,139 | 7,041 | 2,327 | 23,140 | 2/4 |
+| 16 | `01111` | -0,694 | -0,793 | 6,513 | 7,903 | 18,703 | 192,268 | 2/4 |
+| 17 | `10110` | -1,341 | -0,208 | 14,082 | 13,118 | 28,247 | 288,866 | 1/4 |
+| 18 | `01011` | -2,121 | -1,746 | 7,100 | 8,980 | 22,441 | 221,694 | 2/4 |
+| 19 | `11001` | -2,429 | -1,574 | 7,335 | 9,568 | 31,564 | 325,078 | 1/4 |
+| 20 | `01101` | -2,855 | -2,875 | 7,955 | 8,520 | 29,039 | 301,792 | 1/4 |
+| 21 | `10101` | -2,878 | -3,574 | 7,626 | 12,257 | 21,338 | 221,746 | 1/4 |
+| 22 | `00011` | -3,209 | 0,212 | 12,375 | 14,034 | 18,774 | 193,157 | 2/4 |
+| 23 | `11011` | -3,257 | -2,360 | 7,405 | 9,832 | 17,733 | 173,930 | 1/4 |
+| 24 | `00111` | -3,862 | -1,801 | 17,158 | 15,729 | 60,608 | 623,263 | 2/4 |
+| 25 | `11110` | -3,945 | -3,612 | 6,299 | 8,236 | 16,019 | 168,862 | 0/4 |
+| 26 | `11111` | -4,211 | -3,111 | 6,913 | 10,145 | 4,803 | 50,594 | 0/4 |
+| 27 | `11101` | -4,787 | -2,949 | 7,232 | 10,648 | 32,723 | 335,900 | 1/4 |
+| 28 | `00110` | -4,854 | -4,459 | 9,603 | 15,119 | 19,757 | 206,312 | 1/4 |
+| 29 | `10001` | -5,656 | -4,304 | 9,506 | 15,333 | 31,237 | 328,182 | 0/4 |
+| 30 | `10011` | -5,698 | -4,862 | 9,134 | 14,676 | 24,482 | 264,760 | 1/4 |
+| 31 | `10010` | -5,969 | -0,299 | 15,814 | 15,656 | 41,146 | 473,543 | 2/4 |
+| 32 | `10100` | -8,224 | -3,851 | 16,410 | 19,295 | 57,063 | 626,021 | 1/4 |
+
+**Lecture financière.** Sur les 32 configurations, 11 ont un rendement moyen positif et 9 dépassent E5d. Le gain moyen d’E13j dépend beaucoup de V3 (+13,47 %). E10d est positif sur les quatre fenêtres et présente le plus faible écart-type du classement. `11010` réalise 23,15 USDT de résultat directionnel moyen, paie 4,91 USDT de commissions et conserve 18,24 USDT nets. Sa moyenne tombe à −0,45 % lorsque l’on retire sa meilleure fenêtre. Pour `10111`, ces montants sont de 27,97, 9,91 et 18,05 USDT, avec un rendement moyen de −5,96 % en V4. Les arrondis incluent un effet d’intérêt inférieur à 0,02 USDT pour ces deux candidats.
+
+| Configuration | V1 | V2 | V3 | V4 | Graine 42 | Graine 43 | Graine 44 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `11010` | −2,17 | +8,63 | +0,87 | −0,04 | +3,22 | +1,91 | +0,34 |
+| `10111` | +7,16 | +3,98 | +2,03 | −5,96 | +4,51 | −2,13 | +3,04 |
+
+Les valeurs du tableau sont des rendements nets moyens en %. Face à E5d, `11010` gagne 1,54 point en moyenne et `10111` gagne 1,52 point, chacun sur 7 des 12 paires. Face à E10d, ces gains tombent à 0,51 et 0,49 point, avec respectivement 5 et 7 paires gagnantes. [Comparaisons aux six références](results/combined_optimization/diagnostics/paired_references.csv) · [Toutes les fenêtres](results/combined_optimization/diagnostics/financial_by_window.csv) · [Toutes les graines](results/combined_optimization/diagnostics/financial_by_seed.csv).
+
+### Effets factoriels
+
+Chaque bit active successivement A (γ de 0,99 à 0,995), B (de cinq positions avec levier à sept sans levier long), C (ajout de la volatilité), D (synchronisation cible de 250 à 1 000 mises à jour) et E (historique expansif remplacé par six mois glissants). Les effets principaux sont les écarts moyens entre niveaux. Les interactions d’ordre deux sont des différences de différences, moyennées sur les autres facteurs et les douze blocs.
+
+| Facteur | A | B | C | D | E |
+|---|---:|---:|---:|---:|---:|
+| Effet sur le rendement net (pp) | −2,108 | +0,876 | −1,039 | −1,057 | −1,093 |
+
+| Interaction | AB | AC | AD | AE | BC | BD | BE | CD | CE | DE |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Contraste (pp) | +0,600 | +0,900 | +2,554 | −0,533 | −1,282 | +1,143 | −2,492 | +2,571 | +2,004 | +0,296 |
+
+B réduit le drawdown moyen de 4,91 points, les frais de 13,56 USDT et le turnover de 146,36. Cet effet associe deux changements, la granularité des positions et la suppression du levier long. L’effet moyen négatif de D coexiste avec des interactions positives avec C et A. L’empilement des cinq facteurs produit −4,21 % en moyenne. Ces observations décrivent les quatre fenêtres déjà exploitées. [Contrastes financiers détaillés](results/combined_optimization/diagnostics/factor_effects_financial.csv).
+
+## Suite expérimentale après E14
+
+Les quatre fenêtres de développement V1–V4 ont déjà servi à la sélection. Les comparaisons sont appariées par fenêtre et graine. Le test officiel reste réservé au protocole de l’enseignant. Chaque campagne nécessite un accord distinct.
+
+| Phase | Question et protocole proposé | Budget envisagé |
+|---|---|---|
+| E15 | Pour E5d, E10d, `10111` et `11010`, comparer trois filtres à la politique gloutonne archivée. Seuil relatif de 0,10 sur l’avantage Q de changer de position, confirmation de la même action pendant deux bougies, puis combinaison des deux. | 144 nouvelles trajectoires internes, 48 témoins E14 réutilisés, zéro entraînement. |
+| E16 | Deux trios de modèles d’une même graine avec observations et positions ordonnées identiques. Cinq actions pour E5d/E9d/E13j, sept actions pour E10d/`11010`/`11000`. Comparer vote à poids égaux et moyenne des Q normalisées dans chaque état à chacun des trois membres. | 48 trajectoires, six configurations individuelles déjà mesurées, zéro entraînement. |
+| E14bis | Après E15/E16, figer une politique primaire complète, son témoin E5d, les membres distincts à entraîner et leurs empreintes de protocole. Sept nouvelles graines appariées (45–51) sur V1–V4. | 28 entraînements par configuration de poids unique. Quatre configurations représenteraient 112 entraînements, 8,96 M d’interactions et environ 31–32 min séquentielles hors analyse. |
+| E19 | Préparer la synthèse scientifique et la soutenance de dix minutes après la confirmation. | E17 et E18 reportées. |
+
+**Critères E15.** Comparaison primaire proposée sur E5d avec seuil et confirmation combinés. Pour retenir une politique, exiger un gain moyen net positif, au moins trois fenêtres en gain apparié, des frais et un turnover moyens strictement inférieurs, et un drawdown moyen au plus égal au témoin. En cas de choix entre candidats admissibles, priorité au gain de la pire fenêtre, puis au gain médian apparié. Publier aussi l’exposition, les faillites et toutes les configurations essayées. L’absence de candidat admissible est un résultat possible.
+
+**Critères E16.** Comparaison primaire proposée entre la moyenne des Q normalisées du trio à sept actions et E10d. Exiger les mêmes conditions face à cette référence et publier également les comparaisons appariées aux deux autres membres. Pour le trio à cinq actions, la référence fixée est E5d. L’état courant est celui du portefeuille commun. En cas d’égalité, garder la position en cours si elle est en tête, sinon choisir le premier indice en tête. Les groupes conservent le même ordre de positions, le même jeu de caractéristiques et la même graine pour leurs trois membres.
+
+**Confirmation et ressources.** Pour E14bis, figer avant les entraînements la politique primaire et les critères de réussite. Proposition contre E5d sur rendement net moyen équipondéré par fenêtre : borne inférieure positive de l’intervalle bootstrap percentile à 95 % sur les sept graines entières (10 000 tirages, graine 20261201), gain dans au moins trois fenêtres, frais et drawdown moyens au plus égaux à E5d. L’intervalle décrit l’incertitude entre graines sur ces quatre périodes. Le [premier plan E14bis](results/combined_confirmation/protocole.json) reste archivé comme proposition antérieure à E15/E16. Pour le benchmark CPU, comparer 1, 2 et 4 processus sur charges identiques et isolées avec un thread par processus, contrôler mémoire disponible, débit global, poids, métriques et absence de collision. Un seul agrégateur publie les résultats. Le nombre de travailleurs dépendra des mesures et du contrôle de reproductibilité.
 
 ## E13i - Checkpoint selection (v2.19)
 
-> Synthese historique au 30 novembre 2026. Les compteurs et prochaines etapes de cette section correspondent a la version v2.19. Voir la synthese v2.20 pour l'etat actuel.
+> Synthèse historique au 30 novembre 2026. Les compteurs et les prochaines étapes de cette section correspondent à la version v2.19.
 
 Date : 30 novembre 2026.
 

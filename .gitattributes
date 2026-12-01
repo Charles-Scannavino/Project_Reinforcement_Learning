@@ -1,0 +1,11 @@
+# Le manifeste E14 utilise les octets du répertoire de travail d'origine.
+src/**/*.py text eol=crlf
+src/analyze_history_diagnostics.py text eol=lf
+src/analyze_training_strategy.py text eol=lf
+src/run_history_experiment.py text eol=lf
+results/combined_optimization/experiment_plan.csv text eol=crlf
+results/combined_optimization/historical_audit.csv text eol=crlf
+results/combined_optimization/reproduction_controls.csv text eol=crlf
+results/combined_optimization/batch_manifest*.json text eol=crlf
+results/combined_optimization/diagnostics/financial_global.csv text eol=crlf
+results/combined_confirmation/experiment_plan.csv text eol=crlf

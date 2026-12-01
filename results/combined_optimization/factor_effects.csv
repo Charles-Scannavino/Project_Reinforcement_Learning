@@ -1,0 +1,16 @@
+term,order,contrast_pp
+factor_A,1,-2.108191588943678
+factor_B,1,0.8762617181242038
+factor_C,1,-1.039294448662494
+factor_D,1,-1.056767130241984
+factor_E,1,-1.0931175101865753
+factor_A:factor_B,2,0.6003122262215829
+factor_A:factor_C,2,0.8996531107547451
+factor_A:factor_D,2,2.5543378552114
+factor_A:factor_E,2,-0.532501843362602
+factor_B:factor_C,2,-1.2820644970552217
+factor_B:factor_D,2,1.1434488442813588
+factor_B:factor_E,2,-2.492242717625468
+factor_C:factor_D,2,2.57127574775428
+factor_C:factor_E,2,2.003577895167379
+factor_D:factor_E,2,0.2959698089176831
