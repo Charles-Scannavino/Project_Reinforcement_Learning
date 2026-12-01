@@ -1,14 +1,41 @@
 # Analyse complémentaire plan
 
-**État consolidé au 1er décembre 2026 · v3.0 · E19 clôturée.**
+**État consolidé au 1er décembre 2026 · v3.0.1 · E19 clôturée.**
 
 **Equipe : Charles Scannavino et Jonathan Bouniol.**
 
-## Conclusions finales E19
+## Recommandations finales et choix des modèles
 
-Sur 42–44, E13j combine +3,645 % de rendement moyen avec 15,263 points d’écart-type ; E10d obtient +1,310 % avec 3,711 points d’écart-type et 6,449 USDT de commissions moyennes. Changer les variables, la profondeur d’historique ou l’architecture déplace différemment ces trois mesures. Les 32 configurations E14 et les 15 effets calculés rendent ces arbitrages vérifiables.
+**E5d pour la remise.** Conserver le poids officiel et ses six artefacts gelés avant l’évaluation. E5d est le seul modèle appris évalué selon le protocole officiel. Sur les dix épisodes du même mois, il gagne +8,927 % contre +21,120 % pour le marché. L’écart est de −12,193 points, avec un drawdown maximal moyen de 14,695 % et 121,165 USDT de commissions moyennes.
 
-Le résultat confirmatoire porte sur le filtrage des décisions d’E5d. Le gain de +3,400 points se maintient après chacun des sept retraits, malgré une perte absolue moyenne de 1,886 %. Le mois officiel est réservé à la mesure archivée d’E5d gelé. Une comparaison avec le marché doit préciser la période, les coûts et le nombre de trajectoires de prix distinctes. [Comparaison des protocoles et des maxima](docs/bilan-e19.md) · [Six groupes de figures](docs/figures-e19.md).
+**E13j pour le record expérimental.** Sur V3, graine 44, l’historique d’entraînement glissant de six mois produit le meilleur rendement individuel interne des agents appris : **+32,752251 %**. Le capital passe de 1 000 à **1 327,52 USDT**, tandis que le marché rend **−2,846 %** ; l’excès atteint **+35,598 points**. Sur les douze cellules, la moyenne de +3,645 % coexiste avec une médiane de +0,161 % et un écart-type de 15,263 points. Choisir le maximum parmi les essais donne une mesure trop optimiste pour estimer le rendement futur. Cette observation appartient à la validation interne ; la remise officielle porte exclusivement sur E5d. [Capital et diagnostics E13j](results/history_diagnostics/run_summary.csv) · [Marché et excès exacts de la cellule historique E14_00001, V3/44](results/combined_optimization/diagnostics/financial_runs.csv).
+
+**E10d pour les futurs travaux.** Prendre pour référence ses sept positions cibles `[-1, -0.5, 0, 0.25, 0.5, 0.75, 1]`. Ses rendements moyens par fenêtre sont +2,067 %, +2,079 %, +0,706 % et +0,388 % de V1 à V4 sur les graines 42–44. Il combine une dispersion de 3,711 points, un drawdown moyen de 6,315 % et 6,449 USDT de commissions moyennes, pour +1,310 % de rendement moyen. E13j privilégie la moyenne au prix d’une dispersion supérieure ; E12d obtient une moyenne proche de celle d’E10d en dépensant 52,909 USDT de commissions. La stabilité d’E10d est empirique sur ces quatre périodes. Son rendement moyen de −1,365 % sur les graines 45–51 illustre sa sensibilité à l’initialisation.
+
+**E14bis pour l’optimisation confirmée.** Conserver le filtre combiné appliqué à E5d. À poids identiques, le rendement passe de −5,286 % à −1,886 % et les commissions baissent de 24,048 USDT en moyenne. Le gain apparié est de **+3,400 points**, IC bootstrap à 95 % **[+1,737 ; +5,120]**, sur 28 paires (quatre fenêtres × sept nouvelles graines). Le gain reste positif après chacun des sept retraits individuels, avec un minimum de +2,681 points. Ces résultats confirment l’effet sur de nouvelles initialisations, à périodes de marché fixées.
+
+### Comparaison finale des principaux candidats
+
+Les colonnes de rendement et de drawdown sont en %, l’écart-type en points et les commissions en USDT pour 1 000 USDT initiaux. Le turnover cumule le notionnel échangé rapporté à la valeur courante du portefeuille. Frais, drawdown et turnover sont des moyennes par épisode. « 42–44 » désigne 12 cellules V1–V4, « 45–51 » en désigne 28. La ligne officielle utilise les rendements arrondis du CSV de remise et les diagnostics comptables des mêmes épisodes. Son écart-type décrit dix épisodes sur un seul mois. Les lignes de validation utilisent les rendements comptables.
+
+| Candidat ou politique | Protocole | Maximum individuel | Moyenne | Médiane | Écart-type | Drawdown | Commissions | Turnover | Décision |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| E5d officiel | Remise, 10 épisodes | +9,100 | +8,927 | +9,085 | 0,516 | 14,695 | 121,165 | 1 093,713 | Remettre le modèle gelé |
+| E5d glouton | Interne, 42–44 | +17,879 | +0,285 | +2,421 | 9,748 | 10,938 | 12,836 | 141,761 | Témoin à cinq actions |
+| E9d | Interne, 42–44 | +20,235 | +1,581 | +1,646 | 8,397 | 9,341 | 20,675 | 199,533 | Retenir pour l’étude de γ |
+| E10d | Interne, 42–44 | +9,738 | +1,310 | +1,209 | 3,711 | 6,315 | 6,449 | 62,927 | Référence future à sept actions |
+| E12d | Interne, 42–44 | +12,165 | +1,296 | +2,352 | 9,173 | 11,681 | 52,909 | 550,869 | Documenter le coût des variables de volatilité |
+| E13j | Interne, 42–44 | +32,752251 | +3,645 | +0,161 | 15,263 | 9,029 | 19,405 | 181,663 | Conserver le record interne |
+| E14-11010 glouton | Factoriel, 42–44 | +18,171 | +1,824 | +0,490 | 6,659 | 5,145 | 4,911 | 49,541 | Meilleure moyenne des nouvelles combinaisons |
+| E15 E5d combiné | Filtres, 42–44 | +15,635 | +1,893 | +3,083 | 8,673 | 9,127 | 4,282 | 45,193 | Candidat primaire soumis à confirmation |
+| E15 E5d confirmation seule | Filtres, 42–44 | +23,973 | +4,858 | +2,630 | 8,935 | 9,097 | 5,690 | 57,357 | Meilleure moyenne E15, sensible à la graine 44 |
+| E16 moyenne des Q à sept actions | Ensemble, 42–44 | +7,882 | +1,015 | +0,096 | 3,608 | 4,695 | 6,644 | 65,964 | Critères E16 non atteints |
+| E14bis E5d glouton | Confirmation, 45–51 | +14,691 | −5,286 | −4,873 | 10,256 | 13,933 | 32,307 | 344,597 | Témoin primaire sur nouvelles graines |
+| E14bis E5d combiné | Confirmation, 45–51 | +12,452 | −1,886 | −0,513 | 8,339 | 11,486 | 8,258 | 83,669 | Conserver l’effet relatif du filtre |
+| E14bis 11010 seuil | Secondaire, 45–51 | +18,356 | +1,287 | +0,376 | 5,792 | 6,393 | 12,534 | 126,650 | Candidat secondaire |
+| E17 Dueling DDQN | Architecture, 42–44 | +1,157 | −5,337 | −4,275 | 6,032 | 8,796 | 20,556 | 212,988 | Conserver E10d comme témoin, 11 défaites sur 12 |
+
+Sources du tableau par protocole. [T3 · Agents individuels](results/e19/T3_leviers.csv) · [T4 · E14](results/e19/T4_factoriel.csv) · [T5 · E15, E16 et E14bis](results/e19/T5_decisions.csv) · [T6 · E17](results/e19/T6_dueling.csv) · [T7 · Remise officielle](results/e19/T7_officiel.csv). Les 32 configurations E14 et les 15 effets calculés complètent cette sélection dans le [bilan scientifique](docs/bilan-e19.md) et les [six groupes de figures](docs/figures-e19.md).
 
 ## Arbitrage après E17 · v2.24
 

@@ -19,7 +19,7 @@ Sélectionné **avant toute consultation du test officiel** à l'issue de la pha
 
 ## 2. Évaluation officielle (`17 août – 17 septembre 2026`) et contrôle V4 *in-sample*
 
-L'évaluation officielle exécute [`src/teacher_evaluator.py`](../src/teacher_evaluator.py) (conservé *verbatim* depuis le notebook) sur `744` bougies (`743` transitions), en politique *greedy* sans apprentissage, avec **position initiale aléatoire** (conformément au notebook, contrairement au Cash fixe des validations internes) et graine d'évaluation `42` fixée avant le test.
+L'évaluation officielle exécute [`src/teacher_evaluator.py`](../src/teacher_evaluator.py) (calculs du notebook vérifiés par comparaison statique) sur `744` bougies (`743` transitions), en politique *greedy* sans apprentissage, avec **position initiale aléatoire** (conformément au notebook, contrairement au Cash fixe des validations internes) et graine d'évaluation `42` fixée avant le test.
 
 ### Détail des 10 épisodes officiels ([`eval/evaluation_results.csv`](../eval/evaluation_results.csv))
 

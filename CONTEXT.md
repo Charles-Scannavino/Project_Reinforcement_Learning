@@ -1,12 +1,16 @@
 # Contexte du projet de Deep Reinforcement Learning
 
-**État consolidé au 1er décembre 2026 · v3.0 · E19 clôturée.**
+**État consolidé au 1er décembre 2026 · v3.0.1 · E19 clôturée.**
 
 **Equipe : Charles Scannavino et Jonathan Bouniol.**
 
-## Périmètres scientifiques définitifs
+## Recommandations finales et choix des modèles
 
-Les explorations B0–E17 utilisent les prix horaires BTC/USDT et des fenêtres internes réutilisées. Les comparaisons appariées gardent la fenêtre et la graine communes aux deux politiques. E14bis conserve ces fenêtres mais utilise les graines 45–51. Le modèle de remise reste E5d, gelé au commit `10ce550`. Ses dix épisodes couvrent le même mois officiel. Les trois familles de résultats sont présentées avec leur unité d’analyse dans le bilan E19.
+**Pour la remise**, la référence est le poids E5d gelé avant l’évaluation officielle. Ses dix épisodes partagent le même mois de prix ; le rendement moyen de +8,927 % s’interprète face aux +21,120 % du marché sur ce mois. Conserver les six artefacts du gel `10ce550`.
+
+**Pour interpréter les expériences**, garder l’unité de comparaison. Le maximum d’E13j (+32,752251 % sur V3/44) concerne une cellule interne. Pour les futurs travaux à sept positions, retenir E10d comme témoin apparié par fenêtre et par graine : il associe une dispersion de 3,711 points à des coûts modérés sur 42–44. Sur 45–51, son rendement moyen devient −1,365 %, ce qui borne la portée de cette recommandation.
+
+**Pour poursuivre le filtrage**, conserver le combiné E5d et son témoin glouton sur les mêmes poids. E14bis étaye un gain entre initialisations sur V1–V4. Une généralisation à d’autres régimes de marché demanderait de nouvelles périodes. [Comparaison chiffrée des candidats](Analyse%20compl%C3%A9mentaire%20plan.md#recommandations-finales-et-choix-des-mod%C3%A8les).
 
 Le commit source de la synthèse est `f3ce6335870f7d335c0e09d930e8f2ff48fffd5f`. Chaque entrée lue est associée à son objet Git et à son SHA-256 canonique. Le calcul déduplique les témoins entre phases. La prochaine étape du projet concerne la soutenance, à préparer séparément. [Bilan et méthode](docs/bilan-e19.md) · [Registre de provenance](results/e19/sources.csv).
 
@@ -579,7 +583,7 @@ Le notebook utilise **Python 3.12**. Il fixe `gym-trading-env==0.3.5`, `gymnasiu
 
 Pour reprendre une expérience, conserver les dates des découpages, les paramètres, les graines, les poids du modèle évalué et la commande utilisée. Comme dans les modèles de suivi, les futurs scripts longs peuvent afficher les phases de téléchargement, d’entraînement et d’évaluation avec `print(..., flush=True)`. Le journal d’expérience et l’état des livrables se trouvent dans [AVANCEMENT.md](./AVANCEMENT.md).
 
-**Références techniques du notebook** — [Gym Trading Env](https://gym-trading-env.readthedocs.io/en/latest/) · [Bougies de l’API Binance](https://developers.binance.com/docs/binance-spot-api-docs/rest-api/market-data-endpoints#klinecandlestick-data)
+**Références techniques du notebook** — [Gym Trading Env](https://gym-trading-env.readthedocs.io/en/latest/) · Bougies horaires via `GET /api/v3/klines`. [Binance Spot Market, section « Kline/Candlestick data »](https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/rest-api/market)
 
 ## Phase 6E — Diagnostic approfondi du modèle figé (28 novembre 2026)
 

@@ -2,18 +2,22 @@
 
 **Équipe du projet : Charles Scannavino et Jonathan Bouniol.**
 
-**Albert School · MSA-DAT07-07 · Version 3.0 · BTC/USDT horaire (`gym-trading-env==0.3.5`)**
+**Albert School · MSA-DAT07-07 · Version 3.0.1 · BTC/USDT horaire (`gym-trading-env==0.3.5`)**
 
 Agent de trading horaire sur **BTC/USDT** entraîné par apprentissage par renforcement profond (*DQN*, *Double DQN*, *Prioritized Experience Replay*) dans le cadre du projet de cours basé sur le **TD n° 3 du cours (DQN / Double DQN)**.
 Le recomptage des journaux confirme **1 015 entraînements scientifiques et 84,56 millions d’interactions** hors essais courts et contrôles. E19 consolide sept tables de preuve et six groupes de visuels. Les trois nouvelles figures portent le total à 199 PNG scientifiques.
-Le modèle officiel **`E5d`** (gelé avant toute mesure finale) atteint **`+8,93 %`** sur la fenêtre officielle contre **`+21,12 %`** pour le marché, et fait l'objet d'un diagnostic comptable complet.
 
 
 [Contexte](CONTEXT.md) · [Avancement](AVANCEMENT.md) · [Analyse complémentaire](Analyse%20compl%C3%A9mentaire%20plan.md)
 
-## E19 · Conclusions scientifiques finales
+## Recommandations finales et choix des modèles
 
-Sur V1–V4, E13j réalise la meilleure cellule des agents appris (+32,752 %, V3/44) et la meilleure moyenne gloutonne (+3,645 %), avec une médiane de +0,161 %. Sur les sept nouvelles graines, le filtre combiné améliore E5d de +3,400 points, IC à 95 % [+1,737 ; +5,120], tout en perdant 1,886 % en valeur absolue. Sur le seul mois officiel, E5d gagne 8,927 % et cède 12,193 points au marché. Ces trois résultats décrivent respectivement une exploration, une confirmation à périodes fixes et la remise gelée. [Bilan final et sept tableaux](docs/bilan-e19.md) · [Figures scientifiques](docs/figures-e19.md) · [Inventaire v3.0](docs/publication-v3.0.txt).
+- **Remise officielle — E5d.** Conserver le modèle et les six artefacts gelés avant l’évaluation. Seul agent appris évalué selon le protocole de remise, E5d rapporte **+8,927 %** contre **+21,120 %** pour le marché, soit **−12,193 points**. Son drawdown moyen atteint 14,695 % et ses commissions moyennes 121,165 USDT.
+- **Record expérimental — E13j.** Avec six mois d’historique glissant, il réalise **+32,752251 %** sur V3, graine 44. Sur l’ensemble des douze cellules, sa moyenne est de +3,645 % et sa médiane de +0,161 %. Le record décrit un épisode de validation interne.
+- **Référence pour les futurs travaux — E10d.** Sa politique à sept positions rapporte **+1,310 %** en moyenne, avec un drawdown de **6,315 %**, des commissions de **6,449 USDT** et quatre moyennes de fenêtre positives sur quatre pour les graines 42 à 44.
+- **Optimisation à conserver — le filtre combiné sur E5d (E14bis).** Sur 28 paires et sept nouvelles graines, il gagne **+3,400 points**, IC bootstrap à 95 % **[+1,737 ; +5,120]**. Le rendement absolu passe de −5,286 % à −1,886 % sur les mêmes périodes internes.
+
+[Tableau comparatif et limites](Analyse%20compl%C3%A9mentaire%20plan.md#recommandations-finales-et-choix-des-mod%C3%A8les) · [Bilan final et sept tableaux](docs/bilan-e19.md) · [Figures scientifiques](docs/figures-e19.md) · [Inventaire v3.0](docs/publication-v3.0.txt) · [Correctif v3.0.1](docs/publication-v3.0.1.txt).
 
 ## E17 · Dueling DDQN face à E10d (v2.24)
 
@@ -319,7 +323,7 @@ Le catalogue complet des commandes CLI (E8–E11, évaluation officielle, régé
 | [`src/agents/`](src/agents/) | Implémentations `DQNAgent`, `DoubleDQNAgent`, `PrioritizedDoubleDQNAgent` (PER) et baselines (`BuyAndHold`, `Short`, `Cash`, `Random`, `EMACrossover`, `MomentumSign`) |
 | [`src/train.py`](src/train.py) · [`src/train_final.py`](src/train_final.py) | Boucle d'entraînement configurable (historique `B0–E12` + drapeaux RL V2 opt-in) et réentraînement final protégé |
 | [`src/trading_env.py`](src/trading_env.py) · [`src/validation.py`](src/validation.py) | Construction causale des fenêtres `V1–V4`, gestion des features et évaluation interne *greedy* |
-| [`src/teacher_evaluator.py`](src/teacher_evaluator.py) · [`src/evaluate_final.py`](src/evaluate_final.py) | Évaluateur enseignant conservé *verbatim* et script vérifiant l'intégrité SHA-256 avant export officiel |
+| [`src/teacher_evaluator.py`](src/teacher_evaluator.py) · [`src/evaluate_final.py`](src/evaluate_final.py) | Évaluateur historique du cours dont les calculs concordent avec le notebook et script vérifiant l'intégrité SHA-256 avant export officiel |
 | [`src/analyze_v4_experiments.py`](src/analyze_v4_experiments.py) · [`src/stress_test_costs.py`](src/stress_test_costs.py) | Régénération déterministe des synthèses `B0–E7` et évaluateur de *stress-test* coûts réalistes |
 | [`src/`](src/) (`analyze_*.py`, `plot_*.py`) | Wrappers déclaratifs d'analyse et de visualisation pour robustesse, coûts, E8 (PER), E9 (Gamma), E10 (Actions) et E11 (Hyperparamètres) |
 | [`tests/`](tests/) | Suite Pytest hermétique hors-ligne (`@pytest.mark.data` pour les contrôles sur données locales), invariants Bellman/PER et réconciliation comptable |
@@ -349,7 +353,7 @@ uv run pytest
 ### Références
 
 - Enseignement : *Deep Reinforcement Learning in Trading Environment* (Albert School, `Project_Instruction_New_Class.ipynb`, **TD n° 3 du cours (DQN / Double DQN)**).
-- Environnement & données : [Gym Trading Env](https://gym-trading-env.readthedocs.io/en/latest/) · [API Binance Spot — Klines](https://developers.binance.com/docs/binance-spot-api-docs/rest-api/market-data-endpoints#klinecandlestick-data).
+- Environnement & données : [Gym Trading Env](https://gym-trading-env.readthedocs.io/en/latest/) · Bougies horaires via `GET /api/v3/klines`. [Binance Spot Market, section « Kline/Candlestick data »](https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/rest-api/market).
 
 
 ## Integration E12 et RL V2

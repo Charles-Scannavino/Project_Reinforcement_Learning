@@ -1,6 +1,6 @@
 # Avancement du projet de Deep Reinforcement Learning
 
-**État consolidé au 1er décembre 2026 · v3.0 · E19 clôturée.**
+**État consolidé au 1er décembre 2026 · v3.0.1 · E19 clôturée.**
 
 **Equipe : Charles Scannavino et Jonathan Bouniol.**
 
@@ -8,7 +8,13 @@
 
 Les 1 015 historiques retenus totalisent 84 560 000 interactions. La consolidation E19 produit sept tables comptant respectivement 20, 32, 44, 47, 48, 12 et 10 lignes. Trois figures nouvelles et six figures historiques composent les six groupes de visuels. Les 1 038 entrées versionnées utilisées par le générateur sont identifiées dans le registre des sources.
 
-La suite complète passe 357 tests. Ruff et la compilation passent sur `src`, `studies` et `tests`. Les contrôles E14 à E17, le gel officiel et les colonnes du CSV de remise ont été vérifiés. L’oral constitue l’étape suivante. [Bilan scientifique](docs/bilan-e19.md) · [Figures](docs/figures-e19.md) · [Inventaire de publication](docs/publication-v3.0.txt).
+La suite complète passe 357 tests. Ruff et la compilation passent sur `src`, `studies` et `tests`. Les contrôles E14 à E17, le gel officiel et les colonnes du CSV de remise ont été vérifiés. L’oral constitue l’étape suivante. [Bilan scientifique](docs/bilan-e19.md) · [Figures](docs/figures-e19.md) · [Inventaire v3.0](docs/publication-v3.0.txt).
+
+## Recommandations finales et choix des modèles
+
+La décision de remise porte sur E5d et ses six artefacts gelés. E13j reste inscrit comme record de validation (V3/44). E10d devient le témoin recommandé pour les prochains travaux à sept actions. Pour les décisions à poids gelés, conserver le filtre combiné E5d confirmé en E14bis. [Motifs et comparaison financière](Analyse%20compl%C3%A9mentaire%20plan.md#recommandations-finales-et-choix-des-mod%C3%A8les).
+
+**Clôture v3.0.1.** Les références Binance indiquent désormais la section « Kline/Candlestick data » et `GET /api/v3/klines`. Dans l’évaluateur, `info` et `_info` correspondent chacun à deux écritures et zéro lecture ; les arbres syntaxiques concordent après normalisation des noms. Les huit documents du correctif totalisent 306 liens locaux vérifiés après ce complément, contre 296 auparavant. Les 98 mesures du tableau comparatif concordent avec les tables archivées. Les 357 tests passent, Ruff est conforme, les empreintes des six artefacts officiels et de l’évaluateur concordent avec l’archive, et les 63 empreintes historiques E14 sont conformes. [Inventaire v3.0.1](docs/publication-v3.0.1.txt).
 
 ## Clôture E17 et préparation E19 · v2.24
 

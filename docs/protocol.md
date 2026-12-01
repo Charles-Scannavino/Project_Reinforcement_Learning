@@ -19,7 +19,7 @@ Ce document constitue la **source unique de vérité** pour le cadre académique
 
 ### Livrables et format officiel (`eval/evaluation_results.csv`)
 
-Le livrable de remise comprend le code source reproductible (préparation, entraînement, optimisation, évaluation) et le fichier [`eval/evaluation_results.csv`](../eval/evaluation_results.csv) produit par la fonction `evaluate_agent` du notebook (conservée *verbatim* dans [`src/teacher_evaluator.py`](../src/teacher_evaluator.py)) sur **10 épisodes** sans limite de pas (`max_steps=None`).
+Le livrable de remise comprend le code source reproductible (préparation, entraînement, optimisation, évaluation) et le fichier [`eval/evaluation_results.csv`](../eval/evaluation_results.csv) produit par la fonction `evaluate_agent` du notebook (version gelée dans [`src/teacher_evaluator.py`](../src/teacher_evaluator.py)) sur **10 épisodes** sans limite de pas (`max_steps=None`).
 
 | Colonne (ordre imposé) | Définition |
 |---|---|
@@ -112,4 +112,4 @@ L'environnement est géré exclusivement avec **`uv`** ([`pyproject.toml`](../py
 - **Python** : `3.12` (`>=3.12,<3.13`).
 - **Bibliothèques figées du notebook** : `gym-trading-env==0.3.5`, `gymnasium==1.2.1`, `numpy==2.2.6`, `pandas==2.3.3`, `matplotlib==3.10.7`, `certifi==2025.10.5`, `pyecharts==2.0.9` *(requis par `gym-trading-env` lorsque `render=True` dans l'évaluateur du cours)*.
 - **Deep Learning & qualité** : `torch==2.9.1`, `pytest`, `ruff`.
-- **Évaluateur enseignant** : la fonction `evaluate_agent` de [`src/teacher_evaluator.py`](../src/teacher_evaluator.py) est conservée *verbatim* (contrôle AST validé par rapport au notebook) ; les diagnostics avancés et *stress-tests* résident dans des modules distincts.
+- **Évaluateur enseignant** : la fonction `evaluate_agent` de [`src/teacher_evaluator.py`](../src/teacher_evaluator.py) reprend les calculs du notebook. Les deux affectations de `info` y utilisent le nom `_info`, sans lecture ultérieure. Après normalisation de ces deux noms, les arbres syntaxiques sont identiques. Les diagnostics avancés et *stress-tests* résident dans des modules distincts.
