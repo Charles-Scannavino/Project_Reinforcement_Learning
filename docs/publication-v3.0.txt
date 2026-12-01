@@ -1,0 +1,21 @@
+AVANCEMENT.md
+Analyse complémentaire plan.md
+CONTEXT.md
+README.md
+docs/bilan-e19.md
+docs/figures-e19.md
+docs/publication-v3.0.txt
+results/e19/T1_registre.csv
+results/e19/T2_baselines.csv
+results/e19/T3_leviers.csv
+results/e19/T4_factoriel.csv
+results/e19/T5_decisions.csv
+results/e19/T6_dueling.csv
+results/e19/T7_officiel.csv
+results/e19/baselines.png
+results/e19/chronologie.png
+results/e19/compromis.png
+results/e19/entrainements_uniques.csv
+results/e19/sources.csv
+studies/synthesis_e19.py
+tests/test_synthesis_e19.py

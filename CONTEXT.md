@@ -1,10 +1,16 @@
 # Contexte du projet de Deep Reinforcement Learning
 
-**État consolidé au 1er décembre 2026 · v2.24 · E17 clôturée.**
+**État consolidé au 1er décembre 2026 · v3.0 · E19 clôturée.**
 
 **Equipe : Charles Scannavino et Jonathan Bouniol.**
 
-## Portée de la comparaison E17
+## Périmètres scientifiques définitifs
+
+Les explorations B0–E17 utilisent les prix horaires BTC/USDT et des fenêtres internes réutilisées. Les comparaisons appariées gardent la fenêtre et la graine communes aux deux politiques. E14bis conserve ces fenêtres mais utilise les graines 45–51. Le modèle de remise reste E5d, gelé au commit `10ce550`. Ses dix épisodes couvrent le même mois officiel. Les trois familles de résultats sont présentées avec leur unité d’analyse dans le bilan E19.
+
+Le commit source de la synthèse est `f3ce6335870f7d335c0e09d930e8f2ff48fffd5f`. Chaque entrée lue est associée à son objet Git et à son SHA-256 canonique. Le calcul déduplique les témoins entre phases. La prochaine étape du projet concerne la soutenance, à préparer séparément. [Bilan et méthode](docs/bilan-e19.md) · [Registre de provenance](results/e19/sources.csv).
+
+## Portée de la comparaison E17 · v2.24
 
 E17 isole la tête Dueling du DDQN sur les douze couples historiques d’E10d. Les quatre fenêtres et les trois graines donnent toutes un écart moyen défavorable. L’écart apparié moyen est de −6,647 points, la médiane de −5,999 et l’écart-type de 6,271. La seule paire gagnante (V4, graine 43) correspond à deux rendements absolus négatifs. Le gel officiel reste celui d’E5d au commit `10ce550`.
 

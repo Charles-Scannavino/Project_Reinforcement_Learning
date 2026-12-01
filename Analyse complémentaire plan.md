@@ -1,10 +1,16 @@
 # Analyse complémentaire plan
 
-**État consolidé au 1er décembre 2026 · v2.24 · E17 clôturée.**
+**État consolidé au 1er décembre 2026 · v3.0 · E19 clôturée.**
 
 **Equipe : Charles Scannavino et Jonathan Bouniol.**
 
-## Arbitrage après E17
+## Conclusions finales E19
+
+Sur 42–44, E13j combine +3,645 % de rendement moyen avec 15,263 points d’écart-type ; E10d obtient +1,310 % avec 3,711 points d’écart-type et 6,449 USDT de commissions moyennes. Changer les variables, la profondeur d’historique ou l’architecture déplace différemment ces trois mesures. Les 32 configurations E14 et les 15 effets calculés rendent ces arbitrages vérifiables.
+
+Le résultat confirmatoire porte sur le filtrage des décisions d’E5d. Le gain de +3,400 points se maintient après chacun des sept retraits, malgré une perte absolue moyenne de 1,886 %. Le mois officiel est réservé à la mesure archivée d’E5d gelé. Une comparaison avec le marché doit préciser la période, les coûts et le nombre de trajectoires de prix distinctes. [Comparaison des protocoles et des maxima](docs/bilan-e19.md) · [Six groupes de figures](docs/figures-e19.md).
+
+## Arbitrage après E17 · v2.24
 
 L’ajout de la tête Dueling porte le nombre de paramètres de 18 439 à 18 568. Le rendement baisse dans 11 paires sur 12 et le drawdown moyen monte de 6,315 % à 8,796 %. Les commissions supplémentaires sont concentrées en V1, notamment sur la graine 44. En V2, le déficit de détention atteint 113,149 USDT par épisode. L’attribution comptable permet ainsi d’expliquer pourquoi une réduction des frais à elle seule laisserait l’essentiel du déficit moyen.
 

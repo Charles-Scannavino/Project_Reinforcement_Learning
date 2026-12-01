@@ -2,14 +2,18 @@
 
 **Équipe du projet : Charles Scannavino et Jonathan Bouniol.**
 
-**Albert School · MSA-DAT07-07 · Version 2.24 · BTC/USDT horaire (`gym-trading-env==0.3.5`)**
+**Albert School · MSA-DAT07-07 · Version 3.0 · BTC/USDT horaire (`gym-trading-env==0.3.5`)**
 
 Agent de trading horaire sur **BTC/USDT** entraîné par apprentissage par renforcement profond (*DQN*, *Double DQN*, *Prioritized Experience Replay*) dans le cadre du projet de cours basé sur le **TD n° 3 du cours (DQN / Double DQN)**.
-Le projet cumule **1 015 entraînements scientifiques et 84,56 millions d’interactions** hors essais courts et contrôles. E15/E16 ont produit 192 évaluations à poids gelés et E14bis 168 évaluations financières. Les deux figures E17 portent le total à 196 graphiques.
+Le recomptage des journaux confirme **1 015 entraînements scientifiques et 84,56 millions d’interactions** hors essais courts et contrôles. E19 consolide sept tables de preuve et six groupes de visuels. Les trois nouvelles figures portent le total à 199 PNG scientifiques.
 Le modèle officiel **`E5d`** (gelé avant toute mesure finale) atteint **`+8,93 %`** sur la fenêtre officielle contre **`+21,12 %`** pour le marché, et fait l'objet d'un diagnostic comptable complet.
 
 
 [Contexte](CONTEXT.md) · [Avancement](AVANCEMENT.md) · [Analyse complémentaire](Analyse%20compl%C3%A9mentaire%20plan.md)
+
+## E19 · Conclusions scientifiques finales
+
+Sur V1–V4, E13j réalise la meilleure cellule des agents appris (+32,752 %, V3/44) et la meilleure moyenne gloutonne (+3,645 %), avec une médiane de +0,161 %. Sur les sept nouvelles graines, le filtre combiné améliore E5d de +3,400 points, IC à 95 % [+1,737 ; +5,120], tout en perdant 1,886 % en valeur absolue. Sur le seul mois officiel, E5d gagne 8,927 % et cède 12,193 points au marché. Ces trois résultats décrivent respectivement une exploration, une confirmation à périodes fixes et la remise gelée. [Bilan final et sept tableaux](docs/bilan-e19.md) · [Figures scientifiques](docs/figures-e19.md) · [Inventaire v3.0](docs/publication-v3.0.txt).
 
 ## E17 · Dueling DDQN face à E10d (v2.24)
 

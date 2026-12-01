@@ -1,10 +1,16 @@
 # Avancement du projet de Deep Reinforcement Learning
 
-**État consolidé au 1er décembre 2026 · v2.24 · E17 clôturée.**
+**État consolidé au 1er décembre 2026 · v3.0 · E19 clôturée.**
 
 **Equipe : Charles Scannavino et Jonathan Bouniol.**
 
-## Clôture E17 et préparation E19
+## Clôture de la synthèse scientifique
+
+Les 1 015 historiques retenus totalisent 84 560 000 interactions. La consolidation E19 produit sept tables comptant respectivement 20, 32, 44, 47, 48, 12 et 10 lignes. Trois figures nouvelles et six figures historiques composent les six groupes de visuels. Les 1 038 entrées versionnées utilisées par le générateur sont identifiées dans le registre des sources.
+
+La suite complète passe 357 tests. Ruff et la compilation passent sur `src`, `studies` et `tests`. Les contrôles E14 à E17, le gel officiel et les colonnes du CSV de remise ont été vérifiés. L’oral constitue l’étape suivante. [Bilan scientifique](docs/bilan-e19.md) · [Figures](docs/figures-e19.md) · [Inventaire de publication](docs/publication-v3.0.txt).
+
+## Clôture E17 et préparation E19 · v2.24
 
 Campagne exécutée dans PowerShell le 1er décembre, de 21 h 57 min 41 s à 22 h 01 min 46 s (Paris), en 4 min 05,1047 s. Les 12 modèles Dueling et les 12 témoins E10d ont été contrôlés et rejoués sur 17 544 transitions. Le bilan conserve les douze paires, y compris la pire (−18,372 points en V3, graine 42). Les historiques confirment 960 000 interactions et 237 012 mises à jour.
 

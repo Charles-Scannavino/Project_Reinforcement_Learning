@@ -1,0 +1,21 @@
+phase,hypothese,entrainements,interactions,graines,fenetres,statut,temoin,evaluations_du_protocole,gel_officiel,source_compteur
+B0,DQN de référence,12,960000,42-44,V1 à V4 (selon variante),Exploration interne,Règles simples,,10ce550 / 2026-11-28,entrainements_uniques.csv
+E1,Cible Double DQN,12,960000,42-44,V1 à V4 (selon variante),Exploration interne,B0,,10ce550 / 2026-11-28,entrainements_uniques.csv
+E2,Momentum,3,240000,42-44,V4,Exploration interne,E1,,10ce550 / 2026-11-28,entrainements_uniques.csv
+E3,Taux Adam,21,1680000,42-44,V1 à V4 (selon variante),Exploration interne,E1,,10ce550 / 2026-11-28,entrainements_uniques.csv
+E4,Largeur du réseau,9,720000,42-44,V4,Exploration interne,E1,,10ce550 / 2026-11-28,entrainements_uniques.csv
+E5,Exploration,21,1680000,42-44,V1 à V4 (selon variante),Exploration interne,E1,,10ce550 / 2026-11-28,entrainements_uniques.csv
+E6,Pénalité de rotation,12,960000,42-44,V4,Exploration interne,E1,,10ce550 / 2026-11-28,entrainements_uniques.csv
+E7,Combinaison taux et exploration,12,960000,42-44,V1 à V4 (selon variante),Exploration interne,E1,,10ce550 / 2026-11-28,entrainements_uniques.csv
+Final,Réentraînement E5d sur tout l'historique autorisé,1,80000,42,"Mois officiel, août-septembre 2026",Remise gelée 10ce550 (2026-11-28),Marché,10,10ce550 / 2026-11-28,entrainements_uniques.csv
+E8,Replay priorisé,48,3840000,42-44,V1 à V4 (selon variante),Exploration interne,E5d,,10ce550 / 2026-11-28,entrainements_uniques.csv
+E9,Actualisation,48,3840000,42-44,V1 à V4 (selon variante),Exploration interne,E5d,,10ce550 / 2026-11-28,entrainements_uniques.csv
+E10,Positions,48,3840000,42-44,V1 à V4 (selon variante),Exploration interne,E5d,,10ce550 / 2026-11-28,entrainements_uniques.csv
+E11,"Replay, minibatch, cible et fréquence",132,10560000,42-44,V1 à V4 (selon variante),Exploration interne,E5d,,10ce550 / 2026-11-28,entrainements_uniques.csv
+E12,Variables de marché,108,8640000,42-44,V1 à V4 (selon variante),Exploration interne,E5d,,10ce550 / 2026-11-28,entrainements_uniques.csv
+E13,"Stratégie, budget, checkpoints, historique",120,12960000,42-44,V1 à V4 (selon variante),Exploration interne,E5d / Last,,10ce550 / 2026-11-28,entrainements_uniques.csv
+E14,Cinq facteurs croisés,312,24960000,42-44,V1 à V4 (selon variante),Exploration interne,Six références historiques,384,10ce550 / 2026-11-28,entrainements_uniques.csv
+E15,Filtrage des décisions,0,0,42-44,V1 à V4 (selon variante),Exploration interne,Glouton du même poids,144,10ce550 / 2026-11-28,entrainements_uniques.csv
+E16,Ensembles,0,0,42-44,V1 à V4 (selon variante),Exploration interne,Membres et candidats E15,48,10ce550 / 2026-11-28,entrainements_uniques.csv
+E14bis,Confirmation des filtres,84,6720000,45-51,V1 à V4 (selon variante),Confirmation sur nouvelles graines,Contrastes fixés,168,10ce550 / 2026-11-28,entrainements_uniques.csv
+E17,Architecture Dueling,12,960000,42-44,V1 à V4 (selon variante),Exploration interne,E10d glouton,12,10ce550 / 2026-11-28,entrainements_uniques.csv
