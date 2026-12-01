@@ -1,0 +1,51 @@
+{
+  "identity": {
+    "row": {
+      "experiment": "E17_01000",
+      "run_id": "E17_01000_V1_seed42",
+      "window": "V1",
+      "seed": 42,
+      "factor_A": 0,
+      "factor_B": 1,
+      "factor_C": 0,
+      "factor_D": 0,
+      "factor_E": 0,
+      "algorithm": "ddqn",
+      "gamma": 0.99,
+      "positions": "-1,-0.5,0,0.25,0.5,0.75,1",
+      "feature_set": "base",
+      "target_update_freq": 250,
+      "training_mode": "expanding",
+      "lr": 0.0001,
+      "hidden_size": 128,
+      "buffer_size": 50000,
+      "batch_size": 64,
+      "learning_starts": 1000,
+      "train_freq": 4,
+      "epsilon_decay_steps": 40000,
+      "epsilon_min": 0.1,
+      "turnover_penalty": 0.0,
+      "replay": "uniform",
+      "policy": "Last",
+      "steps": 80000,
+      "device": "cpu",
+      "historical_candidate": "E10d"
+    },
+    "control": "R_V1_E10d_seed42",
+    "control_sha256": "c76750bf2f66705787b7132d9bae76aa68b45169aafb3fe218770180efc6bfae",
+    "sources": {
+      "studies/run_dueling_e17.py": "e3fff900f5380c8fab93555525fbed32da851aa5442ed1fea7a06501480ff3fa",
+      "studies/dueling_e17.py": "65047c0af108ac4fb54d52df156fc7e9328121297936d83deccf6d7a38e83e83",
+      "studies/close_post_e16.py": "f9f254900e5d3e63f6afab3382d1d4e54de9a64172b1949c6f1d6a9c53d76d89",
+      "studies/execute_post_e16.py": "509528fa64da91978a180e09b41ec03e0cf28aee71f41c80f6c71013ceae115b",
+      "results/combined_optimization/batch_manifest.json": "7fe243777362ced66bd35b9b91235ca98f7e2815c63f16ef05ed56c31c09b503",
+      "docs/protocole-e17.md": "a8365108aa1538b892167c9a11c6b2a4bd1a69d250b722b1cd1c1bd2a85e680a"
+    }
+  },
+  "files": {
+    "config.json": "79633dab2bce42739cff9061df4576c306b26b8bad471278748ac94ec1f0fc1c",
+    "dqn.pt": "6379dc0c64b4e370993d4491684eb733c266c164c4efc0de16d00b24a244bdd9",
+    "finance.json": "f776e5077d0409b15991b8b19cb7896c1a7ff6b8394a6c9e73d00f3079f77d27",
+    "training.csv": "c4cb762fb4fc4692b52faee45f2b3e077922b33b1c53a749cda3304d48602f73"
+  }
+}

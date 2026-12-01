@@ -1,10 +1,16 @@
 # Analyse complémentaire plan
 
-**État consolidé au 1er décembre 2026 · v2.23 · E14bis clôturée.**
+**État consolidé au 1er décembre 2026 · v2.24 · E17 clôturée.**
 
 **Equipe : Charles Scannavino et Jonathan Bouniol.**
 
-## Arbitrages après confirmation E14bis
+## Arbitrage après E17
+
+L’ajout de la tête Dueling porte le nombre de paramètres de 18 439 à 18 568. Le rendement baisse dans 11 paires sur 12 et le drawdown moyen monte de 6,315 % à 8,796 %. Les commissions supplémentaires sont concentrées en V1, notamment sur la graine 44. En V2, le déficit de détention atteint 113,149 USDT par épisode. L’attribution comptable permet ainsi d’expliquer pourquoi une réduction des frais à elle seule laisserait l’essentiel du déficit moyen.
+
+Pour la synthèse E19, conserver E10d comme référence à sept actions, le résultat négatif de Dueling et le gain relatif du filtre E5d confirmé en E14bis. Le tableau officiel portera sur le seul E5d gelé. [Douze paires E17](docs/bilan-e17.md) · [Tableaux, figures et minutage proposés pour E19](docs/plan-e19.md).
+
+## Arbitrages après confirmation E14bis · v2.23
 
 Le filtre combiné réduit les coûts et le drawdown d’E5d. Son gain relatif est positif sur six graines et trois fenêtres ; le minimum après retrait d’une graine est de +2,681 points. V4 apporte +9,916 points, V3 perd 0,935 point. La configuration 11010 avec seuil offre le seul rendement absolu moyen positif (+1,287 %) et le drawdown moyen le plus faible (6,393 %). Elle coûte davantage qu’E10d (+4,222 USDT de commissions) et son IC de gain sur E10d englobe zéro. La confirmation seule, première en moyenne en E15, affiche −4,808 % sur les nouvelles graines.
 

@@ -1,10 +1,16 @@
 # Avancement du projet de Deep Reinforcement Learning
 
-**État consolidé au 1er décembre 2026 · v2.23 · E14bis clôturée.**
+**État consolidé au 1er décembre 2026 · v2.24 · E17 clôturée.**
 
 **Equipe : Charles Scannavino et Jonathan Bouniol.**
 
-## Clôture E14bis et préparation E17
+## Clôture E17 et préparation E19
+
+Campagne exécutée dans PowerShell le 1er décembre, de 21 h 57 min 41 s à 22 h 01 min 46 s (Paris), en 4 min 05,1047 s. Les 12 modèles Dueling et les 12 témoins E10d ont été contrôlés et rejoués sur 17 544 transitions. Le bilan conserve les douze paires, y compris la pire (−18,372 points en V3, graine 42). Les historiques confirment 960 000 interactions et 237 012 mises à jour.
+
+Les 354 tests, Ruff sur `src`, `studies` et `tests` et la compilation passent. Les audits retrouvent les six artefacts gelés, 384 résultats E14, 144 épisodes E15, 48 épisodes E16 et les 84 poids et 168 épisodes E14bis. La v2.24 est prête pour publication par le propriétaire. E19 dispose d’un plan de soutenance de 9 min 40 s. [Audit E17](results/e17_dueling/diagnostics/audit.json) · [Inventaire v2.24](docs/publication-v2.24.txt) · [Plan E19](docs/plan-e19.md).
+
+## Clôture E14bis et préparation E17 · v2.23
 
 Les 84 entraînements sont terminés et les 168 évaluations ont été agrégées à 21 h 31 min 46 s, heure de Paris. L’audit a relié chaque bilan à son poids, réconcilié 122 808 transitions et reproduit les six contrastes, leur bootstrap et leurs sept retraits. Aucune faillite. Les 63 entrées du manifeste E14 et les six artefacts officiels sont conformes. Deux figures accompagnent le bilan. Le cumul scientifique atteint 1 003 entraînements et 83,60 millions d’interactions.
 

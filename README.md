@@ -2,18 +2,22 @@
 
 **Équipe du projet : Charles Scannavino et Jonathan Bouniol.**
 
-**Albert School · MSA-DAT07-07 · Version 2.23 · BTC/USDT horaire (`gym-trading-env==0.3.5`)**
+**Albert School · MSA-DAT07-07 · Version 2.24 · BTC/USDT horaire (`gym-trading-env==0.3.5`)**
 
 Agent de trading horaire sur **BTC/USDT** entraîné par apprentissage par renforcement profond (*DQN*, *Double DQN*, *Prioritized Experience Replay*) dans le cadre du projet de cours basé sur le **TD n° 3 du cours (DQN / Double DQN)**.
-Le projet cumule **1 003 entraînements scientifiques et 83,60 millions d’interactions** hors essais courts et contrôles. E15/E16 ont produit 192 évaluations à poids gelés. E14bis ajoute 168 évaluations financières et porte le total à 194 graphiques.
+Le projet cumule **1 015 entraînements scientifiques et 84,56 millions d’interactions** hors essais courts et contrôles. E15/E16 ont produit 192 évaluations à poids gelés et E14bis 168 évaluations financières. Les deux figures E17 portent le total à 196 graphiques.
 Le modèle officiel **`E5d`** (gelé avant toute mesure finale) atteint **`+8,93 %`** sur la fenêtre officielle contre **`+21,12 %`** pour le marché, et fait l'objet d'un diagnostic comptable complet.
 
 
 [Contexte](CONTEXT.md) · [Avancement](AVANCEMENT.md) · [Analyse complémentaire](Analyse%20compl%C3%A9mentaire%20plan.md)
 
+## E17 · Dueling DDQN face à E10d (v2.24)
+
+À budget et hyperparamètres identiques, Dueling atteint **−5,337 %** de rendement net moyen contre **+1,310 %** pour E10d. Il perd 11 des 12 comparaisons, avec un drawdown supérieur de 2,482 points et 14,107 USDT de commissions supplémentaires par épisode. L’écart de détention explique 78,7 % du déficit net. Ces mesures portent sur V1–V4 et les graines 42 à 44. [Bilan E17 et figures](docs/bilan-e17.md) · [Plan de synthèse et de soutenance E19](docs/plan-e19.md).
+
 ## E14bis · Confirmation sur de nouvelles graines (v2.23)
 
-Sur les graines 45 à 51, le filtre combiné améliore le rendement net d’E5d de **3,400 points**, IC bootstrap à 95 % **[+1,737 ; +5,120]**. Il réduit la perte moyenne de −5,286 % à −1,886 %, les commissions de 24,048 USDT et le drawdown de 2,446 points. Le gain persiste aux sept retraits individuels. Les fenêtres V1–V4 avaient déjà servi à la sélection. La campagne suivante proposée isole la tête Dueling de DDQN face à douze témoins E10d. [Bilan financier et figures](docs/bilan-e14bis.md) · [Protocole E17 en attente de lancement](docs/protocole-e17.md).
+Sur les graines 45 à 51, le filtre combiné améliore le rendement net d’E5d de **3,400 points**, IC bootstrap à 95 % **[+1,737 ; +5,120]**. Il réduit la perte moyenne de −5,286 % à −1,886 %, les commissions de 24,048 USDT et le drawdown de 2,446 points. Le gain persiste aux sept retraits individuels. Les fenêtres V1–V4 avaient déjà servi à la sélection. Cette confirmation a précédé la comparaison E17 face à douze témoins E10d. [Bilan financier et figures](docs/bilan-e14bis.md) · [Protocole E17 fixé avant lancement](docs/protocole-e17.md).
 
 ## E15 et E16 · Filtres et ensembles (v2.22)
 

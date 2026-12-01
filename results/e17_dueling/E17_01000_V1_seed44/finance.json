@@ -1,0 +1,15 @@
+{
+  "return_pct": -7.68405485877447,
+  "drawdown_pct": 9.792894957809661,
+  "fees_usdt": 121.35775444355136,
+  "turnover": 1226.9561702044628,
+  "interest_effect_usdt": -0.0026565152587636476,
+  "holding_pnl_usdt": 44.519862371065415,
+  "net_pnl_usdt": -76.8405485877447,
+  "net_exposure": -0.12517385257301808,
+  "abs_exposure": 0.8623087621696801,
+  "max_accounting_error": 0.0,
+  "steps": 719,
+  "terminated": false,
+  "seconds": 20.48553040000843
+}

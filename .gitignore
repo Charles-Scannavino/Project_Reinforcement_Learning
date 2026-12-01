@@ -21,3 +21,5 @@ data/raw/
 data/processed/
 data/*.pkl
 models/
+results/e17_dueling/E17_*/dqn.pt
+results/e17_dueling/campagne.lock

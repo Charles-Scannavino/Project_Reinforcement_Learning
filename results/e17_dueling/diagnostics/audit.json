@@ -1,0 +1,33 @@
+{
+  "models": 12,
+  "controls": 12,
+  "interactions": 960000,
+  "updates": 237012,
+  "historical_sources": {
+    "studies/run_dueling_e17.py": "e3fff900f5380c8fab93555525fbed32da851aa5442ed1fea7a06501480ff3fa",
+    "studies/dueling_e17.py": "65047c0af108ac4fb54d52df156fc7e9328121297936d83deccf6d7a38e83e83",
+    "studies/close_post_e16.py": "f9f254900e5d3e63f6afab3382d1d4e54de9a64172b1949c6f1d6a9c53d76d89",
+    "studies/execute_post_e16.py": "509528fa64da91978a180e09b41ec03e0cf28aee71f41c80f6c71013ceae115b",
+    "results/combined_optimization/batch_manifest.json": "7fe243777362ced66bd35b9b91235ca98f7e2815c63f16ef05ed56c31c09b503",
+    "docs/protocole-e17.md": "a8365108aa1538b892167c9a11c6b2a4bd1a69d250b722b1cd1c1bd2a85e680a"
+  },
+  "frozen": {
+    "results/final/dqn.pt": "a83a1791aa4244b8d1bbe291243dc65f24bf48e8e655af643559ad5e12cec3a6",
+    "results/final/config.json": "24fc03f859bc442f7f5a4a344a18bb5a791bb85450e7d0e164c80c13e7631ca0",
+    "results/final/training.csv": "de6984813946aeb3e4f642d40bb39852d3081c0b2243838b73dc49a75b94030c",
+    "results/final/model_sha256.txt": "57e7e954b641ec4fe16b6602ad304c6e9d0c0cbe55df0ea082f29309bbc15a35",
+    "results/final/evaluation_smoke.csv": "8ff45e631d5483c8a491df83887d6e0c7ba833e5f36b2b548354edbfe9939a24",
+    "eval/evaluation_results.csv": "1b7dc4a64b162ec235923330f982de6dee62fcb9ea4c2fbff6ab90edbdb4d17e",
+    "src/teacher_evaluator.py": "f2d3e300681b3a10e5344ae86d16e8f4e16c0560ec5e99452ee7f85eab5beeab"
+  },
+  "steps_per_arm": [
+    8772,
+    8772
+  ],
+  "bankruptcies_per_arm": [
+    0,
+    0
+  ],
+  "max_accounting_error_usdt": 0.0,
+  "cell_seconds": 242.70500889990944
+}

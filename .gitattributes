@@ -25,3 +25,10 @@ results/e16_frozen/analysis/paired.csv text eol=crlf
 results/e16_frozen/comparaison_e15/global.csv text eol=crlf
 results/confirmation_post_e16/*.csv text eol=crlf
 results/confirmation_post_e16/*.json text eol=crlf
+# Octets référencés par les manifestes des douze cellules E17.
+studies/run_dueling_e17.py text eol=lf
+studies/dueling_e17.py text eol=lf
+studies/close_post_e16.py text eol=lf
+docs/protocole-e17.md text eol=lf
+results/e17_dueling/E17_*/*.json text eol=crlf
+results/e17_dueling/E17_*/training.csv text eol=crlf

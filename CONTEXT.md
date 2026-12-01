@@ -1,10 +1,16 @@
 # Contexte du projet de Deep Reinforcement Learning
 
-**État consolidé au 1er décembre 2026 · v2.23 · E14bis clôturée.**
+**État consolidé au 1er décembre 2026 · v2.24 · E17 clôturée.**
 
 **Equipe : Charles Scannavino et Jonathan Bouniol.**
 
-## Portée de la confirmation E14bis
+## Portée de la comparaison E17
+
+E17 isole la tête Dueling du DDQN sur les douze couples historiques d’E10d. Les quatre fenêtres et les trois graines donnent toutes un écart moyen défavorable. L’écart apparié moyen est de −6,647 points, la médiane de −5,999 et l’écart-type de 6,271. La seule paire gagnante (V4, graine 43) correspond à deux rendements absolus négatifs. Le gel officiel reste celui d’E5d au commit `10ce550`.
+
+E19 réunira le bilan officiel archivé, les explorations internes et la confirmation E14bis sur les nouvelles graines dans des tableaux distincts. [Bilan E17](docs/bilan-e17.md) · [Plan E19](docs/plan-e19.md).
+
+## Portée de la confirmation E14bis · v2.23
 
 E14bis a changé les graines d’apprentissage (45 à 51) et conservé les quatre périodes internes utilisées en E14/E15/E16. Le bootstrap porte sur les initialisations à marché fixé. Sur 28 blocs, le filtre combiné E5d gagne 3,400 points face au même poids glouton, IC à 95 % [+1,737 ; +5,120]. Les sept critères préétablis sont satisfaits. Le rendement absolu moyen reste de −1,886 %. Le seuil sur 11010 atteint +1,287 % en moyenne ; sa comparaison avec E10d demeure incertaine.
 
