@@ -1,10 +1,16 @@
 # Analyse complémentaire plan
 
-**État consolidé au 1er décembre 2026 · v2.22 · E15 et E16 clôturées.**
+**État consolidé au 1er décembre 2026 · v2.23 · E14bis clôturée.**
 
 **Equipe : Charles Scannavino et Jonathan Bouniol.**
 
-Les sections antérieures à la v2.22 conservent les résultats et les décisions de leur époque.
+## Arbitrages après confirmation E14bis
+
+Le filtre combiné réduit les coûts et le drawdown d’E5d. Son gain relatif est positif sur six graines et trois fenêtres ; le minimum après retrait d’une graine est de +2,681 points. V4 apporte +9,916 points, V3 perd 0,935 point. La configuration 11010 avec seuil offre le seul rendement absolu moyen positif (+1,287 %) et le drawdown moyen le plus faible (6,393 %). Elle coûte davantage qu’E10d (+4,222 USDT de commissions) et son IC de gain sur E10d englobe zéro. La confirmation seule, première en moyenne en E15, affiche −4,808 % sur les nouvelles graines.
+
+E17 pose une question distincte sur l’architecture. La proposition conserve E10d, ses douze témoins, ses fenêtres, ses graines et ses hyperparamètres. Elle ajoute une tête de valeur scalaire et centre les avantages sur les sept actions. Les résultats des 12 paires seront publiés avec les gains et pertes par fenêtre et par graine. Le lancement dépend d’une validation du propriétaire. [Comparaisons et limites](docs/bilan-e14bis.md) · [Protocole proposé](docs/protocole-e17.md).
+
+Les sections historiques conservent les résultats et les décisions de leur époque.
 
 ## Sélection après E15 et E16 · v2.22
 

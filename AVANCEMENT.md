@@ -1,10 +1,18 @@
 # Avancement du projet de Deep Reinforcement Learning
 
-**État consolidé au 1er décembre 2026 · v2.22 · E15 et E16 clôturées.**
+**État consolidé au 1er décembre 2026 · v2.23 · E14bis clôturée.**
 
 **Equipe : Charles Scannavino et Jonathan Bouniol.**
 
-Les sections antérieures à la v2.22 conservent les résultats et les décisions de leur époque.
+## Clôture E14bis et préparation E17
+
+Les 84 entraînements sont terminés et les 168 évaluations ont été agrégées à 21 h 31 min 46 s, heure de Paris. L’audit a relié chaque bilan à son poids, réconcilié 122 808 transitions et reproduit les six contrastes, leur bootstrap et leurs sept retraits. Aucune faillite. Les 63 entrées du manifeste E14 et les six artefacts officiels sont conformes. Deux figures accompagnent le bilan. Le cumul scientifique atteint 1 003 entraînements et 83,60 millions d’interactions.
+
+Le moteur E17 est prêt pour douze cellules à un thread CPU. Son contrôle préalable a retrouvé les douze témoins E10d par leur empreinte. La décision en attente est le lancement de la campagne Dueling. [Audit E14bis](results/confirmation_post_e16/diagnostics/audit.json) · [Bilan détaillé](docs/bilan-e14bis.md) · [Commandes E17](docs/protocole-e17.md).
+
+La suite complète passe 352 tests. La compilation et Ruff passent sur `src`, `studies` et `tests`. Le contrôle Ruff étendu aux notebooks locaux relève 42 diagnostics dans ces notebooks hors publication. L’audit historique retrouve 144 épisodes E15 et 48 épisodes E16. L’inventaire inclut les quatre fichiers de préparation E17, les 252 fichiers de suivi des entraînements E14bis et les 168 bilans d’épisode individuels. [Liste exhaustive des 453 chemins proposés pour la v2.23](docs/publication-v2.23.txt).
+
+Les sections historiques conservent les résultats et les décisions de leur époque.
 
 ## Clôture E15 et E16 · v2.22
 

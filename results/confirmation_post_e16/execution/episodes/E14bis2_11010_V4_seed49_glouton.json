@@ -1,0 +1,21 @@
+{
+  "result": {
+    "evaluation_id": "E14bis2_11010_V4_seed49_glouton",
+    "model_run": "E14bis2_11010_V4_seed49",
+    "code": "11010",
+    "method": "glouton",
+    "window": "V4",
+    "seed": 49,
+    "weight_sha256": "c68c77f998edd86825172266e6b100b72d2cf9950cf7fb8601d43d8c580e8ce2",
+    "return_pct": -0.9447265237105151,
+    "fees_usdt": 2.239732894519989,
+    "turnover": 22.253389321399837,
+    "drawdown_pct": 4.544812146067933,
+    "net_exposure": 0.7409152086137282,
+    "abs_exposure": 0.7462987886944819,
+    "steps": 743,
+    "terminated": false,
+    "seconds": 0.10048309998819605
+  },
+  "sha256": "144533b9525caedb74f47052965f626577a2dfa26973b0a00aa488561fdb920a"
+}

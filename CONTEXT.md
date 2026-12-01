@@ -1,10 +1,16 @@
 # Contexte du projet de Deep Reinforcement Learning
 
-**État consolidé au 1er décembre 2026 · v2.22 · E15 et E16 clôturées.**
+**État consolidé au 1er décembre 2026 · v2.23 · E14bis clôturée.**
 
 **Equipe : Charles Scannavino et Jonathan Bouniol.**
 
-Les sections antérieures à la v2.22 conservent les résultats et les décisions de leur époque.
+## Portée de la confirmation E14bis
+
+E14bis a changé les graines d’apprentissage (45 à 51) et conservé les quatre périodes internes utilisées en E14/E15/E16. Le bootstrap porte sur les initialisations à marché fixé. Sur 28 blocs, le filtre combiné E5d gagne 3,400 points face au même poids glouton, IC à 95 % [+1,737 ; +5,120]. Les sept critères préétablis sont satisfaits. Le rendement absolu moyen reste de −1,886 %. Le seuil sur 11010 atteint +1,287 % en moyenne ; sa comparaison avec E10d demeure incertaine.
+
+L’expérience suivante proposée porte sur douze paires Dueling DDQN contre E10d, avec les graines historiques 42–44. Le gel officiel reste au commit `10ce550`. Le moteur E17 utilise des modules dédiés et attend une autorisation de lancement. [Conclusions E14bis](docs/bilan-e14bis.md) · [Protocole E17](docs/protocole-e17.md).
+
+Les sections historiques conservent les résultats et les décisions de leur époque.
 
 ## Décisions de trading à poids gelés · v2.22
 

@@ -1,0 +1,21 @@
+{
+  "result": {
+    "evaluation_id": "E14bis2_11010_V4_seed51_seuil",
+    "model_run": "E14bis2_11010_V4_seed51",
+    "code": "11010",
+    "method": "seuil",
+    "window": "V4",
+    "seed": 51,
+    "weight_sha256": "f1509bb52142b293c117c6ab5df12fe1a424a088e324f8d949d724481a405fad",
+    "return_pct": 1.1617394955772298,
+    "fees_usdt": 35.886319170990305,
+    "turnover": 354.42069400377056,
+    "drawdown_pct": 5.54250769436464,
+    "net_exposure": 0.6187752355316285,
+    "abs_exposure": 0.8583445491251682,
+    "steps": 743,
+    "terminated": false,
+    "seconds": 0.10833489999640733
+  },
+  "sha256": "e74f7d020fbb6cb6e0a32a72aef0d595189ab7183bb4a8b4be0a00659524914d"
+}

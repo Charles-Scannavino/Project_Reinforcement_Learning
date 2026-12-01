@@ -1,0 +1,21 @@
+{
+  "result": {
+    "evaluation_id": "E14bis2_00000_V4_seed49_confirmation",
+    "model_run": "E14bis2_00000_V4_seed49",
+    "code": "00000",
+    "method": "confirmation",
+    "window": "V4",
+    "seed": 49,
+    "weight_sha256": "e586a6b0fb1220f9e47d47a69786aea7d8e7c5445dbe92c2fd1eda5cef6dc688",
+    "return_pct": -14.887536711118965,
+    "fees_usdt": 67.12892811239749,
+    "turnover": 729.5534021274647,
+    "drawdown_pct": 17.56829298565703,
+    "net_exposure": 0.4791386271870794,
+    "abs_exposure": 1.1467025572005383,
+    "steps": 743,
+    "terminated": false,
+    "seconds": 0.10839870001655072
+  },
+  "sha256": "eeb2c90f483742979670585439469d47af9b74cb71ec9e138072568296eda592"
+}

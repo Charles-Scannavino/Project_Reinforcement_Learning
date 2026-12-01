@@ -1,0 +1,75 @@
+{
+  "phase": "E14bis post-E16",
+  "seeds": [
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+  ],
+  "windows": [
+    "V1",
+    "V2",
+    "V3",
+    "V4"
+  ],
+  "weights": {
+    "E5d": "00000",
+    "E10d": "01000",
+    "combinaison": "11010"
+  },
+  "policies": [
+    [
+      "00000",
+      "glouton"
+    ],
+    [
+      "00000",
+      "combine"
+    ],
+    [
+      "00000",
+      "confirmation"
+    ],
+    [
+      "01000",
+      "glouton"
+    ],
+    [
+      "11010",
+      "glouton"
+    ],
+    [
+      "11010",
+      "seuil"
+    ]
+  ],
+  "primary": [
+    "00000/combine",
+    "00000/glouton"
+  ],
+  "training_jobs": 84,
+  "financial_episodes": 168,
+  "interactions": 6720000,
+  "updates": 1659084,
+  "bootstrap_seed": 20261201,
+  "bootstrap_draws": 10000,
+  "sources_sha256": {
+    "studies/prepare_post_e16.py": "bac1dbb84e02b9720ac1140258dfcc753ee849a7b9c1d8d254f775aee278f7e3",
+    "docs/protocole-e14bis-apres-e16.md": "2b5938cdcffbec5a6357888f60c5e5d6956ac5082badba9c7d78c44bed0872bc",
+    "studies/confirm_combined.py": "9687fb78f9a8b95307c9df199f37a918c0a3677d60b6cd18a4c6f5e51bfc2c7c",
+    "studies/frozen_policies.py": "e8129fe4d5eecd515797e2d3d950a11699f5ac7bf1241706daad61bb0753b87a",
+    "results/combined_optimization/batch_manifest.json": "7fe243777362ced66bd35b9b91235ca98f7e2815c63f16ef05ed56c31c09b503",
+    "results/combined_optimization/experiment_plan.csv": "243be94f5a64e0940ae73b2c39164214629ce292ecf023d0f886b324f0c3595e",
+    "results/combined_optimization/diagnostics/financial_global.csv": "fa039399d367c5e5a11b482f03e728026865381ea56180c6aadfa21c67d60c7f",
+    "results/e15_frozen/analysis/paired.csv": "f60d54797048fee57f1a2e962316c94dcce0747b53327b665523572bd548aa9a",
+    "results/e16_frozen/analysis/paired.csv": "700649873be70fa87364542e017eaef90d2c3169b6050316f6e578add3313d92",
+    "results/e16_frozen/comparaison_e15/global.csv": "cd872ee99e780a66444569558252155d33f07f0c7f8c80e414b2e1e71bee6b3e"
+  },
+  "plans_sha256": {
+    "entrainements.csv": "d8039c5b68a7d4de92429a94767c611ff8f165f9aac763def971ba689d59110b",
+    "politiques.csv": "4a7b2f3299d0cf845b1a727615008ebb7fb3b33100cd56c612b83a72619798db"
+  }
+}

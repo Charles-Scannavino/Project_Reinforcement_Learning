@@ -1,0 +1,21 @@
+{
+  "result": {
+    "evaluation_id": "E14bis2_00000_V3_seed47_combine",
+    "model_run": "E14bis2_00000_V3_seed47",
+    "code": "00000",
+    "method": "combine",
+    "window": "V3",
+    "seed": 47,
+    "weight_sha256": "886af037b98b673475176bf8c087ea5a9e6b01d3cfa598ffe1f3c534c3faef61",
+    "return_pct": 1.0410962891410191,
+    "fees_usdt": 1.9920248617463585,
+    "turnover": 20.007163930101797,
+    "drawdown_pct": 2.8407242663733068,
+    "net_exposure": 0.02086230876216968,
+    "abs_exposure": 0.03477051460361613,
+    "steps": 719,
+    "terminated": false,
+    "seconds": 0.10504289995878935
+  },
+  "sha256": "aebd6cdde2430cb10368a042d9b59ae5af0ebb880b7b0428573dfb6fee95b8ed"
+}
