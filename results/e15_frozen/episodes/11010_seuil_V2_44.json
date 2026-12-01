@@ -1,0 +1,16 @@
+{
+  "members": "11010",
+  "method": "seuil",
+  "window": "V2",
+  "seed": 44,
+  "return_pct": -0.30553101616717093,
+  "drawdown_pct": 0.7713450992166471,
+  "fees_usdt": 0.14920651620673198,
+  "turnover": 1.4921167172925949,
+  "net_exposure": 0.0013458950201884253,
+  "abs_exposure": 0.0013458950201884253,
+  "changes": 5,
+  "steps": 743,
+  "terminated": false,
+  "seconds": 0.12272650003433228
+}

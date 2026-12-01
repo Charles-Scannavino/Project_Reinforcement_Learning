@@ -1,0 +1,16 @@
+{
+  "members": "10111",
+  "method": "combine",
+  "window": "V3",
+  "seed": 42,
+  "return_pct": 0.7494546024075399,
+  "drawdown_pct": 11.285292142533754,
+  "fees_usdt": 1.3618008222134677,
+  "turnover": 13.034759450230425,
+  "net_exposure": -0.9819193324061196,
+  "abs_exposure": 0.9986091794158554,
+  "changes": 7,
+  "steps": 719,
+  "terminated": false,
+  "seconds": 0.11661709996405989
+}

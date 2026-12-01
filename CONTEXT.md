@@ -1,10 +1,14 @@
 # Contexte du projet de Deep Reinforcement Learning
 
-**État consolidé au 1er décembre 2026 · v2.21 · E14 clôturée.**
+**État consolidé au 1er décembre 2026 · v2.22 · E15 et E16 clôturées.**
 
 **Equipe : Charles Scannavino et Jonathan Bouniol.**
 
-Les sections antérieures à la v2.21 conservent les résultats et les décisions de leur époque.
+Les sections antérieures à la v2.22 conservent les résultats et les décisions de leur époque.
+
+## Décisions de trading à poids gelés · v2.22
+
+E15 et E16 isolent l’effet de la règle de décision sur des modèles déjà entraînés. E5d avec filtre combiné gagne 1,608 point par rapport à son propre témoin, avec 66,6 % de commissions en moins. La moyenne des Q à sept actions perd 0,296 point face à E10d, malgré un drawdown moyen inférieur de 1,620 point. Le signe du gain E15 change lorsqu’on retire la graine 44. La prochaine confirmation proposée porte donc sur de nouvelles graines appariées, sur les mêmes périodes de développement. [Bilan consolidé](docs/bilan-e15-e16.md).
 
 ## État scientifique · v2.21
 

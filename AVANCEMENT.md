@@ -1,10 +1,19 @@
 # Avancement du projet de Deep Reinforcement Learning
 
-**État consolidé au 1er décembre 2026 · v2.21 · E14 clôturée.**
+**État consolidé au 1er décembre 2026 · v2.22 · E15 et E16 clôturées.**
 
 **Equipe : Charles Scannavino et Jonathan Bouniol.**
 
-Les sections antérieures à la v2.21 conservent les résultats et les décisions de leur époque.
+Les sections antérieures à la v2.22 conservent les résultats et les décisions de leur époque.
+
+## Clôture E15 et E16 · v2.22
+
+| Campagne | Épisodes à poids gelés | Transitions financières | Témoins individuels réutilisés | Résultat primaire |
+|---|---:|---:|---:|---|
+| E15 | 144 | 105 264 | 48 | Gain moyen de 1,608 point avec baisse du drawdown, des commissions et du turnover |
+| E16 | 48 | 35 088 | 72 | Gain moyen de −0,296 point, critères non atteints |
+
+Les 192 épisodes s’ajoutent aux validations internes. Le cumul d’apprentissage reste de 919 entraînements et 76,88 M d’interactions. Les deux figures primaires portent le total documentaire à 192 figures. Les six artefacts du gel officiel et la fonction d’évaluation de l’enseignant ont été revérifiés. Le branchement de la règle de décision s’effectue uniquement au moment du rejeu. [Diagnostics et résultats](docs/bilan-e15-e16.md).
 
 ## Clôture E14 · v2.21
 

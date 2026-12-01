@@ -1,0 +1,28 @@
+{
+  "phase": "E16",
+  "windows": [
+    "V1",
+    "V2",
+    "V3",
+    "V4"
+  ],
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "threshold": 0.1,
+  "consecutive": 2,
+  "primary": [
+    "01000",
+    "moyenne_q"
+  ],
+  "episodes": 48,
+  "sources": {
+    "studies/evaluate_frozen.py": "efacacbe53b5573bf1c4b4218f2008fb3abb0d3bd7bb838d550e4deaf919f6ff",
+    "studies/frozen_policies.py": "e8129fe4d5eecd515797e2d3d950a11699f5ac7bf1241706daad61bb0753b87a",
+    "results/combined_optimization/batch_manifest.json": "7fe243777362ced66bd35b9b91235ca98f7e2815c63f16ef05ed56c31c09b503",
+    "results/combined_optimization/progress.csv": "cf14104755d19489103cfea31e51b17df3c551db805f8ad68db25aba1781c805",
+    "results/combined_optimization/diagnostics/financial_runs.csv": "2c72cf46025b142f1114f24c5b55c5f4edd61cc79e72f9d2c938383bc0391838"
+  }
+}

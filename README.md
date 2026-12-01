@@ -2,14 +2,18 @@
 
 **Équipe du projet : Charles Scannavino et Jonathan Bouniol.**
 
-**Albert School · MSA-DAT07-07 · Version 2.21 · BTC/USDT horaire (`gym-trading-env==0.3.5`)**
+**Albert School · MSA-DAT07-07 · Version 2.22 · BTC/USDT horaire (`gym-trading-env==0.3.5`)**
 
 Agent de trading horaire sur **BTC/USDT** entraîné par apprentissage par renforcement profond (*DQN*, *Double DQN*, *Prioritized Experience Replay*) dans le cadre du projet de cours basé sur le **TD n° 3 du cours (DQN / Double DQN)**.
-Le dépôt consolide **87 configurations et protocoles expérimentaux**, **919 entraînements scientifiques** (76,88 M d’interactions hors essais courts et reproductions de contrôle) et **190 graphiques**.
+Jusqu’à E14, le dépôt consolide **87 configurations et protocoles** et **919 entraînements scientifiques** (76,88 M d’interactions hors essais courts et contrôles). E15/E16 ajoutent **192 évaluations à poids gelés** et deux figures, pour un total de **192 graphiques**.
 Le modèle officiel **`E5d`** (gelé avant toute mesure finale) atteint **`+8,93 %`** sur la fenêtre officielle contre **`+21,12 %`** pour le marché, et fait l'objet d'un diagnostic comptable complet.
 
 
 [Contexte](CONTEXT.md) · [Avancement](AVANCEMENT.md) · [Analyse complémentaire](Analyse%20compl%C3%A9mentaire%20plan.md)
+
+## E15 et E16 · Filtres et ensembles (v2.22)
+
+Le filtre combiné sur E5d porte le rendement net moyen de +0,285 % à +1,893 % et réduit les commissions de 66,6 %. Le gain passe à −0,224 point lorsque l’on retire la graine 44. En E16, aucun ensemble n’atteint les critères fixés. Face à E10d, la moyenne des Q à sept actions réduit le drawdown de 1,620 point mais perd 0,296 point de rendement. Les 192 épisodes utilisent exclusivement les quatre fenêtres internes déjà exploitées. [Bilan financier et comparaisons par fenêtre et par graine](docs/bilan-e15-e16.md).
 
 ## E14 · Optimisation combinée (v2.21)
 

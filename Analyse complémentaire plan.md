@@ -1,10 +1,16 @@
 # Analyse complémentaire plan
 
-**État consolidé au 1er décembre 2026 · v2.21 · E14 clôturée.**
+**État consolidé au 1er décembre 2026 · v2.22 · E15 et E16 clôturées.**
 
 **Equipe : Charles Scannavino et Jonathan Bouniol.**
 
-Les sections antérieures à la v2.21 conservent les résultats et les décisions de leur époque.
+Les sections antérieures à la v2.22 conservent les résultats et les décisions de leur époque.
+
+## Sélection après E15 et E16 · v2.22
+
+Aucun des quatre ensembles E16 ne satisfait ses critères d’admissibilité. L’ensemble primaire à sept actions, face à la politique `11010` avec seuil, perd 1,912 point de rendement, paie 4,804 USDT de commissions supplémentaires et augmente le drawdown de 0,145 point. En E15, le combiné E5d et le seuil seul sur `11010` présentent des profils de sensibilité différents selon la graine. Les douze comparaisons entre ensembles et candidats E15 sont détaillées dans le [bilan E15/E16](docs/bilan-e15-e16.md).
+
+E14bis proposée conserverait ces deux politiques et E10d comme référence. Une seule comparaison primaire confronterait E5d combiné à E5d glouton sur les mêmes poids. Trois configurations, quatre fenêtres et sept nouvelles graines appariées donneraient 84 entraînements. Le critère de robustesse exigerait un gain positif après chacun des sept retraits individuels d’une graine. Le lancement dépend d’une décision distincte du propriétaire.
 
 ## Classement E14 et compromis financiers · v2.21
 
