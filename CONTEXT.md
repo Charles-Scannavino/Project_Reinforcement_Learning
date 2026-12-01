@@ -1,6 +1,6 @@
 # Contexte du projet de Deep Reinforcement Learning
 
-**Etat consolide au 30 novembre 2026 - v2.19 - E13i valide.**
+**Etat consolide au 1er decembre 2026 - v2.20 - E13a-j valides.**
 
 **Equipe : Charles Scannavino et Jonathan Bouniol.**
 
@@ -8,6 +8,8 @@ Les sections suivantes conservent les etats historiques du projet.
 Le dernier etat scientifique est presente ci-dessous.
 
 ## E13i - Checkpoint selection (v2.19)
+
+> Synthese historique au 30 novembre 2026. Les compteurs et prochaines etapes de cette section correspondent a la version v2.19. Voir la synthese v2.20 pour l'etat actuel.
 
 Date : 30 novembre 2026.
 
@@ -1811,3 +1813,86 @@ et la distinction terminaison/troncature.
 Auditer d'abord les donnees disponibles et le code.
 Conserver le protocole chronologique, le controle E5d
 et la protection du modele officiel.
+
+---
+
+## Complement de synthese E13 - v2.20
+
+Date : 2026-12-01.
+Commit scientifique : 854f316.
+
+### Etat cumule du projet
+
+| Indicateur | Valeur |
+|---|---:|
+| Configurations et protocoles | 61 |
+| Entrainements complets | 607 |
+| Entrainements exploratoires | 606 |
+| Entrainements officiels | 1 |
+| Interactions cumulees | 51 920 000 |
+| Graphiques | 186 |
+| Tests valides | 321 |
+
+### Resultats E13i et E13j
+
+- E13i Best : rendement moyen de -9.198331 %.
+- E13i Last : rendement moyen de -6.163329 %.
+- Reproductibilite historique E13i : 9/9 poids finaux identiques.
+- E13j : historique glissant de six mois.
+- E13j : 12 entrainements de 80 000 interactions.
+- E13j : rendement moyen de +3.644514 %.
+- Gain moyen apparie face a E5d : +3.359625 points.
+- Gain median apparie : +3.9789 points.
+- Comparaisons gagnantes : 7/12.
+- Fenetres ameliorees : 3/4.
+- Drawdown moyen : 9.03 %.
+- Commissions moyennes : 19.41 USDT.
+- Turnover cumule moyen : 181.66.
+- Rendement median : +0.1613 %.
+- Ecart-type des rendements : 15.2626 %.
+
+### Integrite et validation
+
+- 36/36 empreintes SHA-256 verifiees.
+- 26 316 transitions financieres analysees.
+- 321 tests valides.
+- Ruff, formatage et compilation valides.
+- Notebooks exclus des controles Ruff.
+- Artefacts officiels inchanges par rapport au commit 10ce550.
+- Rendement officiel E5d : +8.927 %.
+
+Les performances exploratoires ne constituent pas des
+performances sur le jeu officiel d'evaluation.
+### Decisions scientifiques
+
+- Conserver Last apres 80 000 interactions comme reference.
+- Retenir E13j comme candidat exploratoire.
+- Ne pas selectionner une graine sur son seul rendement.
+- Reporter E13k tant que les donnees supplementaires
+  ne sont pas explicitement autorisees.
+- Ne pas utiliser le jeu officiel pour optimiser les agents.
+- Confirmer les configurations sur davantage de graines.
+
+Les quatre fenetres internes ont deja ete utilisees
+pour plusieurs selections de configurations.
+Elles ne constituent donc pas un nouveau holdout independant.
+
+
+### Reproductibilite E13
+
+Commande de verification :
+
+```bash
+uv run python -m src.verify_e13_reproducibility
+```
+
+Verification locale validee le 1er decembre 2026 :
+
+- 36/36 empreintes SHA-256.
+- 9/9 egalites exactes des poids finaux.
+- 12/12 comparaisons appariees.
+- Gain moyen E13j : +3.359625 points.
+- Artefacts officiels inchanges.
+
+La verification necessite les poids experimentaux conserves localement dans models/.
+Le generateur initial des graphiques comparatifs reste a archiver.
