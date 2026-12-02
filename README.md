@@ -248,18 +248,76 @@ Les six artefacts de remise — [`results/final/dqn.pt`](results/final/dqn.pt) (
 
 ## Quickstart reproductible (`uv`)
 
+### 0. Récupérer le projet sur son ordinateur
+
+Prérequis : Git, [uv](https://docs.astral.sh/uv/getting-started/installation/), une connexion Internet pour l'installation et les données Binance, et un accès autorisé au dépôt GitHub privé. Une carte graphique NVIDIA n'est pas nécessaire pour consulter les résultats ou rejouer l'évaluation officielle sur CPU.
+
+Sous Windows (PowerShell), installer Git et uv si nécessaire, puis rouvrir le terminal :
+
+```powershell
+winget install --id Git.Git -e
+winget install --id astral-sh.uv -e
+```
+
+Sous macOS/Linux, installer Git avec le gestionnaire de paquets du système et uv avec la commande suivante si nécessaire :
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Sur les trois systèmes, depuis le dossier parent souhaité :
+
+```bash
+git clone --branch main https://github.com/Charles-Scannavino/Project_Reinforcement_Learning.git
+cd Project_Reinforcement_Learning
+```
+
+S'authentifier avec un compte GitHub autorisé si demandé. Une archive ZIP téléchargée depuis GitHub (Code > Download ZIP), puis extraite, permet également d'utiliser les scripts depuis sa racine. Pour récupérer ultérieurement les mises à jour d'un clone propre : `git pull --ff-only origin main`.
+
+### Consulter les résultats sans réentraînement
+
+Les résultats publiés sont directement accessibles après clonage :
+
+- [CSV officiel de remise](eval/evaluation_results.csv) : dix épisodes E5d, rendement moyen +8,927 % contre +21,120 % pour le marché.
+- [Poids E5d](results/final/dqn.pt), [configuration](results/final/config.json), [empreinte SHA-256](results/final/model_sha256.txt) et [journal d'entraînement](results/final/training.csv).
+- [Bilan E19](docs/bilan-e19.md), [figures E19](docs/figures-e19.md), [résultats expérimentaux](results/) et [graphiques](figures/).
+
+### Rejouer l'évaluation officielle sans modifier les livrables
+
+Après installation et préparation des données (étapes 1 et 2 ci-dessous), exécuter :
+
+```bash
+uv run python -m src.evaluate_final --official --output-dir reproduction/e5d_official
+```
+
+Le script vérifie la configuration et l'empreinte du modèle gelé, charge ses poids sur CPU et utilise l'évaluateur du cours sur les 744 bougies officielles. Il écrit un nouveau CSV dans `reproduction/e5d_official/evaluation_results.csv`, sans écraser le CSV de remise. Le résultat de référence est +8,927 % en moyenne sur dix épisodes ; comparer les valeurs numériques avec le CSV publié, en tenant compte des éventuelles différences numériques entre plateformes. Utiliser un nouveau dossier de sortie pour chaque reproduction.
+
+Pour un contrôle interne V4 sans utiliser le test officiel :
+
+```bash
+uv run python -m src.evaluate_final --smoke --output-dir reproduction/e5d_smoke
+```
+
+### Périmètre de reproductibilité
+
+Les résultats archivés peuvent être consultés immédiatement. Les analyses compatibles avec les artefacts versionnés peuvent être régénérées sans réentraîner les agents (voir étape 5). Les 1 015 entraînements ne sont pas nécessaires pour rejouer E5d. Certains diagnostics expérimentaux nécessitent les poids locaux non versionnés dans `models/` ou leur réentraînement ; une reproduction intégrale des campagnes n'est donc pas garantie par le seul clonage. Les données sont téléchargées et préparées localement. Ne pas utiliser le test officiel pour sélectionner de nouveaux modèles et ne pas écraser les artefacts gelés.
+
+
 Toutes les commandes s'exécutent depuis la racine du dépôt exclusivement via **`uv`** (Python `3.12` verrouillé, CPU par défaut ; l'étape 2 télécharge les bougies BTC/USDT depuis l'API publique Spot de Binance sans clé d'authentification).
 
 ### 1. Installer l'environnement verrouillé
 
 ```bash
-uv python install 3.12 && uv sync --locked
+uv python install 3.12
+uv sync --locked
 ```
 
 ### 2. Préparer les données BTC/USDT et les découpages causaux
 
 ```bash
-uv run python -m src.prepare_data && uv run python -m src.split_data && uv run python -m src.prepare_momentum
+uv run python -m src.prepare_data
+uv run python -m src.split_data
+uv run python -m src.prepare_momentum
 uv run python -m src.prepare_features
 ```
 
