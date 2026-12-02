@@ -373,6 +373,108 @@ Le catalogue complet des commandes CLI (E8–E11, évaluation officielle, régé
 
 ---
 
+## Reproduction de l'ensemble des campagnes scientifiques (B0–E19)
+
+Ce parcours complète le Quickstart. Utiliser un clone de travail distinct du dépôt de remise, conserver l'historique Git complet (nécessaire à E19), préparer les données avec les étapes 1–2 et ne jamais publier de nouvelles sorties à la place des artefacts gelés. Les chemins relatifs ci-dessous fonctionnent aussi sous PowerShell. Les dossiers de sortie doivent être nouveaux.
+
+### A. Reconstituer la synthèse finale à partir des résultats publiés
+
+```bash
+uv run python -m studies.synthesis_e19 --output reproduction/e19
+```
+
+Cette commande ne nécessite ni poids expérimentaux ni téléchargement des prix : elle relit les CSV/JSON archivés, vérifie les objets Git et régénère sept tables, deux registres et trois figures. Les six autres figures sont référencées dans le [catalogue E19](docs/figures-e19.md). Voir [bilan E19](docs/bilan-e19.md). Le contrôle historique a reproduit les douze sorties à l'octet près ; cela ne garantit pas une identité binaire sur toutes les plateformes.
+
+### B. Baseline, optimisation initiale et robustesse B0–E7
+
+```bash
+uv run python -m src.analyze_v4_experiments --output-dir reproduction/b0_e7
+uv run python -m src.analyze_robustness --output-dir reproduction/robustness
+uv run python -m src.train --help
+uv run python -m src.train_final --help
+```
+
+Les deux premières commandes régénèrent les synthèses à partir des résultats disponibles. Pour réentraîner, reprendre les configurations, fenêtres, graines et budgets historiques dans [experiments.md](docs/experiments.md), [protocol.md](docs/protocol.md) et [le plan complémentaire](Analyse%20compl%C3%A9mentaire%20plan.md), avec les options de src.train. Le smoke test du Quickstart n'est pas un entraînement scientifique complet. Ne pas utiliser l'option de publication du modèle final.
+
+### C. Analyse complémentaire E8–E11
+
+```bash
+uv run python -m src.analyze_per --output-dir reproduction/e8_v4
+uv run python -m src.analyze_per_robustness --output-dir reproduction/e8_rob
+uv run python -m src.analyze_per_diagnostics --output-dir reproduction/e8_diag
+uv run python -m src.plot_per_diagnostics --output-dir reproduction/e8_plots
+uv run python -m src.analyze_gamma --scope all --output-dir reproduction/e9_rob
+uv run python -m src.analyze_gamma_diagnostics --output-dir reproduction/e9_diag
+uv run python -m src.plot_gamma_diagnostics --output-dir reproduction/e9_plots
+uv run python -m src.analyze_action_space --scope all --output-dir reproduction/e10_rob
+uv run python -m src.analyze_action_space_diagnostics --output-dir reproduction/e10_diag
+uv run python -m src.plot_action_space_diagnostics --output-dir reproduction/e10_plots
+uv run python -m src.analyze_training_hyperparameters --scope all --output-dir reproduction/e11_rob
+uv run python -m src.analyze_training_hyperparameters_diagnostics --output-dir reproduction/e11_diag
+uv run python -m src.plot_training_hyperparameters_diagnostics --output-dir reproduction/e11_plots
+```
+
+Les diagnostics nécessitent les poids locaux dans models/. Les scripts de graphiques peuvent lire les diagnostics archivés : un dossier de sortie distinct ne signifie pas que les entrées sont automatiquement redirigées vers les nouveaux diagnostics. Consulter [le guide CLI](docs/diagnostics.md#7-guide-complet-des-commandes-cli-de-reproduction) et l'aide de chaque module pour ses entrées.
+
+### D. Features E12 et stratégies d'entraînement E13
+
+Dans une copie de travail isolée, les commandes historiques documentées sont :
+
+```bash
+uv run python -m src.prepare_features
+uv run python -m src.analyze_feature_engineering --scope all
+uv run python -m src.analyze_feature_engineering_diagnostics
+uv run python -m src.plot_feature_engineering_diagnostics
+uv run python -m src.analyze_training_strategy --scope all
+uv run python -m src.analyze_training_strategy_diagnostics
+uv run python -m src.plot_training_strategy_diagnostics
+uv run python -m src.verify_e13_reproducibility
+```
+
+Vérifier l'aide et les destinations avant exécution : certaines commandes historiques utilisent les chemins publiés par défaut. Ne pas forcer leur écrasement. Les rejeux et la vérification E13 exigent les poids expérimentaux locaux. E13i (Best/Last) et E13j (six mois glissants) sont détaillés dans le plan complémentaire ; le générateur initial de certains graphiques comparatifs E13 reste à archiver.
+
+### E. Combinaisons E14, filtres E15 et ensembles E16
+
+Avec les données et poids locaux nécessaires :
+
+```bash
+uv run python -c "from studies.combined_audit import audit_e14; print(audit_e14()[1])"
+uv run python -m studies.analyze_combined --output reproduction/e14
+uv run python -m studies.audit_frozen
+```
+
+E14 couvre 384 cellules dont 312 nouveaux entraînements ; E15/E16 exploitent des poids gelés. L'audit E15/E16 vérifie les sources, appariements et critères, mais ne relance pas les campagnes. Voir [bilan E15/E16](docs/bilan-e15-e16.md) et le plan complémentaire pour les configurations et résultats.
+
+### F. Confirmation E14bis et Dueling E17
+
+Les commandes suivantes reproduisent les clôtures à partir des données, cellules et poids locaux :
+
+```bash
+uv run python -m studies.close_post_e16 --output reproduction/e14bis
+uv run python -m studies.close_dueling_e17 --output reproduction/e17
+```
+
+Pour examiner les lanceurs de campagne avant tout réentraînement :
+
+```bash
+uv run python -m studies.execute_post_e16 --help
+uv run python -m studies.run_dueling_e17 --help
+```
+
+Ces lanceurs disposent d'une option --run. Ne l'utiliser que dans une copie dédiée après contrôle des plans, des dépendances et des sorties existantes. Voir [E14bis](docs/bilan-e14bis.md) et [E17](docs/bilan-e17.md). E18 a été différée et n'a pas de résultats à reproduire.
+
+### G. Contrôle final et limites
+
+```bash
+uv run pytest -q
+uv run ruff check src studies tests
+git status --short
+```
+
+Le dernier audit scientifique a validé 357 tests. Les résultats publiés, le modèle officiel E5d et la synthèse E19 sont accessibles depuis GitHub ; les 1 015 entraînements et 84,56 millions d'interactions ne sont pas nécessaires pour les consulter. Les poids intermédiaires non versionnés, les données locales et certains outils historiques manquants empêchent de promettre une reproduction intégrale automatique depuis un clone seul. Un réentraînement doit respecter les configurations historiques et peut présenter des écarts numériques selon le matériel. Les commandes ci-dessus constituent un parcours de reproduction et d'audit, pas un lanceur unique de toutes les campagnes. Ne jamais utiliser la fenêtre officielle pour choisir un nouveau modèle.
+
+---
+
 ## Carte du dépôt
 
 | Chemin | Rôle |
